@@ -17,4 +17,5 @@
 @{include("./Module-Interface/VertexElementSemantics.i")}
 @{include("./Module-Interface/VertexElementSyntactics.i")}
 @{include("./Module-Interface/WindingMode.i")}
+@{include("./Module-Interface/EditableInputs.i")}
 @{include("./Module-Interface/footer.i")}

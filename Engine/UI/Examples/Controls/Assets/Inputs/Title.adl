@@ -1,0 +1,1 @@
+{ type: "UI.Label", name: "Controls.Inputs.Title", left: 0, bottom: 0, width: 500, height: 24, text: "Text / Integer / Real", horizontalAlignment: "Left", verticalAlignment: "Center", red: 220, green: 228, blue: 240, alpha: 255, pixelSize: 18 }

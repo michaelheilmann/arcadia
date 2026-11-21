@@ -110,6 +110,9 @@ onSliderChanged
   );
 
 static void
+onSliderInputChanged(Arcadia_Thread* thread);
+
+static void
 onSegmentedChoiceChanged
   (
     Arcadia_Thread* thread
@@ -149,9 +152,36 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
   .objectTypeOperations = &_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Engine.UI.Examples.Controls.ControlsScene", Arcadia_Engine_UI_Examples_Controls_ControlsScene,
-                         u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene,
-                         &_typeOperations);
+static Arcadia_BooleanValue
+handleTextInputEventImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Engine_Input_TextInputEvent* event
+  )
+{
+  Arcadia_Engine_UI_Examples_Controls_ControlsScene* self = (Arcadia_Engine_UI_Examples_Controls_ControlsScene*)object;
+  return Arcadia_Engine_UI_TextInput_route(thread, (Arcadia_Object*)self->canvasNode, event);
+}
+
+static void
+initializeTextInputDispatchImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneTextInputDispatch* self
+  )
+{
+  self->handleTextInputEvent = &handleTextInputEventImpl;
+}
+
+Arcadia_defineObjectTypeWithInterfaces
+  (
+    u8"Arcadia.Engine.UI.Examples.Controls.ControlsScene", Arcadia_Engine_UI_Examples_Controls_ControlsScene,
+    u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene, &_typeOperations,
+    { .interfaceType = _Arcadia_Engine_SceneTextInput_getType(thread),
+      .dispatchSize = sizeof(Arcadia_Engine_SceneTextInputDispatch),
+      .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl }
+  )
 
 static void
 layoutControls
@@ -228,6 +258,45 @@ onToggleChanged
 }
 
 static void
+synchronizeSlider(Arcadia_Thread* thread, Arcadia_Engine_UI_Examples_Controls_ControlsScene* self, Arcadia_BooleanValue fromSlider)
+{
+  if (self->synchronizingSlider || !self->sliderInputNode || !self->sliderNode) return;
+  self->synchronizingSlider = true;
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (Arcadia_JumpTarget_save(&jump)) {
+    if (fromSlider) {
+      Arcadia_Engine_UI_TextInputNode_setNumericValue(thread, self->sliderInputNode,
+        Arcadia_Value_makeReal64Value(Arcadia_Engine_UI_SliderNode_getValue(thread, self->sliderNode)));
+    } else {
+      Arcadia_Value value = Arcadia_Engine_UI_TextInputNode_getNumericValue(thread, self->sliderInputNode);
+      // The gallery slider is continuous: do not quantize typed numeric values.
+      Arcadia_Engine_UI_SliderNode_setValue(thread, self->sliderNode, Arcadia_Value_getReal64Value(&value));
+    }
+    Arcadia_Thread_popJumpTarget(thread);
+    self->synchronizingSlider = false;
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    self->synchronizingSlider = false;
+    Arcadia_Thread_jump(thread);
+  }
+}
+
+static void
+onSliderInputChanged(Arcadia_Thread* thread)
+{
+  if (Arcadia_ValueStack_getNatural8Value(thread, 0) != 2) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_Engine_UI_Examples_Controls_ControlsScene* self =
+    (Arcadia_Engine_UI_Examples_Controls_ControlsScene*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2,
+      _Arcadia_Engine_UI_Examples_Controls_ControlsScene_getType(thread));
+  Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Engine_UI_TextInputNode_getType(thread));
+  synchronizeSlider(thread, self, false);
+}
+
+static void
 onSliderChanged
   (
     Arcadia_Thread* thread
@@ -242,6 +311,7 @@ onSliderChanged
   Arcadia_Engine_UI_Examples_Controls_ControlsScene* self =
     (Arcadia_Engine_UI_Examples_Controls_ControlsScene*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Engine_UI_Examples_Controls_ControlsScene_getType(thread));
   Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Engine_UI_SliderNode_getType(thread));
+  synchronizeSlider(thread, self, true);
   if (self->helpLabelNode) {
     Arcadia_Engine_UI_LabelNode_setText(thread, self->helpLabelNode, Arcadia_String_createFromCxxString(thread, u8"Slider value changed"));
   }
@@ -383,6 +453,9 @@ Arcadia_Engine_UI_Examples_Controls_ControlsScene_constructImpl
   self->choiceRowPanelNode = NULL;
   self->tabBarNode = NULL;
   self->slotDemoPanelNode = NULL;
+  self->inputDemoPanelNode = NULL;
+  self->sliderInputNode = NULL;
+  self->synchronizingSlider = false;
   self->slotDemoModeButtonNode = NULL;
   self->slotDemoFixedButtonNode = NULL;
   self->slotDemoVisibility = Arcadia_Engine_UI_StackLayoutSlotVisibility_Visible;
@@ -450,6 +523,8 @@ Arcadia_Engine_UI_Examples_Controls_ControlsScene_visit
   if (self->choiceRowPanelNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->choiceRowPanelNode);
   if (self->tabBarNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->tabBarNode);
   if (self->slotDemoPanelNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->slotDemoPanelNode);
+  if (self->inputDemoPanelNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->inputDemoPanelNode);
+  if (self->sliderInputNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->sliderInputNode);
   if (self->slotDemoModeButtonNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->slotDemoModeButtonNode);
   if (self->slotDemoFixedButtonNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->slotDemoFixedButtonNode);
   if (self->scrollColumnPanelNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->scrollColumnPanelNode);
@@ -522,6 +597,7 @@ load
     Arcadia_Engine_UI_Examples_Controls_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Layout")), files);
     Arcadia_Engine_UI_Examples_Controls_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Dropdown")), files);
     Arcadia_Engine_UI_Examples_Controls_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Bindings")), files);
+    Arcadia_Engine_UI_Examples_Controls_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Inputs")), files);
     for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)files); i < n; ++i) {
       Arcadia_FilePath* filePath = (Arcadia_FilePath*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, files, i, _Arcadia_FilePath_getType(thread));
       Arcadia_ByteArrayBuilder* fileBytes = Arcadia_FileSystem_getFileContents(thread, fileSystem, filePath);
@@ -555,7 +631,7 @@ load
       Arcadia_Engine_UI_LayoutAlignment_Center, Arcadia_Engine_UI_LayoutAlignment_Center);
   }
   if (!self->leftColumnPanelNode) {
-    self->leftColumnPanelNode = createExamplePanel(thread, 500, 540, Arcadia_BooleanValue_True, 20,
+    self->leftColumnPanelNode = createExamplePanel(thread, 500, 540, Arcadia_BooleanValue_True, 8,
       Arcadia_Engine_UI_LayoutAlignment_Center, Arcadia_Engine_UI_LayoutAlignment_Stretch);
     Arcadia_Engine_UI_Container_addChild(thread, (Arcadia_Object*)self->bodyPanelNode, (Arcadia_Object*)self->leftColumnPanelNode);
   }
@@ -726,7 +802,7 @@ load
                                                           0.0,
                                                           1.0,
                                                           0.35,
-                                                          0.05);
+                                                          0.0);
     Arcadia_Engine_UI_Container_addChild(thread, (Arcadia_Object*)self->sliderRowPanelNode, (Arcadia_Object*)self->sliderNode);
     Arcadia_Signal_connect(thread, Arcadia_Engine_UI_SliderNode_getChangedSignal(thread, self->sliderNode), (Arcadia_Object*)self, &onSliderChanged);
   }
@@ -910,10 +986,33 @@ load
     }
     Arcadia_ValueStack_popValues(thread, 4);
   }
+  if (!self->inputDemoPanelNode) {
+    Arcadia_ADL_Definition* definition = Arcadia_ADL_Definitions_getDefinitionOrNull(thread, self->definitions,
+      Arcadia_String_createFromCxxString(thread, u8"Controls.Inputs.Panel"));
+    if (!definition || !Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)definition, _Arcadia_ADL_UI_PanelDefinition_getType(thread))) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+      Arcadia_Thread_jump(thread);
+    }
+    self->inputDemoPanelNode = (Arcadia_Engine_UI_LayoutPanelNode*)Arcadia_Engine_UI_createNodeFromDefinition(thread,
+      (Arcadia_Engine_Visuals_BackendContext*)engine->visualsBackendContext, definition);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)self->inputDemoPanelNode);
+    Arcadia_Engine_UI_Container_addChild(thread, (Arcadia_Object*)self->leftColumnPanelNode, (Arcadia_Object*)self->inputDemoPanelNode);
+    Arcadia_Object* row = Arcadia_Engine_UI_Container_getChildAt(thread, (Arcadia_Object*)self->inputDemoPanelNode, 1);
+    Arcadia_Object* input = Arcadia_Engine_UI_Container_getChildAt(thread, row, 2);
+    if (!Arcadia_Object_isInstanceOf(thread, input, _Arcadia_Engine_UI_TextInputNode_getType(thread))) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+      Arcadia_Thread_jump(thread);
+    }
+    self->sliderInputNode = (Arcadia_Engine_UI_TextInputNode*)input;
+    synchronizeSlider(thread, self, true);
+    Arcadia_Signal_connect(thread, Arcadia_Engine_UI_TextInputNode_getValueChangedSignal(thread, self->sliderInputNode),
+      (Arcadia_Object*)self, &onSliderInputChanged);
+    Arcadia_ValueStack_popValues(thread, 1);
+  }
   if (!self->helpLabelNode) {
     self->helpLabelNode = Arcadia_Engine_UI_LabelNode_create(thread,
                                                              (Arcadia_Engine_Visuals_BackendContext*)engine->visualsBackendContext,
-                                                             Arcadia_String_createFromCxxString(thread, u8"Hover, click, or press Tab then Space/Return"),
+                                                             Arcadia_String_createFromCxxString(thread, u8"Click or Tab; arrows, Shift, Delete, Return, Escape"),
                                                              160,
                                                              320,
                                                              760,

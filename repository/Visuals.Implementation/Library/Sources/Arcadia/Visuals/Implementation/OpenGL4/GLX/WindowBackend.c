@@ -342,6 +342,80 @@ filter
   return Arcadia_BooleanValue_True;
 }
 
+static Bool
+inputContextDestroyed
+  (
+    XIC context,
+    XPointer clientData,
+    XPointer callData
+  )
+{
+  Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend* self = (void*)clientData;
+  self->inputContext = NULL;
+  return True;
+}
+
+static void
+closeInputContext
+  (
+    Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend* self
+  )
+{
+  if (self->inputContext) {
+    XIC context = self->inputContext;
+    self->inputContext = NULL;
+    if (self->backendContext->inputMethod) {
+      XDestroyIC(context);
+    }
+  }
+}
+
+static void
+openInputContext
+  (
+    Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend* self,
+    long eventMask
+  )
+{
+  XIM method = self->backendContext->inputMethod;
+  if (!method) {
+    return;
+  }
+  XIMStyles* styles = NULL;
+  if (XGetIMValues(method, XNQueryInputStyle, &styles, NULL) || !styles) {
+    if (styles) {
+      XFree(styles);
+    }
+    return;
+  }
+  XIMStyle style = 0;
+  for (unsigned short i = 0; i < styles->count_styles; ++i) {
+    if (styles->supported_styles[i] == (XIMPreeditNothing | XIMStatusNothing)) {
+      style = styles->supported_styles[i];
+      break;
+    }
+    if (styles->supported_styles[i] == (XIMPreeditNone | XIMStatusNone)) {
+      style = styles->supported_styles[i];
+    }
+  }
+  XFree(styles);
+  if (!style) {
+    return;
+  }
+  XICCallback callback = { (XPointer)self, &inputContextDestroyed };
+  self->inputContext = XCreateIC(method, XNInputStyle, style,
+    XNClientWindow, self->window, XNFocusWindow, self->window,
+    XNDestroyCallback, &callback, NULL);
+  if (self->inputContext) {
+    long filterMask = 0;
+    if (!XGetICValues(self->inputContext, XNFilterEvents, &filterMask, NULL)) {
+      XSelectInput(self->backendContext->display, self->window, eventMask | filterMask);
+    } else {
+      closeInputContext(self);
+    }
+  }
+}
+
 static void
 Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend_destruct
   (
@@ -351,6 +425,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend_destruct
 {
   Arcadia_logf(Arcadia_LogFlags_Info, "%s:%d: Enter: Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend_destruct\n", __FILE__, __LINE__);
   if (self->window) {
+    closeInputContext(self);
     XDestroyWindow(self->backendContext->display, self->window);
     self->window = None;
   }
@@ -411,6 +486,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend_constructImpl
   self->bigIcon = NULL;
   self->screen = NULL;
   self->window = None;
+  self->inputContext = NULL;
   self->appliedSwapInterval = -1;
 
   Arcadia_LeaveConstructor(Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend);
@@ -501,7 +577,7 @@ openImpl
     attributeValueMask |= CWBorderPixel;
   #endif
 
-    windowAttributes.event_mask = StructureNotifyMask | KeyPressMask | KeyReleaseMask | ExposureMask;
+    windowAttributes.event_mask = StructureNotifyMask | KeyPressMask | KeyReleaseMask | ExposureMask | FocusChangeMask;
     attributeValueMask |= CWEventMask;
 
     windowAttributes.colormap = self->backendContext->colormap;
@@ -517,6 +593,7 @@ openImpl
                                  attributeValueMask, &windowAttributes);
     if (!self->window) {
 
+      closeInputContext(self);
       XDestroyWindow(self->backendContext->display, self->window);
       self->window = None;
 
@@ -529,6 +606,7 @@ openImpl
       Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
       Arcadia_Thread_jump(thread);
     }
+    openInputContext(self, windowAttributes.event_mask);
   }
   XMapWindow(self->backendContext->display, self->window);
 
@@ -538,6 +616,7 @@ openImpl
   if (Arcadia_Visuals_Implementation_Linux_hasX11Error(thread)) {
     Arcadia_Visuals_Implementation_Linux_clearX11Error(thread);
 
+    closeInputContext(self);
     XDestroyWindow(self->backendContext->display, self->window);
     self->window = None;
 
@@ -558,6 +637,7 @@ openImpl
   } else {
     Arcadia_Thread_popJumpTarget(thread);
 
+    closeInputContext(self);
     XDestroyWindow(self->backendContext->display, self->window);
     self->window = None;
 
@@ -581,6 +661,7 @@ closeImpl
   )
 {
   if (self->window) {
+    closeInputContext(self);
     XDestroyWindow(self->backendContext->display, self->window);
     self->window = None;
   }

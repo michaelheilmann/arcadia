@@ -106,6 +106,7 @@ typedef struct SceneStateProbeDispatch SceneStateProbeDispatch;
 struct SceneStateProbe {
   Arcadia_Engine_Scene _parent;
   Arcadia_SizeValue calls[OperationCount];
+  Arcadia_SizeValue textCalls;
   Arcadia_Real64Value tick;
   Arcadia_Integer32Value width, height;
   Arcadia_Engine_Event* event; // Borrowed capture; callers root event arguments.
@@ -138,6 +139,7 @@ constructProbe
   Arcadia_ValueStack_pushNatural8Value(thread, 2);
   Arcadia_superTypeConstructor(thread, _type, self);
   for (unsigned i = 0; i < OperationCount; ++i) self->calls[i] = 0;
+  self->textCalls = 0;
   self->tick = 0.; self->width = self->height = 0;
   self->event = NULL; self->fail = false;
   Arcadia_LeaveConstructor(SceneStateProbe);
@@ -253,6 +255,39 @@ initializeProbe
   base->handleMousePointerEvent = &pointer;
 }
 
+static Arcadia_BooleanValue
+textInput
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Engine_Input_TextInputEvent* event
+  )
+{
+  SceneStateProbe* self = (SceneStateProbe*)object;
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Process_runARMS(Arcadia_Thread_getProcess(thread), false));
+  Arcadia_Tests_assertTrue(thread, ((Arcadia_Engine_Scene*)self)->engine &&
+    ((Arcadia_Engine_Scene*)self)->sceneManager);
+  Arcadia_Tests_assertTrue(thread, ((Arcadia_Engine_Event*)event)->timestamp == 42);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread,
+    Arcadia_Engine_Input_TextInputEvent_getText(thread, event), "\xc3\xa4\xf0\x9f\x98\x80", 6));
+  ++self->textCalls;
+  if (self->fail) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  return self->textCalls == 1;
+}
+
+static void
+initializeTextInput
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneTextInputDispatch* self
+  )
+{
+  self->handleTextInputEvent = &textInput;
+}
+
 static const Arcadia_ObjectType_Operations probeObjects = {
   Arcadia_ObjectType_Operations_Initializer,
   .construct = (Arcadia_Object_ConstructCallbackFunction*)&constructProbe,
@@ -264,9 +299,14 @@ static const Arcadia_TypeDescriptor_Operations probeOperations = {
   .objectTypeOperations = &probeObjects,
 };
 
-Arcadia_defineObjectType(u8"Tests.SceneStateProbe", SceneStateProbe,
-                         u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene,
-                         &probeOperations);
+Arcadia_defineObjectTypeWithInterfaces
+  (
+    u8"Tests.SceneStateProbe", SceneStateProbe,
+    u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene, &probeOperations,
+    { .interfaceType = _Arcadia_Engine_SceneTextInput_getType(thread),
+      .dispatchSize = sizeof(Arcadia_Engine_SceneTextInputDispatch),
+      .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInput }
+  )
 
 static Arcadia_Engine_Scene*
 createScene
@@ -559,4 +599,85 @@ Arcadia_Engine_Tests_Nodes_scene
   if (!Arcadia_Tests_safeExecute(testConstructorErrors)) { fprintf(stderr, "Scene constructor errors failed\n"); return EXIT_FAILURE; }
   if (!Arcadia_Tests_safeExecute(testProductionSafety)) { fprintf(stderr, "Scene production safety failed\n"); return EXIT_FAILURE; }
   return EXIT_SUCCESS;
+}
+
+static void
+expectTextFailure
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* scene,
+    Arcadia_Engine_Input_TextInputEvent* event,
+    Arcadia_Status expected
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Engine_Scene_handleTextInputEvent(thread, scene, event);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, false);
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Thread_getStatus(thread) == expected);
+    Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base);
+    Arcadia_Thread_setStatus(thread, 0);
+  }
+}
+
+static void
+testTextInput
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  for (unsigned i = 0; i < 300; ++i) Arcadia_ValueStack_pushNatural8Value(thread, 77);
+  Arcadia_Engine* engine = Arcadia_Engine_getOrCreate(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, engine);
+  Arcadia_Engine_SceneManager* manager = Arcadia_Engine_SceneManager_create(thread, engine);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, manager);
+  Arcadia_Engine_Scene* plain = createScene(thread, _Arcadia_Engine_Scene_getType(thread), engine, manager);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, plain);
+  SceneStateProbe* probe = (SceneStateProbe*)createScene(thread, _SceneStateProbe_getType(thread), engine, manager);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, probe);
+  Arcadia_String* payload = Arcadia_String_createFromCxxString(thread, "\xc3\xa4\xf0\x9f\x98\x80");
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, payload);
+  Arcadia_Engine_Input_TextInputEvent* event = Arcadia_Engine_Input_TextInputEvent_create(thread, 42, payload);
+  Arcadia_ValueStack_popValues(thread, 1);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, event);
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Engine_Scene_handleTextInputEvent(thread, NULL, event));
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Engine_Scene_handleTextInputEvent(thread, plain, event));
+  // Remove both caller roots. The scene dispatch boundary must keep the
+  // receiver and event alive through the callback's forced collection.
+  Arcadia_ValueStack_popValues(thread, 2);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_Scene_handleTextInputEvent(thread, (Arcadia_Engine_Scene*)probe, event));
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, probe);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, event);
+  Arcadia_Tests_assertTrue(thread, probe->textCalls == 1 && probe->calls[Keyboard] == 0);
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Engine_Scene_handleTextInputEvent(thread, (Arcadia_Engine_Scene*)probe, event));
+  Arcadia_Tests_assertTrue(thread, probe->textCalls == 2 && probe->calls[Keyboard] == 0);
+  Arcadia_Engine_Input_KeyboardKeyEvent* key = Arcadia_Engine_Input_KeyboardKeyEvent_create(thread,
+    43, Arcadia_Engine_Input_KeyboardKeyAction_Released, Arcadia_Engine_Input_KeyboardKey_Return);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, key);
+  Arcadia_Engine_Scene_handleKeyboardKeyEvent(thread, (Arcadia_Engine_Scene*)probe, key);
+  Arcadia_Tests_assertTrue(thread, probe->calls[Keyboard] == 1 && probe->textCalls == 2);
+  expectTextFailure(thread, (Arcadia_Engine_Scene*)probe, NULL, Arcadia_Status_ArgumentValueInvalid);
+  expectTextFailure(thread, (Arcadia_Engine_Scene*)probe, (Arcadia_Engine_Input_TextInputEvent*)key, Arcadia_Status_ArgumentTypeInvalid);
+  expectTextFailure(thread, (Arcadia_Engine_Scene*)key, event, Arcadia_Status_ArgumentTypeInvalid);
+  probe->fail = true;
+  expectTextFailure(thread, (Arcadia_Engine_Scene*)probe, event, Arcadia_Status_OperationFailed);
+  Arcadia_Tests_assertTrue(thread, probe->textCalls == 3 && probe->calls[Keyboard] == 1);
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base + 306);
+  Arcadia_ValueStack_popValues(thread, 306);
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base);
+}
+
+int
+Arcadia_Engine_Tests_Nodes_sceneTextInput
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(testTextInput) ? EXIT_SUCCESS : EXIT_FAILURE;
 }

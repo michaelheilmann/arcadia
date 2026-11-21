@@ -31,6 +31,7 @@ main
     { "Engine", &Arcadia_Engine_Tests_Nodes_engine },
     { "Clock", &Arcadia_Engine_Tests_Nodes_clock },
     { "Scene", &Arcadia_Engine_Tests_Nodes_scene },
+    { "SceneTextInput", &Arcadia_Engine_Tests_Nodes_sceneTextInput },
     { "Application", &Arcadia_Engine_Tests_Nodes_application },
     { "SceneManager", &Arcadia_Engine_Tests_Nodes_sceneManager },
   };

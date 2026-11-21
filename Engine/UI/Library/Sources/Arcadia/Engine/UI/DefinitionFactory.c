@@ -30,6 +30,12 @@ Arcadia_Engine_UI_createNodeFromDefinition
     Arcadia_ADL_Definition* source
   )
 {
+  if (Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)source, _Arcadia_ADL_UI_TextInputDefinition_getType(thread))) {
+    return (Arcadia_Object*)Arcadia_Engine_UI_TextInputNode_createFromDefinition(thread, backendContext, (Arcadia_ADL_UI_TextInputDefinition*)source);
+  }
+  if (Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)source, _Arcadia_ADL_UI_NumericInputDefinition_getType(thread))) {
+    return (Arcadia_Object*)Arcadia_Engine_UI_TextInputNode_createFromNumericDefinition(thread, backendContext, (Arcadia_ADL_UI_NumericInputDefinition*)source);
+  }
   if (Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)source, _Arcadia_ADL_UI_ButtonDefinition_getType(thread))) {
     return (Arcadia_Object*)Arcadia_Engine_UI_ButtonNode_create(thread, backendContext, (Arcadia_ADL_UI_ButtonDefinition*)source);
   }

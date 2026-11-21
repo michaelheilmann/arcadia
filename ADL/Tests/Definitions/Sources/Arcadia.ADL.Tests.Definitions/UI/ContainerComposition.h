@@ -25,4 +25,7 @@ Arcadia_ADL_Tests_UI_ContainerCompositionTest1
     Arcadia_Thread* thread
   );
 
+void
+Arcadia_ADL_Tests_UI_InputDefinitions(Arcadia_Thread* thread);
+
 #endif // ARCADIA_ADL_TESTS_DEFINITIONS_UI_CONTAINERCOMPOSITION_H_INCLUDED

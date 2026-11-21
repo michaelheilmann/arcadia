@@ -230,6 +230,8 @@ Arcadia_ADL_Context_constructImpl
       Arcadia_String_createFromCxxString(thread, u8"UI.ScrollPanel"),
       Arcadia_String_createFromCxxString(thread, u8"UI.SegmentedChoice"),
       Arcadia_String_createFromCxxString(thread, u8"UI.Slider"),
+      Arcadia_String_createFromCxxString(thread, u8"UI.TextInput"),
+      Arcadia_String_createFromCxxString(thread, u8"UI.NumericInput"),
       Arcadia_String_createFromCxxString(thread, u8"UI.Toggle"),
     };
     for (Arcadia_SizeValue i = 0; i < sizeof(typeNames) / sizeof(typeNames[0]); ++i) {

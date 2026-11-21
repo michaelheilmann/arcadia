@@ -163,7 +163,11 @@ Arcadia_Engine_UI_TextUtilities_loadGlyphsAndLines
       }
     } else {
       if (glyphIndex < numberOfGlyphs) {
-        Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation(thread, font, codePoint, &glyphs[glyphIndex]);
+        if (Arcadia_FontIO_AtlasBitmapFont_hasGlyph(thread, font, codePoint)) {
+          Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation(thread, font, codePoint, &glyphs[glyphIndex]);
+        } else {
+          Arcadia_FontIO_AtlasBitmapFont_getMissingGlyphInformation(thread, font, &glyphs[glyphIndex]);
+        }
         ++glyphIndex;
         if (lineIndex < numberOfLines) {
           ++lines[lineIndex].numberOfGlyphs;

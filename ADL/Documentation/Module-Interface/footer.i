@@ -28,6 +28,8 @@
         <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_WhiteNoiseDefinition">Arcadia_ADL_WhiteNoiseDefinition</a></li>
 
         <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_ButtonDefinition">Arcadia_ADL_UI_ButtonDefinition</a></li>
+        <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_TextInputDefinition">Arcadia_ADL_UI_TextInputDefinition</a></li>
+        <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_NumericInputDefinition">Arcadia_ADL_UI_NumericInputDefinition</a></li>
 
         <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_BlendFunction">Arcadia_ADL_BlendFunction</a></li>
         <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_AmbientColorSource">Arcadia_ADL_AmbientColorSource</a></li>

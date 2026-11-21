@@ -54,6 +54,8 @@ struct Arcadia_FontIO_AtlasBitmapFont {
   Arcadia_Integer32Value shelfHeight;
   /// The glyph cache.
   CacheEntry* cacheEntries;
+  Arcadia_BooleanValue hasMissingGlyph;
+  Arcadia_FontIO_AtlasGlyphInformation missingGlyph;
   /// The number of elements in the glyph cache.
   Arcadia_SizeValue numberOfCacheEntries;
   /// The capacity of the glyph cache.
@@ -127,6 +129,7 @@ Arcadia_FontIO_AtlasBitmapFont_constructImpl
   self->cursorY = 0;
   self->shelfHeight = 0;
   self->cacheEntries = NULL;
+  self->hasMissingGlyph = Arcadia_BooleanValue_False;
   self->numberOfCacheEntries = 0;
   self->capacityOfCacheEntries = 0;
   Arcadia_String* path = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_String_getType(thread));
@@ -307,6 +310,54 @@ findCacheEntry
   return NULL;
 }
 
+Arcadia_BooleanValue
+Arcadia_FontIO_AtlasBitmapFont_hasGlyph
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_AtlasBitmapFont* self,
+    Arcadia_Natural32Value codePoint
+  )
+{
+  return Arcadia_FontIO_BitmapFont_hasGlyph(thread, self->bitmapFont, codePoint);
+}
+
+static void
+addGlyphToAtlas
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_AtlasBitmapFont* self,
+    Arcadia_FontIO_GlyphInformation glyphInformation,
+    Arcadia_Media_PixelBuffer* glyphImage,
+    Arcadia_FontIO_AtlasGlyphInformation* target
+  )
+{
+  Arcadia_FontIO_AtlasGlyphInformation atlasGlyphInformation;
+  packGlyph(thread, self,
+            Arcadia_Media_PixelBuffer_getNumberOfColumns(thread, glyphImage),
+            Arcadia_Media_PixelBuffer_getNumberOfRows(thread, glyphImage),
+            &atlasGlyphInformation);
+  atlasGlyphInformation.glyphInformation = glyphInformation;
+
+  // Blit the glyph image into the atlas.
+  Arcadia_SizeValue sourceLineStride = Arcadia_Media_PixelBuffer_getLineStride(thread, glyphImage);
+  Arcadia_SizeValue targetLineStride = Arcadia_Media_PixelBuffer_getLineStride(thread, self->atlas);
+  Arcadia_Integer32Value glyphImageHeight = Arcadia_Media_PixelBuffer_getNumberOfRows(thread, glyphImage);
+  Arcadia_Integer32Value glyphImageWidth = Arcadia_Media_PixelBuffer_getNumberOfColumns(thread, glyphImage);
+  Arcadia_Natural8Value* atlasBytes = Arcadia_ByteArray_getMutableBytes(thread,
+    Arcadia_Media_PixelBuffer_getPixelBytes(thread, self->atlas));
+  Arcadia_Natural8Value const* glyphBytes = Arcadia_ByteArray_getBytes(thread,
+    Arcadia_Media_PixelBuffer_getPixelBytes(thread, glyphImage));
+  for (Arcadia_Integer32Value y = 0; y < glyphImageHeight; ++y) {
+    Arcadia_Memory_copy(thread,
+                        atlasBytes + (size_t)(atlasGlyphInformation.y + y) * targetLineStride
+                                           + (size_t)atlasGlyphInformation.x * 4,
+                        glyphBytes + (size_t)y * sourceLineStride,
+                        (size_t)glyphImageWidth * 4);
+  }
+
+  *target = atlasGlyphInformation;
+}
+
 void
 Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation
   (
@@ -334,28 +385,7 @@ Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation
   Arcadia_Media_PixelBuffer* glyphImage = Arcadia_FontIO_BitmapFont_getGlyphBitmap(thread, self->bitmapFont, codePoint);
 
   Arcadia_FontIO_AtlasGlyphInformation atlasGlyphInformation;
-  packGlyph(thread, self,
-            Arcadia_Media_PixelBuffer_getNumberOfColumns(thread, glyphImage),
-            Arcadia_Media_PixelBuffer_getNumberOfRows(thread, glyphImage),
-            &atlasGlyphInformation);
-  atlasGlyphInformation.glyphInformation = glyphInformation;
-
-  // Blit the glyph image into the atlas.
-  Arcadia_SizeValue sourceLineStride = Arcadia_Media_PixelBuffer_getLineStride(thread, glyphImage);
-  Arcadia_SizeValue targetLineStride = Arcadia_Media_PixelBuffer_getLineStride(thread, self->atlas);
-  Arcadia_Integer32Value glyphImageHeight = Arcadia_Media_PixelBuffer_getNumberOfRows(thread, glyphImage);
-  Arcadia_Integer32Value glyphImageWidth = Arcadia_Media_PixelBuffer_getNumberOfColumns(thread, glyphImage);
-  Arcadia_Natural8Value* atlasBytes = Arcadia_ByteArray_getMutableBytes(thread,
-    Arcadia_Media_PixelBuffer_getPixelBytes(thread, self->atlas));
-  Arcadia_Natural8Value const* glyphBytes = Arcadia_ByteArray_getBytes(thread,
-    Arcadia_Media_PixelBuffer_getPixelBytes(thread, glyphImage));
-  for (Arcadia_Integer32Value y = 0; y < glyphImageHeight; ++y) {
-    Arcadia_Memory_copy(thread,
-                        atlasBytes + (size_t)(atlasGlyphInformation.y + y) * targetLineStride
-                                           + (size_t)atlasGlyphInformation.x * 4,
-                        glyphBytes + (size_t)y * sourceLineStride,
-                        (size_t)glyphImageWidth * 4);
-  }
+  addGlyphToAtlas(thread, self, glyphInformation, glyphImage, &atlasGlyphInformation);
 
   // Add the glyph information to the cache.
   if (self->numberOfCacheEntries == self->capacityOfCacheEntries) {
@@ -373,4 +403,26 @@ Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation
   self->numberOfCacheEntries++;
 
   *target = atlasGlyphInformation;
+}
+
+void
+Arcadia_FontIO_AtlasBitmapFont_getMissingGlyphInformation
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_AtlasBitmapFont* self,
+    Arcadia_FontIO_AtlasGlyphInformation* target
+  )
+{
+  if (!target) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  if (!self->hasMissingGlyph) {
+    Arcadia_FontIO_GlyphInformation glyphInformation;
+    Arcadia_FontIO_BitmapFont_getMissingGlyphInformation(thread, self->bitmapFont, &glyphInformation);
+    Arcadia_Media_PixelBuffer* glyphImage = Arcadia_FontIO_BitmapFont_getMissingGlyphBitmap(thread, self->bitmapFont);
+    addGlyphToAtlas(thread, self, glyphInformation, glyphImage, &self->missingGlyph);
+    self->hasMissingGlyph = Arcadia_BooleanValue_True;
+  }
+  *target = self->missingGlyph;
 }

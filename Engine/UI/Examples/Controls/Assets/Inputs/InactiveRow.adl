@@ -1,0 +1,1 @@
+{ type: "UI.Panel", name: "Controls.Inputs.InactiveRow", left: 0, bottom: 0, width: 500, height: 36, children: ["Controls.Inputs.Disabled", "Controls.Inputs.ReadOnly", "Controls.Inputs.ReadOnlyNumber"], layout: { type: "UI.StackLayout", orientation: "Horizontal", gap: 8, mainAlignment: "Start", crossAlignment: "Center" } }

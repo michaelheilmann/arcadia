@@ -27,6 +27,7 @@ main
   static const Arcadia_Testing_Case cases[] = {
     { "MouseEvents", &Arcadia_Engine_Tests_InputEvents_mouseEvents },
     { "KeyboardEvent", &Arcadia_Engine_Tests_InputEvents_keyboardEvent },
+    { "TextInputEvent", &Arcadia_Engine_Tests_InputEvents_textInputEvent },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }

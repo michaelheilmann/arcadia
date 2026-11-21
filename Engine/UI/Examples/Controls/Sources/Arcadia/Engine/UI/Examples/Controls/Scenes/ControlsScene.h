@@ -45,6 +45,9 @@ struct Arcadia_Engine_UI_Examples_Controls_ControlsScene {
   Arcadia_Engine_UI_LayoutPanelNode* choiceRowPanelNode;
   Arcadia_Engine_UI_TabBarNode* tabBarNode;
   Arcadia_Engine_UI_LayoutPanelNode* slotDemoPanelNode;
+  Arcadia_Engine_UI_LayoutPanelNode* inputDemoPanelNode;
+  Arcadia_Engine_UI_TextInputNode* sliderInputNode;
+  Arcadia_BooleanValue synchronizingSlider;
   Arcadia_Engine_UI_ButtonNode* slotDemoModeButtonNode;
   Arcadia_Engine_UI_ButtonNode* slotDemoFixedButtonNode;
   Arcadia_Engine_UI_StackLayoutSlotVisibility slotDemoVisibility;

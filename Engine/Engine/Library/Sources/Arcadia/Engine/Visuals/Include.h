@@ -79,6 +79,7 @@ typedef struct Arcadia_Engine_Visuals_FragmentProgramResource Arcadia_Engine_Vis
 #include "Arcadia/Engine/Visuals/WindowSizeChangedEvent.h"
 
 #include "Arcadia/Engine/Input/KeyboardKeyEvent.h"
+#include "Arcadia/Engine/Input/TextInputEvent.h"
 #include "Arcadia/Engine/Input/MouseButtonEvent.h"
 #include "Arcadia/Engine/Input/MousePointerEvent.h"
 #include "Arcadia/Engine/Input/MousePointerEventExtensions.h"

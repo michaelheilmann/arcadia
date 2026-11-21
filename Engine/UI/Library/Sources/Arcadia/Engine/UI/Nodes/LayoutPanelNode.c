@@ -100,32 +100,40 @@ isChildVisibleAt
   return self->childLayoutSlots[index].visibility == Arcadia_Engine_UI_StackLayoutSlotVisibility_Visible;
 }
 
-static Arcadia_BooleanValue
-focusNextChild
+Arcadia_BooleanValue
+Arcadia_Engine_UI_LayoutPanelNode_traverseFocus
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_UI_LayoutPanelNode* self
+    Arcadia_Engine_UI_LayoutPanelNode* self,
+    Arcadia_BooleanValue reverse
   )
 {
   Arcadia_SizeValue n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)self->children);
-  if (!n) return Arcadia_BooleanValue_False;
-  Arcadia_SizeValue start = 0;
+  Arcadia_SizeValue cursor = reverse ? n : 0;
   for (Arcadia_SizeValue i = 0; i < n; ++i) {
     if (Arcadia_List_getObjectReferenceValueAt(thread, self->children, i) == self->focusedChild) {
-      start = i + 1;
+      Arcadia_Object* child = self->focusedChild;
+      if (isChildVisibleAt(self, i) &&
+          Arcadia_Object_isInstanceOf(thread, child, _Arcadia_Engine_UI_LayoutPanelNode_getType(thread)) &&
+          Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, (Arcadia_Engine_UI_LayoutPanelNode*)child, reverse)) return true;
+      cursor = reverse ? i : i + 1;
       break;
     }
   }
-  for (Arcadia_SizeValue i = 0; i < n; ++i) {
-    Arcadia_SizeValue index = (start + i) % n;
+  while (reverse ? cursor > 0 : cursor < n) {
+    Arcadia_SizeValue index = reverse ? --cursor : cursor++;
     if (!isChildVisibleAt(self, index)) continue;
     Arcadia_Object* child = Arcadia_List_getObjectReferenceValueAt(thread, self->children, index);
-    if (hasInterface(thread, child, (Arcadia_InterfaceType*)_Arcadia_Engine_UI_Focusable_getType(thread))) {
-      focusChild(thread, self, child);
-      return Arcadia_BooleanValue_True;
+    if (!hasInterface(thread, child, (Arcadia_InterfaceType*)_Arcadia_Engine_UI_Focusable_getType(thread))) continue;
+    focusChild(thread, self, child);
+    if (!Arcadia_Engine_UI_Focusable_isFocused(thread, child)) continue;
+    if (Arcadia_Object_isInstanceOf(thread, child, _Arcadia_Engine_UI_LayoutPanelNode_getType(thread))) {
+      if (!Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, (Arcadia_Engine_UI_LayoutPanelNode*)child, reverse)) continue;
     }
+    return true;
   }
-  return Arcadia_BooleanValue_False;
+  focusChild(thread, self, NULL);
+  return false;
 }
 
 static Arcadia_BooleanValue
@@ -218,7 +226,7 @@ handleKeyboardKeyEventImpl
   Arcadia_Engine_UI_LayoutPanelNode* self = (Arcadia_Engine_UI_LayoutPanelNode*)object;
   if (Arcadia_Engine_Input_KeyboardKeyEvent_getAction(thread, event) == Arcadia_Engine_Input_KeyboardKeyAction_Released &&
       Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, event) == Arcadia_Engine_Input_KeyboardKey_Tabulator) {
-    if (focusNextChild(thread, self)) return Arcadia_BooleanValue_True;
+    return Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, self, false);
   }
   if (hasInterface(thread, self->focusedChild, (Arcadia_InterfaceType*)_Arcadia_Engine_UI_KeyboardInput_getType(thread)))
     return Arcadia_Engine_UI_KeyboardInput_handleKeyboardKeyEvent(thread, self->focusedChild, event);
@@ -674,6 +682,28 @@ static const Arcadia_TypeDescriptor_Operations typeOperations = {
   .objectTypeOperations = &objectOperations,
 };
 
+static Arcadia_BooleanValue
+handleTextInputEventImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* self,
+    Arcadia_Engine_Input_TextInputEvent* event
+  )
+{
+  Arcadia_Engine_UI_LayoutPanelNode* panel = (Arcadia_Engine_UI_LayoutPanelNode*)self;
+  return Arcadia_Engine_UI_TextInput_route(thread, panel->focusedChild, event);
+}
+
+static void
+initializeTextInputDispatchImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_TextInputDispatch* self
+  )
+{
+  self->handleTextInputEvent = &handleTextInputEventImpl;
+}
+
 Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.Engine.UI.LayoutPanelNode", Arcadia_Engine_UI_LayoutPanelNode,
@@ -682,6 +712,11 @@ Arcadia_defineObjectTypeWithInterfaces
     { .interfaceType = _Arcadia_Engine_UI_Renderable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_RenderableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeRenderableDispatchImpl },
     { .interfaceType = _Arcadia_Engine_UI_Focusable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_FocusableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeFocusableDispatchImpl },
     { .interfaceType = _Arcadia_Engine_UI_HitTestable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_HitTestableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeHitTestableDispatchImpl },
+    {
+      .interfaceType = _Arcadia_Engine_UI_TextInput_getType(thread),
+      .dispatchSize = sizeof(Arcadia_Engine_UI_TextInputDispatch),
+      .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl
+    },
     { .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeKeyboardInputDispatchImpl },
     { .interfaceType = _Arcadia_Engine_UI_PointerInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializePointerInputDispatchImpl }
   )

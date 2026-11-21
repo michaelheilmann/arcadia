@@ -55,4 +55,12 @@ BeginTemplateEngine(${MyProjectName}.ADL.BuildDocs "ADL")
              "${CMAKE_CURRENT_SOURCE_DIR}/Specification/images/stack-spacing.svg"
              "${REPOSITORY_SOURCE_DIR}/.Website/Arcadia/ADL/Specification/images/stack-spacing.svg")
 
+  MyCopyFile(${MyProjectName}.ADL.BuildDocs
+             "${CMAKE_CURRENT_SOURCE_DIR}/Specification/images/text-input.svg"
+             "${REPOSITORY_SOURCE_DIR}/.Website/Arcadia/ADL/Specification/images/text-input.svg")
+
+  MyCopyFile(${MyProjectName}.ADL.BuildDocs
+             "${CMAKE_CURRENT_SOURCE_DIR}/Specification/images/numeric-input.svg"
+             "${REPOSITORY_SOURCE_DIR}/.Website/Arcadia/ADL/Specification/images/numeric-input.svg")
+
 EndTemplateEngine()

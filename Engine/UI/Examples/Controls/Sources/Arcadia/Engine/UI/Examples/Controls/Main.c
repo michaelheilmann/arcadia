@@ -126,6 +126,9 @@ main1
         if (Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)event, _Arcadia_Engine_Input_KeyboardKeyEvent_getType(thread))) {
           Arcadia_Engine_Scene_handleKeyboardKeyEvent(thread, Arcadia_Engine_SceneManager_getScene(thread, application->sceneManager), (Arcadia_Engine_Input_KeyboardKeyEvent*)event);
         }
+        if (Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)event, _Arcadia_Engine_Input_TextInputEvent_getType(thread))) {
+          Arcadia_Engine_Scene_handleTextInputEvent(thread, Arcadia_Engine_SceneManager_getScene(thread, application->sceneManager), (Arcadia_Engine_Input_TextInputEvent*)event);
+        }
       }
       oldTick = newTick;
       newTick = Arcadia_getTickCount(thread);

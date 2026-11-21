@@ -17,6 +17,7 @@
 cmake_minimum_required(VERSION 3.29)
 
 add_subdirectory(BigIntegerTests)
+add_subdirectory(BigRealTests)
 add_subdirectory(ClampTests)
 add_subdirectory(CountLeadingZeroesTests)
 add_subdirectory(CountTrailingZeroesTests)
@@ -49,3 +50,4 @@ add_subdirectory(UnicodeCodePointReaderTests)
 add_subdirectory(ByteArrayTests)
 add_subdirectory(ByteArrayBuilderTests)
 add_subdirectory(ByteArrayBorrowedTests)
+add_subdirectory(StringBuilderTests)

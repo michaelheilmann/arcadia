@@ -22,6 +22,7 @@
 
 #include <string.h>
 #include <stdint.h>
+#include <math.h>
 
 #define MAP_SCHEMA_BEGIN(name) \
   "{ kind : \"Schema\", name : \"" name "\", definition : { kind : \"Map\", entries : ["
@@ -30,6 +31,15 @@
   "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"String\" } },"
 #define NUMBER_FIELD(name) \
   "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"Number\" } },"
+#define ENUM_FIELD(name, values) \
+  "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"String\", enum : [" values "] } },"
+#define OPTIONAL_ENUM_FIELD(name, values) \
+  "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"String\", enum : [" values "] }, optional : true },"
+#define BOUNDED_NUMBER_FIELD(name, minimum, maximum) \
+  "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"Number\", minimum : " #minimum ", maximum : " #maximum " } },"
+#define OPTIONAL_BOUNDED_NUMBER_FIELD(name, minimum, maximum) \
+  "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"Number\", minimum : " #minimum ", maximum : " #maximum " }, optional : true },"
+
 #define LIST_FIELD(name) \
   "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"List\", elements : { kind : \"String\" } } },"
 #define OPTIONAL_NUMBER_FIELD(name) \
@@ -37,39 +47,74 @@
 #define OPTIONAL_STRING_FIELD(name) \
   "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"String\" }, optional : true },"
 
+#define INPUT_GEOMETRY \
+  STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) \
+  BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647) \
+  BOUNDED_NUMBER_FIELD("width", 0, 4294967295) BOUNDED_NUMBER_FIELD("height", 0, 4294967295)
+#define INPUT_FLAGS \
+  OPTIONAL_ENUM_FIELD("enabled", "\"true\", \"false\"") \
+  OPTIONAL_ENUM_FIELD("readOnly", "\"true\", \"false\"")
+
+static const char* TEXT_INPUT_SCHEMA =
+  MAP_SCHEMA_BEGIN("UI.TextInput")
+  ENUM_FIELD("type", "\"UI.TextInput\"") INPUT_GEOMETRY INPUT_FLAGS
+  OPTIONAL_STRING_FIELD("text") MAP_SCHEMA_END;
+
+static const char* NUMERIC_INPUT_SCHEMA =
+  MAP_SCHEMA_BEGIN("UI.NumericInput")
+  ENUM_FIELD("type", "\"UI.NumericInput\"") INPUT_GEOMETRY INPUT_FLAGS
+  ENUM_FIELD("numberType", "\"Integer64\", \"Real64\"")
+  NUMBER_FIELD("value") OPTIONAL_NUMBER_FIELD("minimum") OPTIONAL_NUMBER_FIELD("maximum")
+  OPTIONAL_NUMBER_FIELD("step") OPTIONAL_BOUNDED_NUMBER_FIELD("precision", 0, 4294967295)
+  MAP_SCHEMA_END;
+
+// A second schema applies exact integer bounds before conversion.
+static const char* INTEGER_INPUT_SCHEMA =
+  MAP_SCHEMA_BEGIN("UI.NumericInput.Integer64")
+  ENUM_FIELD("type", "\"UI.NumericInput\"") INPUT_GEOMETRY INPUT_FLAGS
+  ENUM_FIELD("numberType", "\"Integer64\"")
+  BOUNDED_NUMBER_FIELD("value", -9223372036854775808, 9223372036854775807)
+  OPTIONAL_BOUNDED_NUMBER_FIELD("minimum", -9223372036854775808, 9223372036854775807)
+  OPTIONAL_BOUNDED_NUMBER_FIELD("maximum", -9223372036854775808, 9223372036854775807)
+  OPTIONAL_BOUNDED_NUMBER_FIELD("step", 1, 9223372036854775807)
+  MAP_SCHEMA_END;
+
+#undef INPUT_GEOMETRY
+#undef INPUT_FLAGS
+
 static const char* LABEL_SCHEMA =
   MAP_SCHEMA_BEGIN("UI.Label")
-  STRING_FIELD("type") STRING_FIELD("name") NUMBER_FIELD("left") NUMBER_FIELD("bottom")
-  NUMBER_FIELD("width") NUMBER_FIELD("height") STRING_FIELD("text")
+  ENUM_FIELD("type", "\"UI.Label\"") STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647)
+  BOUNDED_NUMBER_FIELD("width", 0, 4294967295) BOUNDED_NUMBER_FIELD("height", 0, 4294967295) STRING_FIELD("text")
   STRING_FIELD("horizontalAlignment") STRING_FIELD("verticalAlignment")
-  NUMBER_FIELD("red") NUMBER_FIELD("green") NUMBER_FIELD("blue") NUMBER_FIELD("alpha")
-  NUMBER_FIELD("pixelSize") MAP_SCHEMA_END;
+  BOUNDED_NUMBER_FIELD("red", 0, 255) BOUNDED_NUMBER_FIELD("green", 0, 255) BOUNDED_NUMBER_FIELD("blue", 0, 255) BOUNDED_NUMBER_FIELD("alpha", 0, 255)
+  BOUNDED_NUMBER_FIELD("pixelSize", 0, 4294967295) MAP_SCHEMA_END;
 
 // A panel contains children, while its layout map chooses their arrangement.
 // This schema supports StackLayout; other strategies will gain their own maps.
 static const char* PANEL_SCHEMA =
   MAP_SCHEMA_BEGIN("UI.Panel")
-  STRING_FIELD("type") STRING_FIELD("name") NUMBER_FIELD("left") NUMBER_FIELD("bottom")
-  NUMBER_FIELD("width") NUMBER_FIELD("height") LIST_FIELD("children")
-  OPTIONAL_STRING_FIELD("sizePolicy")
-  OPTIONAL_STRING_FIELD("behavior") OPTIONAL_STRING_FIELD("selectedChild")
-  OPTIONAL_STRING_FIELD("backgroundModel") OPTIONAL_NUMBER_FIELD("backgroundBorderWidth")
+  ENUM_FIELD("type", "\"UI.Panel\"") STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647)
+  BOUNDED_NUMBER_FIELD("width", 0, 4294967295) BOUNDED_NUMBER_FIELD("height", 0, 4294967295) LIST_FIELD("children")
+  OPTIONAL_ENUM_FIELD("sizePolicy", "\"Content\", \"Fixed\"")
+  OPTIONAL_ENUM_FIELD("behavior", "\"TabBar\"") OPTIONAL_STRING_FIELD("selectedChild")
+  OPTIONAL_STRING_FIELD("backgroundModel") OPTIONAL_BOUNDED_NUMBER_FIELD("backgroundBorderWidth", 0, 4294967295)
   "{ kind : \"MapEntry\", name : \"layout\", type : { kind : \"Map\", entries : ["
-    STRING_FIELD("type") STRING_FIELD("orientation")
-    OPTIONAL_NUMBER_FIELD("gap") OPTIONAL_NUMBER_FIELD("paddingLeft")
-    OPTIONAL_NUMBER_FIELD("paddingBottom") OPTIONAL_NUMBER_FIELD("paddingRight")
-    OPTIONAL_NUMBER_FIELD("paddingTop") OPTIONAL_STRING_FIELD("mainAlignment")
-    OPTIONAL_STRING_FIELD("crossAlignment")
+    ENUM_FIELD("type", "\"UI.StackLayout\"") ENUM_FIELD("orientation", "\"Vertical\", \"Horizontal\"")
+    OPTIONAL_BOUNDED_NUMBER_FIELD("gap", 0, 2147483647) OPTIONAL_BOUNDED_NUMBER_FIELD("paddingLeft", 0, 2147483647)
+    OPTIONAL_BOUNDED_NUMBER_FIELD("paddingBottom", 0, 2147483647) OPTIONAL_BOUNDED_NUMBER_FIELD("paddingRight", 0, 2147483647)
+    OPTIONAL_BOUNDED_NUMBER_FIELD("paddingTop", 0, 2147483647) OPTIONAL_ENUM_FIELD("mainAlignment", "\"Start\", \"Center\", \"End\", \"Stretch\"")
+    OPTIONAL_ENUM_FIELD("crossAlignment", "\"Start\", \"Center\", \"End\", \"Stretch\"")
   "] } },"
   // Named child overrides are optional and independent of child order.
   "{ kind : \"MapEntry\", name : \"childLayouts\", optional : true, "
     "type : { kind : \"List\", elements : { kind : \"Map\", entries : ["
       STRING_FIELD("name")
-      OPTIONAL_NUMBER_FIELD("marginLeft") OPTIONAL_NUMBER_FIELD("marginBottom")
-      OPTIONAL_NUMBER_FIELD("marginRight") OPTIONAL_NUMBER_FIELD("marginTop")
-      OPTIONAL_STRING_FIELD("crossAlignment")
-      OPTIONAL_STRING_FIELD("visibility") OPTIONAL_STRING_FIELD("mainAxisPolicy")
-      OPTIONAL_NUMBER_FIELD("mainAxisExtent") OPTIONAL_NUMBER_FIELD("weight")
+      OPTIONAL_BOUNDED_NUMBER_FIELD("marginLeft", 0, 2147483647) OPTIONAL_BOUNDED_NUMBER_FIELD("marginBottom", 0, 2147483647)
+      OPTIONAL_BOUNDED_NUMBER_FIELD("marginRight", 0, 2147483647) OPTIONAL_BOUNDED_NUMBER_FIELD("marginTop", 0, 2147483647)
+      OPTIONAL_ENUM_FIELD("crossAlignment", "\"Start\", \"Center\", \"End\", \"Stretch\"")
+      OPTIONAL_ENUM_FIELD("visibility", "\"Visible\", \"Hidden\", \"Collapsed\"") OPTIONAL_ENUM_FIELD("mainAxisPolicy", "\"Content\", \"Fixed\", \"Weight\"")
+      OPTIONAL_BOUNDED_NUMBER_FIELD("mainAxisExtent", 0, 2147483647) OPTIONAL_BOUNDED_NUMBER_FIELD("weight", 1, 2147483647)
     "] } } },"
   MAP_SCHEMA_END;
 
@@ -77,29 +122,29 @@ static const char* PANEL_SCHEMA =
 // The read contract is strict and rejects unrecognized or malformed fields.
 static const char* SCROLL_PANEL_SCHEMA =
   MAP_SCHEMA_BEGIN("UI.ScrollPanel")
-  STRING_FIELD("type") STRING_FIELD("name") NUMBER_FIELD("left") NUMBER_FIELD("bottom")
-  NUMBER_FIELD("width") NUMBER_FIELD("height") NUMBER_FIELD("contentWidth")
-  NUMBER_FIELD("contentHeight") LIST_FIELD("children")
+  ENUM_FIELD("type", "\"UI.ScrollPanel\"") STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647)
+  BOUNDED_NUMBER_FIELD("width", 1, 4294967295) BOUNDED_NUMBER_FIELD("height", 1, 4294967295) BOUNDED_NUMBER_FIELD("contentWidth", 1, 4294967295)
+  BOUNDED_NUMBER_FIELD("contentHeight", 1, 4294967295) LIST_FIELD("children")
   MAP_SCHEMA_END;
 
 static const char* SEGMENTED_CHOICE_SCHEMA =
   MAP_SCHEMA_BEGIN("UI.SegmentedChoice")
-  STRING_FIELD("type") STRING_FIELD("name") NUMBER_FIELD("left") NUMBER_FIELD("bottom")
-  NUMBER_FIELD("width") NUMBER_FIELD("height") NUMBER_FIELD("selectedIndex") LIST_FIELD("labels")
-  OPTIONAL_NUMBER_FIELD("pixelSize") OPTIONAL_NUMBER_FIELD("borderWidth")
-  OPTIONAL_NUMBER_FIELD("borderRed") OPTIONAL_NUMBER_FIELD("borderGreen") OPTIONAL_NUMBER_FIELD("borderBlue")
+  ENUM_FIELD("type", "\"UI.SegmentedChoice\"") STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647)
+  BOUNDED_NUMBER_FIELD("width", 0, 4294967295) BOUNDED_NUMBER_FIELD("height", 0, 4294967295) BOUNDED_NUMBER_FIELD("selectedIndex", 0, 4294967295) LIST_FIELD("labels")
+  OPTIONAL_BOUNDED_NUMBER_FIELD("pixelSize", 0, 4294967295) OPTIONAL_BOUNDED_NUMBER_FIELD("borderWidth", 0, 4294967295)
+  OPTIONAL_BOUNDED_NUMBER_FIELD("borderRed", 0, 255) OPTIONAL_BOUNDED_NUMBER_FIELD("borderGreen", 0, 255) OPTIONAL_BOUNDED_NUMBER_FIELD("borderBlue", 0, 255)
   MAP_SCHEMA_END;
 
 static const char* SLIDER_SCHEMA =
   MAP_SCHEMA_BEGIN("UI.Slider")
-  STRING_FIELD("type") STRING_FIELD("name") NUMBER_FIELD("left") NUMBER_FIELD("bottom")
-  NUMBER_FIELD("width") NUMBER_FIELD("height") NUMBER_FIELD("minimum") NUMBER_FIELD("maximum")
+  ENUM_FIELD("type", "\"UI.Slider\"") STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647)
+  BOUNDED_NUMBER_FIELD("width", 0, 4294967295) BOUNDED_NUMBER_FIELD("height", 0, 4294967295) NUMBER_FIELD("minimum") NUMBER_FIELD("maximum")
   NUMBER_FIELD("value") NUMBER_FIELD("step") MAP_SCHEMA_END;
 
 static const char* TOGGLE_SCHEMA =
   MAP_SCHEMA_BEGIN("UI.Toggle")
-  STRING_FIELD("type") STRING_FIELD("name") NUMBER_FIELD("left") NUMBER_FIELD("bottom")
-  NUMBER_FIELD("width") NUMBER_FIELD("height") STRING_FIELD("checked") MAP_SCHEMA_END;
+  ENUM_FIELD("type", "\"UI.Toggle\"") STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647)
+  BOUNDED_NUMBER_FIELD("width", 0, 4294967295) BOUNDED_NUMBER_FIELD("height", 0, 4294967295) STRING_FIELD("checked") MAP_SCHEMA_END;
 
 #undef MAP_SCHEMA_BEGIN
 #undef MAP_SCHEMA_END
@@ -108,6 +153,10 @@ static const char* TOGGLE_SCHEMA =
 #undef LIST_FIELD
 #undef OPTIONAL_NUMBER_FIELD
 #undef OPTIONAL_STRING_FIELD
+#undef ENUM_FIELD
+#undef OPTIONAL_ENUM_FIELD
+#undef BOUNDED_NUMBER_FIELD
+#undef OPTIONAL_BOUNDED_NUMBER_FIELD
 
 static Arcadia_String*
 getTypeName
@@ -294,6 +343,44 @@ getTypeName
   )
 { return self->typeName; }
 
+static void
+invalidInput(Arcadia_Thread* thread)
+{
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+  Arcadia_Thread_jump(thread);
+}
+
+static Arcadia_Value
+inputNumber(Arcadia_Thread* thread, Arcadia_DDL_MapNode* map, char const* key, Arcadia_BooleanValue integer)
+{
+  Arcadia_DDL_NumberNode* node = getNumberNodeOptional(thread, map, Arcadia_String_createFromCxxString(thread, key));
+  if (!node) return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Value result;
+    if (integer) {
+      result = Arcadia_Value_makeInteger64Value(Arcadia_String_toInteger64(thread, node->value));
+    } else {
+      Arcadia_Real64Value v = Arcadia_String_toReal64(thread, node->value);
+      if (!isfinite(v)) invalidInput(thread);
+      result = Arcadia_Value_makeReal64Value(v);
+    }
+    Arcadia_Thread_popJumpTarget(thread);
+    return result;
+  }
+  Arcadia_Thread_popJumpTarget(thread);
+  if (Arcadia_Thread_getStatus(thread) == Arcadia_Status_ConversionFailed) invalidInput(thread);
+  Arcadia_Thread_jump(thread);
+}
+
+static Arcadia_BooleanValue
+inputFlag(Arcadia_Thread* thread, Arcadia_DDL_MapNode* map, char const* key, Arcadia_BooleanValue fallback)
+{
+  Arcadia_String* value = Arcadia_ADL_Reader_getStringValueOptional(thread, map, Arcadia_String_createFromCxxString(thread, key));
+  return value ? Arcadia_String_toBoolean(thread, value) : fallback;
+}
+
 static Arcadia_ADL_Definition*
 read
   (
@@ -308,6 +395,57 @@ read
   Arcadia_String* type = Arcadia_ADL_Reader_getStringValue(thread, map, Arcadia_String_createFromCxxString(thread, u8"type"));
   Arcadia_DDLS_ValidationContext_run(thread, self->validationContext, type, input);
   Arcadia_String* name = Arcadia_ADL_Reader_getStringValue(thread, map, Arcadia_String_createFromCxxString(thread, u8"name"));
+  Arcadia_BooleanValue textInput = Arcadia_String_isEqualTo_pn(thread, type, "UI.TextInput", 12);
+  Arcadia_BooleanValue numericInput = Arcadia_String_isEqualTo_pn(thread, type, "UI.NumericInput", 15);
+  if (textInput || numericInput) {
+    Arcadia_Integer32Value left = Arcadia_ADL_Reader_getInteger32Value(thread, map, Arcadia_String_createFromCxxString(thread, "left"));
+    Arcadia_Integer32Value bottom = Arcadia_ADL_Reader_getInteger32Value(thread, map, Arcadia_String_createFromCxxString(thread, "bottom"));
+    Arcadia_Natural32Value width = Arcadia_ADL_Reader_getNatural32Value(thread, map, Arcadia_String_createFromCxxString(thread, "width"));
+    Arcadia_Natural32Value height = Arcadia_ADL_Reader_getNatural32Value(thread, map, Arcadia_String_createFromCxxString(thread, "height"));
+    Arcadia_BooleanValue enabled = inputFlag(thread, map, "enabled", true);
+    Arcadia_BooleanValue readOnly = inputFlag(thread, map, "readOnly", false);
+    if (textInput) {
+      Arcadia_String* text = Arcadia_ADL_Reader_getStringValueOptional(thread, map, Arcadia_String_createFromCxxString(thread, "text"));
+      if (!text) text = Arcadia_String_createFromCxxString(thread, "");
+      Arcadia_UnicodeCodePointReader* reader = (Arcadia_UnicodeCodePointReader*)Arcadia_ByteReader_UnicodeCodePointReader_create(thread,
+        (Arcadia_ByteReader*)Arcadia_String_ByteReader_create(thread, text));
+      while (Arcadia_UnicodeCodePointReader_hasValue(thread, reader)) {
+        Arcadia_Natural32Value cp = Arcadia_UnicodeCodePointReader_getValue(thread, reader);
+        if (!cp || cp == 10 || cp == 13 || cp == 0x85 || cp == 0x2028 || cp == 0x2029) invalidInput(thread);
+        Arcadia_UnicodeCodePointReader_nextValue(thread, reader);
+      }
+      return (Arcadia_ADL_Definition*)Arcadia_ADL_UI_TextInputDefinition_create(thread, definitions, name,
+        left, bottom, width, height, text, enabled, readOnly);
+    }
+    Arcadia_String* numberType = Arcadia_ADL_Reader_getStringValue(thread, map, Arcadia_String_createFromCxxString(thread, "numberType"));
+    Arcadia_BooleanValue integer = Arcadia_String_isEqualTo_pn(thread, numberType, "Integer64", 9);
+    if (integer) Arcadia_DDLS_ValidationContext_run(thread, self->validationContext,
+      Arcadia_String_createFromCxxString(thread, "UI.NumericInput.Integer64"), input);
+    Arcadia_Value value = inputNumber(thread, map, "value", integer);
+    Arcadia_Value minimum = inputNumber(thread, map, "minimum", integer);
+    Arcadia_Value maximum = inputNumber(thread, map, "maximum", integer);
+    Arcadia_Value step = inputNumber(thread, map, "step", integer);
+    Arcadia_DDL_NumberNode* precisionNode = getNumberNodeOptional(thread, map, Arcadia_String_createFromCxxString(thread, "precision"));
+    Arcadia_Value precision = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+    if (precisionNode) {
+      if (integer) invalidInput(thread);
+      precision = Arcadia_Value_makeNatural32Value(Arcadia_String_toNatural32(thread, precisionNode->value));
+    }
+    if (integer) {
+      Arcadia_Integer64Value v = Arcadia_Value_getInteger64Value(&value);
+      if ((!Arcadia_Value_isVoidValue(&minimum) && v < Arcadia_Value_getInteger64Value(&minimum)) ||
+          (!Arcadia_Value_isVoidValue(&maximum) && v > Arcadia_Value_getInteger64Value(&maximum)) ||
+          (!Arcadia_Value_isVoidValue(&step) && Arcadia_Value_getInteger64Value(&step) <= 0)) invalidInput(thread);
+    } else {
+      Arcadia_Real64Value v = Arcadia_Value_getReal64Value(&value);
+      if ((!Arcadia_Value_isVoidValue(&minimum) && v < Arcadia_Value_getReal64Value(&minimum)) ||
+          (!Arcadia_Value_isVoidValue(&maximum) && v > Arcadia_Value_getReal64Value(&maximum)) ||
+          (!Arcadia_Value_isVoidValue(&step) && Arcadia_Value_getReal64Value(&step) <= 0)) invalidInput(thread);
+    }
+    return (Arcadia_ADL_Definition*)Arcadia_ADL_UI_NumericInputDefinition_create(thread, definitions, name,
+      left, bottom, width, height, value, minimum, maximum, step, precision, enabled, readOnly);
+  }
+
   Arcadia_Value labelType = Arcadia_Value_makeObjectReferenceValue(Arcadia_String_createFromCxxString(thread, u8"UI.Label"));
   Arcadia_Value panelType = Arcadia_Value_makeObjectReferenceValue(Arcadia_String_createFromCxxString(thread, u8"UI.Panel"));
   Arcadia_Value scrollPanelType = Arcadia_Value_makeObjectReferenceValue(Arcadia_String_createFromCxxString(thread, u8"UI.ScrollPanel"));
@@ -656,7 +794,7 @@ constructImpl
     Arcadia_Thread_jump(thread);
   }
   Arcadia_DDLS_ValidationContext* validationContext = Arcadia_DDLS_ValidationContext_create(thread);
-  const char* schemas[] = { LABEL_SCHEMA, PANEL_SCHEMA, SCROLL_PANEL_SCHEMA, SEGMENTED_CHOICE_SCHEMA, SLIDER_SCHEMA, TOGGLE_SCHEMA };
+  const char* schemas[] = { TEXT_INPUT_SCHEMA, NUMERIC_INPUT_SCHEMA, INTEGER_INPUT_SCHEMA, LABEL_SCHEMA, PANEL_SCHEMA, SCROLL_PANEL_SCHEMA, SEGMENTED_CHOICE_SCHEMA, SLIDER_SCHEMA, TOGGLE_SCHEMA };
   for (Arcadia_SizeValue i = 0; i < sizeof(schemas) / sizeof(schemas[0]); ++i) {
     Arcadia_DDLS_DefaultReader* reader = Arcadia_DDLS_DefaultReader_create(thread);
     Arcadia_DDLS_SchemaNode* schema = (Arcadia_DDLS_SchemaNode*)Arcadia_DDLS_DefaultReader_run(thread, reader,

@@ -24,5 +24,6 @@
 @{include("./Module-Interface/StreamingSoundSourceNode.i")}
 @{include("./Module-Interface/DSP.i")}
 @{include("./Module-Interface/Button.i")}
+@{include("./Module-Interface/Input.i")}
 @{include("./Module-Interface/Enumerations.i")}
 @{include("./Module-Interface/footer.i")}

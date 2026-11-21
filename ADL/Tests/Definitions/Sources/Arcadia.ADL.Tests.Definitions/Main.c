@@ -491,6 +491,15 @@ runGraphsSine8
   return Arcadia_Tests_safeExecute(&Arcadia_ADL_Tests_Definitions_Graphs_SineTest8) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static int
+runUIInputDefinitions
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&Arcadia_ADL_Tests_UI_InputDefinitions) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -500,6 +509,7 @@ main
 {
   static const Arcadia_Testing_Case cases[] = {
     { "UIContainerComposition", &runUIContainerComposition },
+    { "UIInputDefinitions", &runUIInputDefinitions },
     { "AudialsSampleBufferDefinition", &runAudialsSampleBufferDefinition },
     { "AudialsSoundSourceNodes", &runAudialsSoundSourceNodes },
     { "DSPOperatorValidation", &Arcadia_ADL_Tests_Audials_dspOperatorValidation },

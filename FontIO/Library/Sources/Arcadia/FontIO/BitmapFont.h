@@ -43,6 +43,21 @@ Arcadia_FontIO_BitmapFont_create
     Arcadia_Integer32Value pixelSize
   );
 
+/// @brief Determine whether the font maps a Unicode scalar to a nonzero glyph index.
+/// Does not load or rasterize a glyph.
+/// @param thread A pointer to the thread.
+/// @param self A pointer to this font.
+/// @param codePoint The Unicode scalar value.
+/// @return True if mapped, false otherwise. No fallback is considered.
+/// @error Arcadia_Status_ArgumentValueInvalid @a codePoint is not a Unicode scalar value.
+Arcadia_BooleanValue
+Arcadia_FontIO_BitmapFont_hasGlyph
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    Arcadia_Natural32Value codePoint
+  );
+
 /// @brief Get the information of the glyph of a unicode code point.
 /// @param thread A pointer to the thread.
 /// @param self A pointer to this bitmap font.
@@ -74,6 +89,25 @@ Arcadia_FontIO_BitmapFont_getGlyphBitmap
     Arcadia_Thread* thread,
     Arcadia_FontIO_BitmapFont* self,
     Arcadia_Natural32Value codePoint
+  );
+
+/// @brief Get metrics for the font's missing glyph (glyph index zero, not a Unicode code point).
+/// @error Arcadia_Status_OperationInvalid The glyph could not be loaded.
+void
+Arcadia_FontIO_BitmapFont_getMissingGlyphInformation
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    Arcadia_FontIO_GlyphInformation* target
+  );
+
+/// @brief Render the font's missing glyph as an RGBA coverage bitmap.
+/// @error Arcadia_Status_OperationInvalid The glyph could not be rendered.
+Arcadia_Media_PixelBuffer*
+Arcadia_FontIO_BitmapFont_getMissingGlyphBitmap
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self
   );
 
 #endif // ARCADIA_FONTIO_BITMAPFONT_H_INCLUDED

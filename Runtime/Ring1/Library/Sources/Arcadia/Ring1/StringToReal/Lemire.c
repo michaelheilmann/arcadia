@@ -827,7 +827,7 @@ Arcadia_lemireReal64
   answer.significand &= ~(Arcadia_Natural64Value_Literal(1) << Arcadia_Real64Value_NumberOfExplicitSignificandBits);
   if (answer.exponent >= 0x7FF) { // infinity
     answer.exponent = 0x7FF;
-    answer.exponent = 0;
+    answer.significand = 0;
   }
   answer.negative = s->a.negative;
   answer.failed = false;
