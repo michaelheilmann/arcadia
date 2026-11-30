@@ -23,4 +23,10 @@ Arcadia_Engine_UI_Tests_layoutPanelInput
     void
   );
 
+int
+Arcadia_Engine_UI_Tests_textInputRouting
+  (
+    void
+  );
+
 #endif // ARCADIA_ENGINE_UI_TESTS_EVENTBASES_LAYOUTPANELINPUT_H_INCLUDED

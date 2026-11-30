@@ -674,6 +674,28 @@ static const Arcadia_TypeDescriptor_Operations typeOperations = {
   .objectTypeOperations = &objectOperations,
 };
 
+static Arcadia_BooleanValue
+handleTextInputEventImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* self,
+    Arcadia_Engine_Input_TextInputEvent* event
+  )
+{
+  Arcadia_Engine_UI_LayoutPanelNode* panel = (Arcadia_Engine_UI_LayoutPanelNode*)self;
+  return Arcadia_Engine_UI_TextInput_route(thread, panel->focusedChild, event);
+}
+
+static void
+initializeTextInputDispatchImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_TextInputDispatch* self
+  )
+{
+  self->handleTextInputEvent = &handleTextInputEventImpl;
+}
+
 Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.Engine.UI.LayoutPanelNode", Arcadia_Engine_UI_LayoutPanelNode,
@@ -682,6 +704,11 @@ Arcadia_defineObjectTypeWithInterfaces
     { .interfaceType = _Arcadia_Engine_UI_Renderable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_RenderableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeRenderableDispatchImpl },
     { .interfaceType = _Arcadia_Engine_UI_Focusable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_FocusableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeFocusableDispatchImpl },
     { .interfaceType = _Arcadia_Engine_UI_HitTestable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_HitTestableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeHitTestableDispatchImpl },
+    {
+      .interfaceType = _Arcadia_Engine_UI_TextInput_getType(thread),
+      .dispatchSize = sizeof(Arcadia_Engine_UI_TextInputDispatch),
+      .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl
+    },
     { .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeKeyboardInputDispatchImpl },
     { .interfaceType = _Arcadia_Engine_UI_PointerInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializePointerInputDispatchImpl }
   )

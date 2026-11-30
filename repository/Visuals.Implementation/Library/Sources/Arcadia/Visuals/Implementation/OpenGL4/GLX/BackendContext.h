@@ -41,6 +41,9 @@ struct Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext {
 
   // The display used by the OpenGL/GLX context and the X11 windows.
   Display* display;
+  // One input method per display; individual windows own their XICs.
+  XIM inputMethod;
+  Arcadia_BooleanValue detectableRepeat;
 
   Atom _NET_WM_ICON;
   Atom WM_DELETE_WINDOW;

@@ -33,6 +33,9 @@
 
 #include <assert.h>
 #include <string.h>
+#include <locale.h>
+#include <X11/XKBlib.h>
+#include "Arcadia/Visuals/Implementation/OpenGL4/GLX/TextInput.h"
 
 #include "Arcadia/Visuals/Implementation/Linux/_edid.h"
 
@@ -115,7 +118,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_getDisplayDevic
     Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext* self
   );
 
-static void
+static Arcadia_BooleanValue
 Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_mapKeyboardKey
   (
     Arcadia_Thread* thread,
@@ -464,7 +467,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_getDisplayDevic
   return displayDevices;
 }
 
-static void
+static Arcadia_BooleanValue
 Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_mapKeyboardKey
   (
     Arcadia_Thread* thread,
@@ -605,11 +608,11 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_mapKeyboardKey
     Define(XK_F24, Arcadia_Engine_Input_KeyboardKey_F24)
 
     default: {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_NotImplemented);
-      Arcadia_Thread_popJumpTarget(thread);
+      return Arcadia_BooleanValue_False;
     } break;
   };
   #undef Define
+  return Arcadia_BooleanValue_True;
 }
 
 static Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend*
@@ -857,30 +860,49 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_onKeyPressEvent
     XKeyEvent* x11event
   )
 {
-  Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend* windowBackend = Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_findWindow(thread, self, x11event->window);
+  Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend* windowBackend =
+    Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_findWindow(thread, self, x11event->window);
   if (!windowBackend) {
     return;
   }
-  Arcadia_Engine_Input_KeyboardKey keyboardKey;
-  Arcadia_JumpTarget jumpTarget;
-  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
-  if (Arcadia_JumpTarget_save(&jumpTarget)) {
-    Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_mapKeyboardKey(thread, x11event, &keyboardKey);
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
     Arcadia_Thread_popJumpTarget(thread);
-  } else {
-    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Engine_Event* event =
-    (Arcadia_Engine_Event*)
-    Arcadia_Engine_Input_KeyboardKeyEvent_create
-      (
-        thread,
-        Arcadia_getTickCount(thread),
-        Arcadia_Engine_Input_KeyboardKeyAction_Pressed,
-        keyboardKey
-      );
-  Arcadia_Engine_enqueEvent(thread, Arcadia_Engine_getOrCreate(thread), event);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)windowBackend);
+  Arcadia_Engine* engine = Arcadia_Engine_getOrCreate(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)engine);
+  Arcadia_Engine_Input_KeyboardKeyEvent* origin = NULL;
+  Arcadia_Engine_Input_KeyboardKey keyboardKey;
+  // Synthetic XIM commits can have keycode zero. An unmapped physical key
+  // also must not prevent the independent text lookup.
+  if (x11event->keycode &&
+      Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_mapKeyboardKey(thread, x11event, &keyboardKey)) {
+    origin = Arcadia_Engine_Input_KeyboardKeyEvent_create(thread, Arcadia_getTickCount(thread),
+      Arcadia_Engine_Input_KeyboardKeyAction_Pressed, keyboardKey);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)origin);
+    Arcadia_Engine_enqueEvent(thread, engine, (Arcadia_Engine_Event*)origin);
+  }
+  if (self->inputMethod && windowBackend->inputContext) {
+    Arcadia_String* text = Arcadia_GLX_TextInput_lookup(thread, windowBackend->inputContext, x11event, &Xutf8LookupString);
+    if (text) {
+      Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)text);
+      Arcadia_Engine_Input_TextInputEvent* event;
+      if (origin) {
+        event = Arcadia_Engine_Input_TextInputEvent_createForKeyPress(thread, Arcadia_getTickCount(thread), text, origin);
+      } else {
+        event = Arcadia_Engine_Input_TextInputEvent_create(thread, Arcadia_getTickCount(thread), text);
+      }
+      Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)event);
+      Arcadia_Engine_enqueEvent(thread, engine, (Arcadia_Engine_Event*)event);
+    }
+  }
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
 }
 
 static void
@@ -891,34 +913,32 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_onKeyReleaseEve
     XKeyEvent* x11event
   )
 {
-  Arcadia_Engine_Visuals_WindowBackend* windowBackend = (Arcadia_Engine_Visuals_WindowBackend*)Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_findWindow(thread, self, x11event->window);
-  if (!windowBackend) {
-    return;
-  }
-  Arcadia_Engine_Visuals_Window* window = windowBackend->window;
-  if (!window) {
+  Arcadia_Engine_Visuals_WindowBackend* windowBackend = (Arcadia_Engine_Visuals_WindowBackend*)
+    Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_findWindow(thread, self, x11event->window);
+  if (!windowBackend || !windowBackend->window || !x11event->keycode) {
     return;
   }
   Arcadia_Engine_Input_KeyboardKey keyboardKey;
-  Arcadia_JumpTarget jumpTarget;
-  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
-  if (Arcadia_JumpTarget_save(&jumpTarget)) {
-    Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_mapKeyboardKey(thread, x11event, &keyboardKey);
+  if (!Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_mapKeyboardKey(thread, x11event, &keyboardKey)) {
+    return;
+  }
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
     Arcadia_Thread_popJumpTarget(thread);
-  } else {
-    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Engine_Event* event =
-    (Arcadia_Engine_Event*)
-    Arcadia_Engine_Input_KeyboardKeyEvent_create
-      (
-        thread,
-        Arcadia_getTickCount(thread),
-        Arcadia_Engine_Input_KeyboardKeyAction_Released,
-        keyboardKey
-      );
-  Arcadia_Engine_enqueEvent(thread, Arcadia_Engine_getOrCreate(thread), event);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)windowBackend);
+  Arcadia_Engine* engine = Arcadia_Engine_getOrCreate(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)engine);
+  Arcadia_Engine_Input_KeyboardKeyEvent* event = Arcadia_Engine_Input_KeyboardKeyEvent_create(thread,
+    Arcadia_getTickCount(thread), Arcadia_Engine_Input_KeyboardKeyAction_Released, keyboardKey);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)event);
+  Arcadia_Engine_enqueEvent(thread, engine, (Arcadia_Engine_Event*)event);
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
 }
 
 static void
@@ -1045,6 +1065,38 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_updateImpl
   XEvent event;
   while (XPending(self->display)) {
     XNextEvent(self->display, &event);
+    // Fallback for servers without detectable repeat: do not deliver the
+    // artificial release immediately preceding a repeated press.
+    if (!self->detectableRepeat && event.type == KeyRelease && XPending(self->display)) {
+      XEvent next;
+      XPeekEvent(self->display, &next);
+      if (next.type == KeyPress && next.xkey.window == event.xkey.window &&
+          next.xkey.keycode == event.xkey.keycode && next.xkey.time == event.xkey.time) {
+        continue;
+      }
+    }
+    if (event.type == FocusIn || event.type == FocusOut) {
+      Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend* windowBackend =
+        Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_findWindow(thread, self, event.xfocus.window);
+      if (self->inputMethod && windowBackend && windowBackend->inputContext) {
+        if (event.type == FocusIn) {
+          XSetICFocus(windowBackend->inputContext);
+        } else {
+          XUnsetICFocus(windowBackend->inputContext);
+          // Discard incomplete composition rather than committing to a new focus.
+          if (self->inputMethod && windowBackend->inputContext) {
+            char* discarded = Xutf8ResetIC(windowBackend->inputContext);
+            if (discarded) {
+              XFree(discarded);
+            }
+          }
+        }
+      }
+    }
+    if (self->inputMethod && XFilterEvent(&event, None)) {
+      // The input method owns filtered events (not committed text/shortcuts).
+      continue;
+    }
     switch (event.type) {
       case EnterNotify: {
         Arcadia_JumpTarget jumpTarget;
@@ -1138,6 +1190,48 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_updateImpl
   updateResources(thread, self, Arcadia_BooleanValue_False);
 }
 
+// Xlib invokes this if the input method server disappears. Do not retain
+// its invalid handle or attempt to synthesize text from physical keys.
+static void
+inputMethodDestroyed
+  (
+    XIM method,
+    XPointer clientData,
+    XPointer callData
+  )
+{
+  Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext* self = (void*)clientData;
+  self->inputMethod = NULL;
+}
+
+static void
+openInputMethod
+  (
+    Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext* self
+  )
+{
+  const char* locale = setlocale(LC_CTYPE, NULL);
+  if (locale && (!strcmp(locale, "C") || !strcmp(locale, "POSIX"))) {
+    setlocale(LC_CTYPE, "");
+  }
+  if (!XSupportsLocale()) {
+    return;
+  }
+  if (XSetLocaleModifiers("")) {
+    self->inputMethod = XOpenIM(self->display, NULL, NULL, NULL);
+  }
+  if (!self->inputMethod && XSetLocaleModifiers("@im=none")) {
+    // The local input method supports ordinary layout/Compose translation
+    // without an external IM server. Restore the environment modifiers.
+    self->inputMethod = XOpenIM(self->display, NULL, NULL, NULL);
+    XSetLocaleModifiers("");
+  }
+  if (self->inputMethod) {
+    XIMCallback callback = { (XPointer)self, &inputMethodDestroyed };
+    XSetIMValues(self->inputMethod, XNDestroyCallback, &callback, NULL);
+  }
+}
+
 static void
 Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_constructImpl
   (
@@ -1155,6 +1249,8 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_constructImpl
     Arcadia_Thread_jump(thread);
   }
   self->display = NULL;
+  self->inputMethod = NULL;
+  self->detectableRepeat = Arcadia_BooleanValue_False;
   self->visualInfo = NULL;
   self->frameBufferConfiguration = NULL;
   self->colormap = None;
@@ -1252,6 +1348,11 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_constructImpl
   _openVisual(thread, self);
   _openColorMap(thread, self);
   _openContext(thread, self);
+  Bool detectable = False;
+  if (XkbSetDetectableAutoRepeat(self->display, True, &detectable) && detectable) {
+    self->detectableRepeat = Arcadia_BooleanValue_True;
+  }
+  openInputMethod(self);
 
   Arcadia_LeaveConstructor(Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext);
 }
@@ -1316,6 +1417,11 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_BackendContext_destruct
   Arcadia_logf(Arcadia_LogFlags_Info, "atoms closed\n");
   //
   Arcadia_logf(Arcadia_LogFlags_Info, "closing display\n");
+  if (self->inputMethod) {
+    XIM method = self->inputMethod;
+    self->inputMethod = NULL;
+    XCloseIM(method);
+  }
   if (self->display) {
     Arcadia_Visuals_Implementation_Linux_shutdownX11ErrorHandler(thread);
     XCloseDisplay(self->display);

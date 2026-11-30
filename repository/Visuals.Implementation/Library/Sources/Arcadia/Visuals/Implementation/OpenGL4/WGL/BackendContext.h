@@ -63,9 +63,13 @@ struct Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext {
   // The atom of the window class used for window backends.
   ATOM classAtom;
   // The name of the window class used for window backends.
-  char* className;
+  wchar_t* className;
   // The window callback procedure of the window class used for window backends.
   WNDPROC defaultWindowCallbackProcedure;
+  // Only set while pumping one explicitly translated keyboard message.
+  HWND translationWindow;
+  Arcadia_Engine_Input_KeyboardKeyEvent* translationPress;
+  Arcadia_BooleanValue dispatchingTranslatedCharacter;
   // The WGL/OpenGL system-wide pixel format indexused for window backends.
   int pixelFormatIndex;
   // The WGL/OpenGL system-wide window.

@@ -227,8 +227,36 @@ static const Arcadia_ObjectType_Operations _objectTypeOperations = {
 };
 static const Arcadia_TypeDescriptor_Operations _typeOperations = { Arcadia_TypeDescriptor_Operations_Initializer, .objectTypeOperations = &_objectTypeOperations };
 
-Arcadia_defineObjectType(u8"Arcadia.Games.Anima.MenuScene", Arcadia_Games_Anima_MenuScene,
-                         u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene, &_typeOperations);
+static Arcadia_BooleanValue
+handleTextInputEventImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Engine_Input_TextInputEvent* event
+  )
+{
+  Arcadia_Games_Anima_MenuScene* self = (Arcadia_Games_Anima_MenuScene*)object;
+  return Arcadia_Engine_UI_TextInput_route(thread, (Arcadia_Object*)self->canvasNode, event);
+}
+
+static void
+initializeTextInputDispatchImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneTextInputDispatch* self
+  )
+{
+  self->handleTextInputEvent = &handleTextInputEventImpl;
+}
+
+Arcadia_defineObjectTypeWithInterfaces
+  (
+    u8"Arcadia.Games.Anima.MenuScene", Arcadia_Games_Anima_MenuScene,
+    u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene, &_typeOperations,
+    { .interfaceType = _Arcadia_Engine_SceneTextInput_getType(thread),
+      .dispatchSize = sizeof(Arcadia_Engine_SceneTextInputDispatch),
+      .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl }
+  )
 
 static void
 insertDefinition
