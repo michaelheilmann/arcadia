@@ -49,6 +49,7 @@
 #include "Arcadia/Engine/Audials/Include.h"
 
 #include "Arcadia/Engine/Scene.h"
+#include "Arcadia/Engine/SceneTextInput.h"
 #include "Arcadia/Engine/createSceneQuitRequestSignal.h"
 #include "Arcadia/Engine/SceneManager.h"
 #include "Arcadia/Engine/createSceneManagerSignal.h"

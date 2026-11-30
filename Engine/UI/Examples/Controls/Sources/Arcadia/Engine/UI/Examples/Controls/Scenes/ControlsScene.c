@@ -149,9 +149,36 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
   .objectTypeOperations = &_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Engine.UI.Examples.Controls.ControlsScene", Arcadia_Engine_UI_Examples_Controls_ControlsScene,
-                         u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene,
-                         &_typeOperations);
+static Arcadia_BooleanValue
+handleTextInputEventImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Engine_Input_TextInputEvent* event
+  )
+{
+  Arcadia_Engine_UI_Examples_Controls_ControlsScene* self = (Arcadia_Engine_UI_Examples_Controls_ControlsScene*)object;
+  return Arcadia_Engine_UI_TextInput_route(thread, (Arcadia_Object*)self->canvasNode, event);
+}
+
+static void
+initializeTextInputDispatchImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneTextInputDispatch* self
+  )
+{
+  self->handleTextInputEvent = &handleTextInputEventImpl;
+}
+
+Arcadia_defineObjectTypeWithInterfaces
+  (
+    u8"Arcadia.Engine.UI.Examples.Controls.ControlsScene", Arcadia_Engine_UI_Examples_Controls_ControlsScene,
+    u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene, &_typeOperations,
+    { .interfaceType = _Arcadia_Engine_SceneTextInput_getType(thread),
+      .dispatchSize = sizeof(Arcadia_Engine_SceneTextInputDispatch),
+      .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl }
+  )
 
 static void
 layoutControls

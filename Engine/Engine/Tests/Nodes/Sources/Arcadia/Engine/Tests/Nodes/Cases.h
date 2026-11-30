@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#ifndef ARCADIA_ENGINE_TESTS_NODES_CASES_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_TESTS_NODES_CASES_H_INCLUDED)
 #define ARCADIA_ENGINE_TESTS_NODES_CASES_H_INCLUDED
+
 int
 Arcadia_Engine_Tests_Nodes_node
   (
@@ -33,29 +34,41 @@ Arcadia_Engine_Tests_Nodes_renderNodes
   (
     void
   );
+
 int
 Arcadia_Engine_Tests_Nodes_engine
   (
     void
   );
+
 int
 Arcadia_Engine_Tests_Nodes_clock
   (
     void
   );
+
 int
 Arcadia_Engine_Tests_Nodes_scene
   (
     void
   );
+
 int
 Arcadia_Engine_Tests_Nodes_application
   (
     void
   );
+
 int
 Arcadia_Engine_Tests_Nodes_sceneManager
   (
     void
   );
-#endif
+
+int
+Arcadia_Engine_Tests_Nodes_sceneTextInput
+  (
+    void
+  );
+
+#endif // ARCADIA_ENGINE_TESTS_NODES_CASES_H_INCLUDED

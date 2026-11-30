@@ -36,6 +36,7 @@
 #include "Arcadia/Engine/UI/Focusable.h"
 #include "Arcadia/Engine/UI/HitTestable.h"
 #include "Arcadia/Engine/UI/KeyboardInput.h"
+#include "Arcadia/Engine/UI/TextInput.h"
 #include "Arcadia/Engine/UI/Layout.h"
 #include "Arcadia/Engine/UI/Layouts/StackLayout.h"
 #include "Arcadia/Engine/UI/PointerInput.h"

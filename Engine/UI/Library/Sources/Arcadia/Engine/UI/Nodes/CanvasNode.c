@@ -129,6 +129,92 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
   .objectTypeOperations = &_objectTypeOperations,
 };
 
+// Remove dead entries opportunistically. A live text commit retains its
+// originating press, so a weak entry cannot disappear while needed. Compare
+// literal object identity, never key codes or overridable object equality.
+static Arcadia_BooleanValue
+hasCapturedTextOrigin
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* canvas,
+    Arcadia_Engine_Input_KeyboardKeyEvent* origin
+  )
+{
+  Arcadia_BooleanValue found = Arcadia_BooleanValue_False;
+  if (!canvas->capturedTextOrigins) return found;
+  for (Arcadia_SizeValue i = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)canvas->capturedTextOrigins); i > 0; --i) {
+    Arcadia_WeakReference* weak = (Arcadia_WeakReference*)Arcadia_List_getObjectReferenceValueAt(thread, canvas->capturedTextOrigins, i - 1);
+    Arcadia_Value value = Arcadia_WeakReference_getValue(thread, weak);
+    if (Arcadia_Value_isVoidValue(&value)) {
+      Arcadia_List_removeAt(thread, canvas->capturedTextOrigins, i - 1, 1);
+    } else if (origin && Arcadia_Value_getObjectReferenceValue(&value) == (Arcadia_Object*)origin) {
+      found = Arcadia_BooleanValue_True;
+    }
+  }
+  return found;
+}
+
+static void
+rememberCapturedTextOrigin
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* canvas,
+    Arcadia_Engine_Input_KeyboardKeyEvent* origin
+  )
+{
+  // Root all inputs before list/weak-reference allocation.
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)canvas);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)origin);
+  if (!hasCapturedTextOrigin(thread, canvas, origin)) {
+    if (!canvas->capturedTextOrigins) {
+      canvas->capturedTextOrigins = (Arcadia_List*)Arcadia_ArrayList_create(thread);
+    }
+    Arcadia_WeakReference* weak = Arcadia_WeakReference_create(thread,
+      Arcadia_Value_makeObjectReferenceValue((Arcadia_Object*)origin));
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)weak);
+    Arcadia_List_insertBackObjectReferenceValue(thread, canvas->capturedTextOrigins, (Arcadia_Object*)weak);
+  }
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+}
+
+static Arcadia_BooleanValue
+handleTextInputEventImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* self,
+    Arcadia_Engine_Input_TextInputEvent* event
+  )
+{
+  Arcadia_Engine_UI_CanvasNode* canvas = (Arcadia_Engine_UI_CanvasNode*)self;
+  if (hasCapturedTextOrigin(thread, canvas, event->originatingKeyPress) || canvas->captureOwner) {
+    return Arcadia_BooleanValue_True;
+  }
+  if (canvas->popup) {
+    Arcadia_Engine_UI_TextInput_route(thread, canvas->popup, event);
+    return Arcadia_BooleanValue_True;
+  }
+  return Arcadia_Engine_UI_TextInput_route(thread, canvas->focusedChild, event);
+}
+
+static void
+initializeTextInputDispatchImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_TextInputDispatch* self
+  )
+{
+  self->handleTextInputEvent = &handleTextInputEventImpl;
+}
+
 Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.Engine.UI.CanvasNode",
@@ -140,6 +226,11 @@ Arcadia_defineObjectTypeWithInterfaces
       .interfaceType = _Arcadia_Engine_UI_Container_getType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_CanvasNode_initializeContainerDispatchImpl
+    },
+    {
+      .interfaceType = _Arcadia_Engine_UI_TextInput_getType(thread),
+      .dispatchSize = sizeof(Arcadia_Engine_UI_TextInputDispatch),
+      .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl
     },
     {
       .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread),
@@ -189,6 +280,7 @@ Arcadia_Engine_UI_CanvasNode_constructImpl
   self->captureKeyboardHandler = NULL;
   self->captureMouseHandler = NULL;
   self->suppressCaptureKeyRelease = Arcadia_BooleanValue_False;
+  self->capturedTextOrigins = NULL;
   self->suppressCaptureButtonRelease = Arcadia_BooleanValue_False;
   Arcadia_LeaveConstructor(Arcadia_Engine_UI_CanvasNode);
 }
@@ -224,6 +316,7 @@ Arcadia_Engine_UI_CanvasNode_visitImpl
   if (self->popupPlacementPopup) Arcadia_Object_visit(thread, (Arcadia_Object*)self->popupPlacementPopup);
   if (self->popupKeyboardOwner) Arcadia_Object_visit(thread, self->popupKeyboardOwner);
   if (self->captureOwner) Arcadia_Object_visit(thread, self->captureOwner);
+  if (self->capturedTextOrigins) Arcadia_Object_visit(thread, (Arcadia_Object*)self->capturedTextOrigins);
 }
 
 static void
@@ -726,13 +819,38 @@ Arcadia_Engine_UI_CanvasNode_handleKeyboardKeyEventImpl
 {
   Arcadia_Engine_UI_CanvasNode* canvas = (Arcadia_Engine_UI_CanvasNode*)self;
   if (canvas->suppressCaptureKeyRelease &&
-      Arcadia_Engine_Input_KeyboardKeyEvent_getAction(thread, event) == Arcadia_Engine_Input_KeyboardKeyAction_Released &&
       Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, event) == canvas->suppressedCaptureKey) {
-    canvas->suppressCaptureKeyRelease = Arcadia_BooleanValue_False;
-    return Arcadia_BooleanValue_True;
+    if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Released) {
+      canvas->suppressCaptureKeyRelease = Arcadia_BooleanValue_False;
+      return Arcadia_BooleanValue_True;
+    }
+    if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Pressed) {
+      // Auto-repeat of the captured key must not reach restored focus either.
+      rememberCapturedTextOrigin(thread, canvas, event);
+      return Arcadia_BooleanValue_True;
+    }
   }
   if (canvas->captureOwner) {
-    canvas->captureKeyboardHandler(thread, canvas->captureOwner, event);
+    // The callback may end capture, collect, or replace its owner.
+    Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+    Arcadia_JumpTarget jump;
+    Arcadia_Thread_pushJumpTarget(thread, &jump);
+    if (!Arcadia_JumpTarget_save(&jump)) {
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+      Arcadia_Thread_jump(thread);
+    }
+    Arcadia_Object* owner = canvas->captureOwner;
+    Arcadia_Engine_UI_CanvasCaptureKeyboardHandler handler = canvas->captureKeyboardHandler;
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)canvas);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)event);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, owner);
+    if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Pressed) {
+      rememberCapturedTextOrigin(thread, canvas, event);
+    }
+    handler(thread, owner, event);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
     return Arcadia_BooleanValue_True;
   }
   if (canvas->popup) {

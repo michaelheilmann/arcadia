@@ -76,10 +76,12 @@ struct Arcadia_Engine_UI_CanvasNode {
   Arcadia_Object* captureOwner;
   Arcadia_Engine_UI_CanvasCaptureKeyboardHandler captureKeyboardHandler;
   Arcadia_Engine_UI_CanvasCaptureMouseHandler captureMouseHandler;
-  // Matching releases are swallowed even after capture has ended.
+  // Matching repeats and releases are swallowed even after capture has ended.
   Arcadia_Engine_Input_KeyboardKey suppressedCaptureKey;
   Arcadia_Natural64Value suppressedCaptureButton;
   Arcadia_BooleanValue suppressCaptureKeyRelease;
+  // Weak origins of suppressed presses; live text events retain their origins.
+  Arcadia_List* capturedTextOrigins;
   Arcadia_BooleanValue suppressCaptureButtonRelease;
 };
 

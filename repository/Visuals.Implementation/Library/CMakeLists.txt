@@ -102,6 +102,12 @@ if (NOT TARGET ${this})
     set(${this}.Backend ${${this}.Backend.OpenGL})
   endif()
 
+  # Platform-neutral WGL character decoder is also built for headless tests.
+  OnSourceFile(${this} Arcadia/Visuals/Implementation/OpenGL4/WGL/TextInputDecoder.c)
+  OnHeaderFile(${this} Arcadia/Visuals/Implementation/OpenGL4/WGL/TextInputDecoder.h)
+  OnSourceFile(${this} Arcadia/Visuals/Implementation/OpenGL4/TextInputPayload.c)
+  OnHeaderFile(${this} Arcadia/Visuals/Implementation/OpenGL4/TextInputPayload.h)
+
   # Enable OpenGL 4.
   if (${${this}.OpenGL4.Enabled})
     OnSourceFile(${this} Arcadia/Visuals/Implementation/OpenGL4/Resources/ConstantBufferResource.c)
@@ -194,6 +200,8 @@ if (NOT TARGET ${this})
     OnHeaderFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/WindowBackend.h)
     OnSourceFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/BackendContext.c)
     OnHeaderFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/BackendContext.h)
+    OnSourceFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/TextInput.c)
+    OnHeaderFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/TextInput.h)
     OnSourceFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/Functions.c)
     OnHeaderFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/Functions.h)
     OnInlayFile(${this} Arcadia/Visuals/Implementation/OpenGL4/GLX/Functions.i)

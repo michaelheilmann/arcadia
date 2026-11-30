@@ -18,6 +18,7 @@
 #define ARCADIA_ENGINE_VISUALS_IMPLEMENTATION_OPENGL4_WGL_WINDOWBACKEND_H_INCLUDED
 
 #include "Arcadia/Visuals/Implementation/OpenGL4/WGL/BackendContext.h"
+#include "Arcadia/Visuals/Implementation/OpenGL4/WGL/TextInputDecoder.h"
 #include "Arcadia/Visuals/Implementation/Windows/Icon.h"
 
 typedef struct Arcadia_Engine_Visuals_Windows_DisplayDevice Arcadia_Engine_Visuals_Windows_DisplayDevice;
@@ -43,6 +44,8 @@ struct Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend {
 
   HWND windowHandle;
   HDC deviceContextHandle;
+  Arcadia_WGL_TextInputDecoder textInputDecoder;
+  Arcadia_Engine_Input_KeyboardKeyEvent* pendingTextOrigin;
 
   Arcadia_Engine_Visuals_Implementation_Windows_Icon* smallIcon;
   Arcadia_Engine_Visuals_Implementation_Windows_Icon* bigIcon;

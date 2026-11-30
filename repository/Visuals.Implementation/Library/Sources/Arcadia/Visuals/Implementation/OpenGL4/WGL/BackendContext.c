@@ -420,7 +420,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_windowCallbackP
 {
   Arcadia_Process* process = NULL;
   if (Arcadia_Process_get(&process)) {
-    return DefWindowProc(hWnd, uMsg, wParam, lParam); // There is nothing we can do actually.
+    return DefWindowProcW(hWnd, uMsg, wParam, lParam); // There is nothing we can do actually.
   }
   Arcadia_Thread* thread = Arcadia_Process_getThread(process);
   Arcadia_Process_relinquish(process);
@@ -715,55 +715,127 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_windowCallbackP
       return 0;
     } break;
 
-    case WM_KEYDOWN: {
-      Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend* windowBackend = (Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-      if (!windowBackend) {
-        return 0;
+    case WM_KILLFOCUS:
+    case WM_SETFOCUS:
+    case WM_INPUTLANGCHANGE: {
+      Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend* windowBackend =
+        (Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend*)GetWindowLongPtrW(hWnd, GWLP_USERDATA);
+      if (windowBackend) {
+        Arcadia_WGL_TextInputDecoder_reset(&windowBackend->textInputDecoder);
+        windowBackend->pendingTextOrigin = NULL;
+        if (windowBackend->backendContext->translationWindow == hWnd) {
+          windowBackend->backendContext->translationPress = NULL;
+        }
       }
-      Arcadia_JumpTarget jumpTarget;
-      Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
-      if (Arcadia_JumpTarget_save(&jumpTarget)) {
-        Arcadia_Engine_Input_KeyboardKey keyboardKey;
-        Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_mapKeyboardKey(thread, LOWORD(wParam), &keyboardKey);
-        Arcadia_Engine_Event* event =
-          (Arcadia_Engine_Event*)
-            Arcadia_Engine_Input_KeyboardKeyEvent_create
-              (
-                thread,
-                Arcadia_getTickCount(thread),
-                Arcadia_Engine_Input_KeyboardKeyAction_Pressed,
-                keyboardKey
-              );
-        Arcadia_Engine_enqueEvent(thread, Arcadia_Engine_getOrCreate(thread), event);
-        Arcadia_Thread_popJumpTarget(thread);
-      } else {
-        Arcadia_Thread_popJumpTarget(thread);
-      }
+      return DefWindowProcW(hWnd, uMsg, wParam, lParam);
+    }
+    case WM_DEADCHAR: {
+      // The next committed character already contains the composed result.
       return 0;
-    } break;
-    case WM_KEYUP: {
-      Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend* windowBackend = (Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+    }
+    case WM_CHAR:
+    case WM_UNICHAR: {
+      if (uMsg == WM_UNICHAR && wParam == UNICODE_NOCHAR) {
+        return TRUE;
+      }
+      Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend* windowBackend =
+        (Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend*)GetWindowLongPtrW(hWnd, GWLP_USERDATA);
       if (!windowBackend) {
         return 0;
       }
+      Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext* context = windowBackend->backendContext;
+      Arcadia_Engine_Input_KeyboardKeyEvent* origin = NULL;
+      if (uMsg == WM_CHAR && context->dispatchingTranslatedCharacter && context->translationWindow == hWnd) {
+        origin = context->translationPress;
+      }
+      if (windowBackend->textInputDecoder.highSurrogate && windowBackend->pendingTextOrigin != origin) {
+        Arcadia_WGL_TextInputDecoder_reset(&windowBackend->textInputDecoder);
+      }
+      Arcadia_Natural32Value scalar;
+      Arcadia_Natural16Value count;
+      if (wParam > 0x10ffff) {
+        Arcadia_WGL_TextInputDecoder_reset(&windowBackend->textInputDecoder);
+        windowBackend->pendingTextOrigin = NULL;
+        return 0;
+      }
+      if (uMsg == WM_CHAR) {
+        count = Arcadia_WGL_TextInputDecoder_feed(&windowBackend->textInputDecoder,
+          (Arcadia_Natural32Value)wParam, LOWORD(lParam), &scalar);
+      } else {
+        count = Arcadia_WGL_TextInputDecoder_feedScalar(&windowBackend->textInputDecoder,
+          (Arcadia_Natural32Value)wParam, LOWORD(lParam), &scalar);
+      }
+      windowBackend->pendingTextOrigin = windowBackend->textInputDecoder.highSurrogate ? origin : NULL;
+      if (!count) {
+        return 0;
+      }
+      Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
       Arcadia_JumpTarget jumpTarget;
       Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
       if (Arcadia_JumpTarget_save(&jumpTarget)) {
-        Arcadia_Engine_Input_KeyboardKey keyboardKey;
-        Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_mapKeyboardKey(thread, LOWORD(wParam), &keyboardKey);
-        Arcadia_Engine_Event* event =
-          (Arcadia_Engine_Event*)
-          Arcadia_Engine_Input_KeyboardKeyEvent_create
-              (
-                thread,
-                Arcadia_getTickCount(thread),
-                Arcadia_Engine_Input_KeyboardKeyAction_Released,
-                keyboardKey
-              );
-        Arcadia_Engine_enqueEvent(thread, Arcadia_Engine_getOrCreate(thread), event);
+        Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)windowBackend);
+        Arcadia_Engine* engine = Arcadia_Engine_getOrCreate(thread);
+        Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)engine);
+        Arcadia_StringBuilder* builder = Arcadia_StringBuilder_create(thread);
+        Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)builder);
+        // Preserve the message's repeat count in a single committed payload.
+        for (Arcadia_SizeValue i = 0; i < count; ++i) {
+          Arcadia_StringBuilder_insertBackCodePoints(thread, builder, &scalar, 1);
+        }
+        Arcadia_String* text = Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue((Arcadia_Object*)builder));
+        Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)text);
+        Arcadia_Engine_Input_TextInputEvent* event;
+        if (origin) {
+          event = Arcadia_Engine_Input_TextInputEvent_createForKeyPress(thread, Arcadia_getTickCount(thread), text, origin);
+        } else {
+          event = Arcadia_Engine_Input_TextInputEvent_create(thread, Arcadia_getTickCount(thread), text);
+        }
+        Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)event);
+        Arcadia_Engine_enqueEvent(thread, engine, (Arcadia_Engine_Event*)event);
         Arcadia_Thread_popJumpTarget(thread);
       } else {
         Arcadia_Thread_popJumpTarget(thread);
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+      }
+      Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+      return 0;
+    }
+    case WM_SYSKEYDOWN:
+    case WM_SYSKEYUP:
+    case WM_KEYDOWN:
+    case WM_KEYUP: {
+      Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend* windowBackend =
+        (Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend*)GetWindowLongPtrW(hWnd, GWLP_USERDATA);
+      if (windowBackend) {
+        Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+        Arcadia_JumpTarget jumpTarget;
+        Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+        if (Arcadia_JumpTarget_save(&jumpTarget)) {
+          Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)windowBackend);
+          Arcadia_Engine_Input_KeyboardKey keyboardKey;
+          Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_mapKeyboardKey(thread, LOWORD(wParam), &keyboardKey);
+          Arcadia_BooleanValue pressed = uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN;
+          Arcadia_Engine* engine = Arcadia_Engine_getOrCreate(thread);
+          Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)engine);
+          Arcadia_Engine_Input_KeyboardKeyEvent* event =
+            Arcadia_Engine_Input_KeyboardKeyEvent_create(thread, Arcadia_getTickCount(thread),
+              pressed ? Arcadia_Engine_Input_KeyboardKeyAction_Pressed : Arcadia_Engine_Input_KeyboardKeyAction_Released,
+              keyboardKey);
+          Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)event);
+          Arcadia_Engine_enqueEvent(thread, engine, (Arcadia_Engine_Event*)event);
+          if (pressed && windowBackend->backendContext->translationWindow == hWnd) {
+            windowBackend->backendContext->translationPress = event;
+          }
+          Arcadia_Thread_popJumpTarget(thread);
+        } else {
+          Arcadia_Thread_popJumpTarget(thread);
+          // Unmapped virtual keys (e.g. VK_PACKET) must not inhibit text.
+          Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+        }
+        Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+      }
+      if (uMsg == WM_SYSKEYDOWN || uMsg == WM_SYSKEYUP) {
+        return DefWindowProcW(hWnd, uMsg, wParam, lParam);
       }
       return 0;
     } break;
@@ -836,7 +908,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_windowCallbackP
       return 0;
     } break;
     default: {
-      return DefWindowProc(hWnd, uMsg, wParam, lParam);
+      return DefWindowProcW(hWnd, uMsg, wParam, lParam);
     } break;
   };
 }
@@ -1065,9 +1137,42 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_updateImpl
 {
   // (1) Process the messages.
   MSG msg = { 0 };
-  while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
+  while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
+    // Translate one keyboard message at a time. Drain only the freshly
+    // posted character batch for this window before the next physical key.
+    // Previously queued or unrelated text remains independent of key identity.
+    MSG character;
+    Arcadia_BooleanValue associate = msg.hwnd && msg.message == WM_KEYDOWN &&
+      !PeekMessageW(&character, msg.hwnd, WM_CHAR, WM_DEADCHAR, PM_NOREMOVE);
+    self->translationWindow = associate ? msg.hwnd : NULL;
+    self->translationPress = NULL;
+    self->dispatchingTranslatedCharacter = Arcadia_BooleanValue_False;
     TranslateMessage(&msg);
-    DispatchMessage(&msg);
+    DispatchMessageW(&msg);
+    if (associate && self->translationPress) {
+      while (PeekMessageW(&character, msg.hwnd, WM_CHAR, WM_DEADCHAR, PM_NOREMOVE)) {
+        // The scan code and extended-key bit are corroboration only, never
+        // a translation table. Unknown or unrelated messages are not tagged.
+        if (character.message == WM_QUIT ||
+            !Arcadia_WGL_TextInputDecoder_matchesOrigin((Arcadia_Natural32Value)msg.lParam,
+                                                        (Arcadia_Natural32Value)character.lParam)) {
+          break;
+        }
+        if (!PeekMessageW(&character, msg.hwnd, WM_CHAR, WM_DEADCHAR, PM_REMOVE)) {
+          break;
+        }
+        // PeekMessage returns WM_QUIT even outside the requested range.
+        if (character.message == WM_QUIT) {
+          PostQuitMessage((int)character.wParam);
+          break;
+        }
+        self->dispatchingTranslatedCharacter = Arcadia_BooleanValue_True;
+        DispatchMessageW(&character);
+        self->dispatchingTranslatedCharacter = Arcadia_BooleanValue_False;
+      }
+    }
+    self->translationPress = NULL;
+    self->translationWindow = NULL;
     if (msg.message == WM_QUIT) {
       Arcadia_Engine_Event* event =
         (Arcadia_Engine_Event*)
@@ -1132,6 +1237,9 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_constructImpl
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
+  self->translationWindow = NULL;
+  self->translationPress = NULL;
+  self->dispatchingTranslatedCharacter = Arcadia_BooleanValue_False;
   self->defaultWindowCallbackProcedure = &Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_windowCallbackProcedure;
   self->instanceHandle = GetModuleHandle(NULL);
   if (!self->instanceHandle) {
@@ -1149,7 +1257,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_constructImpl
     Arcadia_Thread_jump(thread);
   }
 
-  self->className = _strdup(u8"Aracadia.Visuals.WGL.Window|WindowClass");
+  self->className = _wcsdup(L"Aracadia.Visuals.WGL.Window|WindowClass");
   if (!self->className) {
     self->instanceHandle = NULL;
     self->defaultWindowCallbackProcedure = NULL;
@@ -1157,12 +1265,12 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_constructImpl
     Arcadia_Thread_jump(thread);
   }
 
-  WNDCLASS wc = { 0 };
+  WNDCLASSW wc = { 0 };
   wc.lpfnWndProc = self->defaultWindowCallbackProcedure;
   wc.hInstance = self->instanceHandle;
   wc.lpszClassName = self->className;
   wc.hCursor = LoadCursor(NULL, IDC_ARROW); // Prevent the busy cursor from showing up.
-  self->classAtom = RegisterClass(&wc);
+  self->classAtom = RegisterClassW(&wc);
   if (!self->classAtom) {
     free(self->className);
     self->className = NULL;
@@ -1206,7 +1314,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_constructImpl
       self->pixelFormatIndex = -1;
     }
     if (self->classAtom) {
-      UnregisterClass(self->className, self->instanceHandle);
+      UnregisterClassW(self->className, self->instanceHandle);
       self->classAtom = 0;
     }
     if (self->className) {
@@ -1266,7 +1374,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_destructImpl
     self->pixelFormatIndex = -1;
   }
   if (self->classAtom) {
-    UnregisterClass(self->className, self->instanceHandle);
+    UnregisterClassW(self->className, self->instanceHandle);
     self->classAtom = 0;
   }
   if (self->className) {
@@ -1294,6 +1402,9 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_visitImpl
 {
   if (self->systemWindow) {
     Arcadia_Object_visit(thread, (Arcadia_Object*)self->systemWindow);
+  }
+  if (self->translationPress) {
+    Arcadia_Object_visit(thread, (Arcadia_Object*)self->translationPress);
   }
   // "visitation" of "resources" is not necessary as "backend context" holds a GC lock for this object.
 }

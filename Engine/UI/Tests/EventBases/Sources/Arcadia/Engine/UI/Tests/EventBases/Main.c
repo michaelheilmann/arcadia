@@ -226,6 +226,7 @@ main
     { "Alignment", &Arcadia_Engine_UI_Tests_alignment },
     { "LayoutPanel", &Arcadia_Engine_UI_Tests_layoutPanel },
     { "LayoutPanelInput", &Arcadia_Engine_UI_Tests_layoutPanelInput },
+    { "TextInputRouting", &Arcadia_Engine_UI_Tests_textInputRouting },
     { "TabBar", &Arcadia_Engine_UI_Tests_tabBar },
     { "CanvasPopup", &Arcadia_Engine_UI_Tests_canvasPopup },
     { "Dropdown", &Arcadia_Engine_UI_Tests_dropdown },

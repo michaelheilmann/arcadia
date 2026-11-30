@@ -16,4 +16,7 @@
 
 cmake_minimum_required(VERSION 3.29)
 
-add_subdirectory(IconTests)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_subdirectory(IconTests)
+endif()
+add_subdirectory(TextInputTests)

@@ -16,9 +16,53 @@
 
 #include "Arcadia/Visuals/Implementation/OpenGL4/WGL/WindowBackend.h"
 
-#include "Arcadia/Visuals/Implementation/Windows/_WindowText.h"
 #include "Arcadia/Visuals/Implementation/OpenGL4/Capture.h"
 #include <limits.h>
+
+// The WGL application window is Unicode. Keep the existing ANSI helper for
+// other window classes, but do not pass UTF-8 bytes to WM_SETTEXT here.
+static void
+setUnicodeTitle
+  (
+    Arcadia_Thread* thread,
+    HWND window,
+    Arcadia_String* title
+  )
+{
+  Arcadia_SizeValue size = Arcadia_String_getNumberOfBytes(thread, title);
+  if (!size) {
+    if (!SetWindowTextW(window, L"")) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
+      Arcadia_Thread_jump(thread);
+    }
+    return;
+  }
+  if (size > INT_MAX) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  const char* bytes = (const char*)Arcadia_String_getBytes(thread, title);
+  int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, (int)size, NULL, 0);
+  if (!count || (Arcadia_SizeValue)count >= Arcadia_SizeValue_Maximum / sizeof(wchar_t)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  wchar_t* buffer = malloc(((Arcadia_SizeValue)count + 1) * sizeof(wchar_t));
+  if (!buffer) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  BOOL success = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, (int)size, buffer, count) == count;
+  if (success) {
+    buffer[count] = 0;
+    success = SetWindowTextW(window, buffer);
+  }
+  free(buffer);
+  if (!success) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
+    Arcadia_Thread_jump(thread);
+  }
+}
 
 static void
 Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend_destruct
@@ -274,7 +318,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend_destruct
   }
   if (NULL != self->windowHandle) {
     SetWindowLongPtr(self->windowHandle, GWLP_USERDATA, (LONG_PTR)NULL);
-    DeleteObject(self->windowHandle);
+    DestroyWindow(self->windowHandle);
     self->windowHandle = NULL;
   }
   Arcadia_List_filter(thread, ((Arcadia_Engine_Visuals_BackendContext*)self->backendContext)->windows, Arcadia_Value_makeObjectReferenceValue(self), &filter);
@@ -293,6 +337,9 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend_visit
 {
   if (self->backendContext) {
     Arcadia_Object_visit(thread, (Arcadia_Object*)self->backendContext);
+  }
+  if (self->pendingTextOrigin) {
+    Arcadia_Object_visit(thread, (Arcadia_Object*)self->pendingTextOrigin);
   }
   if (self->smallIcon) {
     Arcadia_Object_visit(thread, (Arcadia_Object*)self->smallIcon);
@@ -323,6 +370,8 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_WindowBackend_constructImpl
   self->deviceContextHandle = NULL;
   self->bigIcon = NULL;
   self->smallIcon = NULL;
+  Arcadia_WGL_TextInputDecoder_reset(&self->textInputDecoder);
+  self->pendingTextOrigin = NULL;
 
   self->backendContext = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_getType(thread));
   Arcadia_Object_lock(thread, (Arcadia_Object*)self->backendContext);
@@ -381,14 +430,16 @@ openImpl
   }
 
   if (!self->windowHandle) {
+    Arcadia_WGL_TextInputDecoder_reset(&self->textInputDecoder);
+    self->pendingTextOrigin = NULL;
     DWORD dwStyle = WS_OVERLAPPEDWINDOW;
     DWORD dwExStyle = 0;
     self->windowHandle =
-      CreateWindowEx
+      CreateWindowExW
         (
           dwExStyle,                            // extended window style
           self->backendContext->className,      // window class
-          u8"Arcadia Engine Window",            // window text
+          L"Arcadia Engine Window",            // window text
           dwStyle,                              // window style
           CW_USEDEFAULT,                        // left
           CW_USEDEFAULT,                        // top
@@ -423,7 +474,7 @@ openImpl
   Arcadia_JumpTarget jumpTarget;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
-    _setWindowText(thread, self->windowHandle, ((Arcadia_Engine_Visuals_WindowBackend*)self)->title);
+    setUnicodeTitle(thread, self->windowHandle, ((Arcadia_Engine_Visuals_WindowBackend*)self)->title);
     setPixelFormat(thread, self, self->backendContext);
     Arcadia_Thread_popJumpTarget(thread);
   } else {
@@ -617,7 +668,7 @@ setTitleImpl
   }
   ((Arcadia_Engine_Visuals_WindowBackend*)self)->title = title;
   if (self->windowHandle) {
-    _setWindowText(thread, self->windowHandle, title);
+    setUnicodeTitle(thread, self->windowHandle, title);
   }
 }
 

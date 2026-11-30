@@ -41,6 +41,7 @@ struct Arcadia_Engine_Visuals_Implementation_OpenGL4_GLX_WindowBackend {
 
   Screen* screen; // Default value is NULL.
   Window window; // Default value is None.
+  XIC inputContext;
 
   // The swap interval that has last been passed to 'glXSwapIntervalEXT' or 'glXSwapIntervalMESA'
   // for 'window'. Negative if no swap interval has been applied to 'window' yet.
