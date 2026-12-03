@@ -122,4 +122,28 @@ Arcadia_BigReal_multiply3
     Arcadia_BigReal* b
   );
 
+// Exact addition and subtraction; result may alias either operand.
+// For two nonzero operands the absolute exponent difference must not exceed
+// 4096 decimal places. Absolute exponents themselves remain arbitrary precision.
+// Excessive differences and allocation failures raise AllocationFailed.
+// Null arguments raise ArgumentValueInvalid. On failure result is unchanged.
+// Successful results are canonical and never rounded.
+void
+Arcadia_BigReal_add3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigReal* result,
+    Arcadia_BigReal* a,
+    Arcadia_BigReal* b
+  );
+
+void
+Arcadia_BigReal_subtract3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigReal* result,
+    Arcadia_BigReal* a,
+    Arcadia_BigReal* b
+  );
+
 #endif // ARCADIA_RING1_BIGREAL_INCLUDE_H_INCLUDED

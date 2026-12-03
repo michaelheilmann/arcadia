@@ -368,3 +368,85 @@ Arcadia_BigReal_multiply3
   Arcadia_BigInteger_copy(thread, result->significand, significand);
   Arcadia_BigInteger_copy(thread, result->exponent, exponent);
 }
+
+static void
+addOrSubtract
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigReal* result,
+    Arcadia_BigReal* a,
+    Arcadia_BigReal* b,
+    Arcadia_BooleanValue subtract
+  )
+{
+  if (!result || !a || !b) {
+    invalidText(thread);
+  }
+  Arcadia_BigInteger* significand = Arcadia_BigInteger_create(thread);
+  Arcadia_BigInteger* exponent = Arcadia_BigInteger_create(thread);
+  if (Arcadia_BigInteger_isZero(thread, a->significand)) {
+    Arcadia_BigInteger_copy(thread, significand, b->significand);
+    Arcadia_BigInteger_copy(thread, exponent, b->exponent);
+    if (subtract) {
+      Arcadia_BigInteger_multiplyInteger8(thread, significand, -1);
+    }
+  } else if (Arcadia_BigInteger_isZero(thread, b->significand)) {
+    Arcadia_BigInteger_copy(thread, significand, a->significand);
+    Arcadia_BigInteger_copy(thread, exponent, a->exponent);
+  } else {
+    Arcadia_BigInteger* x = a->significand;
+    Arcadia_BigInteger* y = b->significand;
+    Arcadia_Integer8Value order = Arcadia_BigInteger_compareTo(thread, a->exponent, b->exponent);
+    Arcadia_BigInteger_copy(thread, exponent, order > 0 ? b->exponent : a->exponent);
+    if (order) {
+      Arcadia_BigInteger* gap = Arcadia_BigInteger_create(thread);
+      Arcadia_BigInteger_subtract3(thread, gap, order > 0 ? a->exponent : b->exponent, exponent);
+      if (Arcadia_BigInteger_isGreaterThanNatural64(thread, gap, 4096)) {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
+        Arcadia_Thread_jump(thread);
+      }
+      Arcadia_BigInteger* scale = Arcadia_BigInteger_create(thread);
+      Arcadia_BigInteger_setPowerOfTenNatural64(thread, scale, Arcadia_BigInteger_toNatural64(thread, gap));
+      Arcadia_BigInteger* scaled = Arcadia_BigInteger_create(thread);
+      Arcadia_BigInteger_multiply3(thread, scaled, order > 0 ? x : y, scale);
+      if (order > 0) {
+        x = scaled;
+      } else {
+        y = scaled;
+      }
+    }
+    if (subtract) {
+      Arcadia_BigInteger_subtract3(thread, significand, x, y);
+    } else {
+      Arcadia_BigInteger_add3(thread, significand, x, y);
+    }
+    normalize(thread, significand, exponent);
+  }
+  // Publish only after all potentially allocating operations succeed.
+  Arcadia_BigInteger_swap(thread, result->significand, significand);
+  Arcadia_BigInteger_swap(thread, result->exponent, exponent);
+}
+
+void
+Arcadia_BigReal_add3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigReal* result,
+    Arcadia_BigReal* a,
+    Arcadia_BigReal* b
+  )
+{
+  addOrSubtract(thread, result, a, b, false);
+}
+
+void
+Arcadia_BigReal_subtract3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigReal* result,
+    Arcadia_BigReal* a,
+    Arcadia_BigReal* b
+  )
+{
+  addOrSubtract(thread, result, a, b, true);
+}
