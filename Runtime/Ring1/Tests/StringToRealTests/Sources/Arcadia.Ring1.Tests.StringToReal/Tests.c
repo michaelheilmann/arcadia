@@ -18,6 +18,7 @@
 
 #include <stdlib.h>
 #include <math.h>
+#include <float.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -86,6 +87,13 @@ test
   On(u8"1"); // works with gay if clinger & lemire disabled
   On(u8"+1e+309"); // works with gay if clinger & lemire disabled, infinity
   On(u8"-1e+309"); // works with gay if clinger & lemire disabled, infinity
+  // Overflow at decimal exponent 308, including BigReal's integer-significand form.
+  Arcadia_Tests_assertTrue(thread, Arcadia_toReal64(thread, u8"1.7976931348623157e308", sizeof(u8"1.7976931348623157e308") - 1) == DBL_MAX);
+  Arcadia_Tests_assertTrue(thread, Arcadia_toReal64(thread, u8"-1.7976931348623157e308", sizeof(u8"-1.7976931348623157e308") - 1) == -DBL_MAX);
+  Arcadia_Tests_assertTrue(thread, Arcadia_toReal64(thread, u8"3.5953862697246314e308", sizeof(u8"3.5953862697246314e308") - 1) == INFINITY);
+  Arcadia_Tests_assertTrue(thread, Arcadia_toReal64(thread, u8"-3.5953862697246314e308", sizeof(u8"-3.5953862697246314e308") - 1) == -INFINITY);
+  Arcadia_Tests_assertTrue(thread, Arcadia_toReal64(thread, u8"35953862697246314e292", sizeof(u8"35953862697246314e292") - 1) == INFINITY);
+  Arcadia_Tests_assertTrue(thread, Arcadia_toReal64(thread, u8"-35953862697246314e292", sizeof(u8"-35953862697246314e292") - 1) == -INFINITY);
   On(u8"-1.0"); // works with gay if clinger & lemire disabled, -1.0
   On(u8"0e-325"); // works with gay if clinger & lemire disabled
   On(u8"1e-309"); // slow path
