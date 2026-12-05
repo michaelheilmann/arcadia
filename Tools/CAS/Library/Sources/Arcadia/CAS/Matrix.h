@@ -193,4 +193,49 @@ Arcadia_CAS_Matrix_adjugate
     Arcadia_CAS_Matrix* self
   );
 
+// A symbolic vector uses one-dimensional input indices and an n-by-1 shape.
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_createSymbolicVector
+  (
+    Arcadia_Thread* thread,
+    Arcadia_SizeValue size,
+    Arcadia_String* name
+  );
+
+// Component-wise operation on equally shaped matrices (including vectors).
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_multiplyElements
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  );
+
+// Component-wise operation on equally shaped matrices (including vectors).
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_divideElements
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  );
+
+// Dot product of equal-length column vectors; the empty dot product is zero.
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_dot
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  );
+
+// Multiply an m-by-n matrix by an n-by-1 vector, producing an m-by-1 vector.
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_multiplyVector
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  );
+
 #endif // ARCADIA_CAS_MATRIX_H_INCLUDED

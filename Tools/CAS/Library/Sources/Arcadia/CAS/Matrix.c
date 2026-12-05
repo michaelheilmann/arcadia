@@ -739,3 +739,116 @@ Arcadia_CAS_Matrix_adjugate
 {
   return createCofactors(thread, self, true);
 }
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_createSymbolicVector
+  (
+    Arcadia_Thread* thread,
+    Arcadia_SizeValue size,
+    Arcadia_String* name
+  )
+{
+  checkShape(thread, size, 1);
+  if (!name) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget target;
+  Arcadia_Thread_pushJumpTarget(thread, &target);
+  if (!Arcadia_JumpTarget_save(&target)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_List* elements = (Arcadia_List*)Arcadia_ArrayList_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)elements);
+  for (Arcadia_SizeValue i = 0; i < size; ++i) {
+    Arcadia_CAS_Expression* element = Arcadia_CAS_Expression_createIndex1d(thread, name, i);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)element);
+    Arcadia_List_insertBackObjectReferenceValue(thread, elements, (Arcadia_Object*)element);
+    Arcadia_ValueStack_popValues(thread, 1);
+  }
+  Arcadia_CAS_Matrix* result = create(thread, size, 1, elements);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  Arcadia_Thread_popJumpTarget(thread);
+  return result;
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_multiplyElements
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  )
+{
+  return combine(thread, left, right, Arcadia_CAS_ExpressionKind_Multiply);
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_divideElements
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  )
+{
+  return combine(thread, left, right, Arcadia_CAS_ExpressionKind_Divide);
+}
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_dot
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  )
+{
+  if (!left || !right || left->columns != 1 || right->columns != 1 || left->rows != right->rows) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget target;
+  Arcadia_Thread_pushJumpTarget(thread, &target);
+  if (!Arcadia_JumpTarget_save(&target)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_CAS_Expression* result = NULL;
+  for (Arcadia_SizeValue i = 0; i < left->rows; ++i) {
+    Arcadia_CAS_Expression* product = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Multiply, Arcadia_CAS_Matrix_getElement(thread, left, i, 0), Arcadia_CAS_Matrix_getElement(thread, right, i, 0));
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)product);
+    if (result) {
+      Arcadia_CAS_Expression* sum = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Add, result, product);
+      Arcadia_ValueStack_popValues(thread, 2);
+      result = sum;
+      Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)result);
+    } else {
+      result = product;
+    }
+  }
+  if (!result) {
+    result = Arcadia_CAS_Expression_createConstant(thread, false);
+  }
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  Arcadia_Thread_popJumpTarget(thread);
+  return result;
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_multiplyVector
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  )
+{
+  if (!right || right->columns != 1) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return Arcadia_CAS_Matrix_multiply(thread, left, right);
+}
