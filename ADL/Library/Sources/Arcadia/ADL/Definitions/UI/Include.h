@@ -30,5 +30,7 @@
 #include "Arcadia/ADL/Definitions/UI/SegmentedChoiceDefinition.h"
 #include "Arcadia/ADL/Definitions/UI/SliderDefinition.h"
 #include "Arcadia/ADL/Definitions/UI/ToggleDefinition.h"
+#include "Arcadia/ADL/Definitions/UI/TextInputDefinition.h"
+#include "Arcadia/ADL/Definitions/UI/NumericInputDefinition.h"
 
 #endif // ARCADIA_ADL_DEFINITIONS_UI_INCLUDE_H_INCLUDED

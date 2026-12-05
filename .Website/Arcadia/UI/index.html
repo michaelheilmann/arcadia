@@ -133,6 +133,11 @@
       <td>Focusable controls and key binding rows.</td>
     </tr>
     <tr>
+      <td><code>Arcadia.Engine.UI.TextInput</code></td>
+      <td>Consumes committed UTF-8 text independently of physical key events.</td>
+      <td>TextInputNode (text and numeric modes), canvas, layout and scroll panels.</td>
+    </tr>
+    <tr>
       <td><code>Arcadia.Engine.UI.Activatable</code></td>
       <td>Exposes a primary action independent of whether it was triggered by pointer, keyboard, or controller.</td>
       <td>Buttons, toggles, ordinary buttons used as tab headers, dropdown entries, segmented choice segments.</td>
@@ -140,7 +145,7 @@
     <tr>
       <td><code>Arcadia.Engine.UI.ValueControl</code></td>
       <td>Gets and sets a control value using the current object-valued PDL interface contract.</td>
-      <td>Toggles, sliders, dropdowns, segmented choices, text fields, key binding rows.</td>
+      <td>Toggles, sliders and other controls implementing the value interface. Editable inputs expose their typed accessors separately.</td>
     </tr>
     <tr>
       <td><code>Arcadia.Engine.UI.Container</code></td>
@@ -215,10 +220,21 @@
   viewport-constrained positioning and focus restoration. Up/Down navigate enabled options;
   Enter/Space commits. The controller's selection signal fires only on value changes.
 </p>
+<h3 id="editable-inputs">Editable text and numeric inputs</h3>
+<p>
+  <code>UI.TextInput</code> and <code>UI.NumericInput</code> are named ADL widgets.
+  Both instantiate <code>Arcadia_Engine_UI_TextInputNode</code>; numeric mode owns
+  a <code>NumericEditState</code> sharing the single-line editor. See the
+  <a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_UI_TextInputNode">Engine Module Interface</a>
+  for the C API, editing rules, notifications and illustrated synchronization contract.
+  The Controls example demonstrates text, Integer64 and Real64 fields.
+</p>
   </div>
   <div class="right-column">
     <nav>
       <ul style="list-style: none">
+        <li><a href="#editable-inputs">Editable text and numeric inputs</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_UI_TextInputNode">[MIL] Arcadia.Engine.UI.TextInputNode</a></li>
         <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_ApplicationEvent">[MIL] Arcadia.Visuals.ApplicationEvent</a></li>
         <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.ApplicationEvent.construct">[MIL] Arcadia.Visuals.ApplicationEvent.construct</a></li>
         <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_ApplicationQuitRequestedEvent">[MIL] Arcadia.Visuals.ApplicationQuitRequestedEvent</a></li>
@@ -271,7 +287,7 @@
     <div class="center-column"></div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 3 December 2026.</div>
+      <div>Last modified on 4 December 2026.</div>
     </div>
   </footer>
   </body>

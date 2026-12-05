@@ -1,0 +1,1 @@
+{ type: "UI.TextInput", name: "Controls.Inputs.ReadOnly", left: 0, bottom: 0, width: 156, height: 32, text: "Read-only", readOnly: "true" }

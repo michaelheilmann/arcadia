@@ -1,0 +1,1 @@
+{ type: "UI.Panel", name: "Controls.Inputs.Row", left: 0, bottom: 0, width: 500, height: 40, children: ["Controls.Inputs.Text", "Controls.Inputs.Integer", "Controls.Inputs.Real"], layout: { type: "UI.StackLayout", orientation: "Horizontal", gap: 8, mainAlignment: "Start", crossAlignment: "Center" } }

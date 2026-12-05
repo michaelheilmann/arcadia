@@ -1,0 +1,1 @@
+{ type: "UI.NumericInput", name: "Controls.Inputs.ReadOnlyNumber", left: 0, bottom: 0, width: 156, height: 32, numberType: "Integer64", value: 42, step: 1, readOnly: "true" }

@@ -59,6 +59,7 @@ struct Arcadia_Engine_UI_CanvasNode {
   Arcadia_Object* hoveredChild;
   Arcadia_Object* pressedChild;
   Arcadia_Object* focusedChild;
+  Arcadia_Natural8Value shiftSides;
   // One canvas-owned modal popup, rendered above all normal children.
   Arcadia_Object* popup;
   Arcadia_Object* focusBeforePopup;

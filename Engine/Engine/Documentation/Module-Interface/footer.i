@@ -2,6 +2,11 @@
   <div class="right-column">
     <nav>
       <ul style="list-style: none">
+        <li><a href="#Arcadia_Engine_UI_TextInputNode">[MIL] Arcadia.Engine.UI.TextInputNode</a></li>
+        <li><a href="#Arcadia_Engine_UI_TextEditState">[MIL] Arcadia.Engine.UI.TextEditState</a></li>
+        <li><a href="#Arcadia_Engine_UI_NumericEditState">[MIL] Arcadia.Engine.UI.NumericEditState</a></li>
+        <li><a href="#editable-input-notifications">Editable input notifications</a></li>
+        <li><a href="#editable-input-slider">Slider synchronization</a></li>
         <li><a href="@{siteAddress}/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Event">[MIL] Arcadia.Engine.Event</a></li>
 
         @{include("./Module-Interface/Input/include.index")}

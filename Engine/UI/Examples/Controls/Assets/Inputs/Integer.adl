@@ -1,0 +1,1 @@
+{ type: "UI.NumericInput", name: "Controls.Inputs.Integer", left: 0, bottom: 0, width: 112, height: 36, numberType: "Integer64", value: 32, minimum: 3, maximum: 128, step: 1 }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-labelledby="title desc">
+<title id="title">Text input selection and scrolling</title><desc id="desc">The first field selects Engine with an anchor at its start and a caret at its end. The second field clips a long text at its left edge.</desc>
+<rect x="10" y="10" width="700" height="220" rx="8" fill="#f8fafc" stroke="#64748b"/>
+<g font-family="sans-serif" fill="#334155" font-size="16">
+<text x="32" y="37">Selection</text><text x="390" y="37">Horizontal scrolling</text>
+<rect x="32" y="58" width="300" height="58" rx="4" fill="#292929"/>
+<rect x="133" y="64" width="83" height="46" fill="#2e5c9e"/>
+<text x="45" y="95" font-family="monospace" font-size="20" fill="white">Arcadia Engine</text>
+<path d="M216 64V110" stroke="white" stroke-width="2"/>
+<path d="M133 117V145H95M216 117V145H250" stroke="#475569" fill="none"/>
+<text x="65" y="165">Anchor</text><text x="230" y="165">Caret</text>
+<rect x="390" y="58" width="290" height="58" rx="4" fill="#292929"/>
+<defs><clipPath id="clip"><rect x="398" y="63" width="274" height="48"/></clipPath></defs>
+<g clip-path="url(#clip)"><text x="335" y="95" font-family="monospace" font-size="20" fill="white">A long editable value</text><path d="M588 64V110" stroke="white" stroke-width="2"/></g>
+<path d="M398 123V142H440" stroke="#475569" fill="none"/><text x="410" y="165">Clipped left edge</text>
+<text x="32" y="205" font-size="14">Code-point positions remain independent of the visible rectangle.</text>
+</g></svg>

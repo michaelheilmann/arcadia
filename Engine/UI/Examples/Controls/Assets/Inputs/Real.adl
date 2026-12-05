@@ -1,0 +1,1 @@
+{ type: "UI.NumericInput", name: "Controls.Inputs.Real", left: 0, bottom: 0, width: 112, height: 36, numberType: "Real64", value: 0.35, minimum: 0, maximum: 1, step: 0.05, precision: 2 }

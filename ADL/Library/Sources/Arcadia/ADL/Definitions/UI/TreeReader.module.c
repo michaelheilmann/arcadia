@@ -22,6 +22,7 @@
 
 #include <string.h>
 #include <stdint.h>
+#include <math.h>
 
 #define MAP_SCHEMA_BEGIN(name) \
   "{ kind : \"Schema\", name : \"" name "\", definition : { kind : \"Map\", entries : ["
@@ -45,6 +46,41 @@
   "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"Number\" }, optional : true },"
 #define OPTIONAL_STRING_FIELD(name) \
   "{ kind : \"MapEntry\", name : \"" name "\", type : { kind : \"String\" }, optional : true },"
+
+#define INPUT_GEOMETRY \
+  STRING_FIELD("name") BOUNDED_NUMBER_FIELD("left", -2147483648, 2147483647) \
+  BOUNDED_NUMBER_FIELD("bottom", -2147483648, 2147483647) \
+  BOUNDED_NUMBER_FIELD("width", 0, 4294967295) BOUNDED_NUMBER_FIELD("height", 0, 4294967295)
+#define INPUT_FLAGS \
+  OPTIONAL_ENUM_FIELD("enabled", "\"true\", \"false\"") \
+  OPTIONAL_ENUM_FIELD("readOnly", "\"true\", \"false\"")
+
+static const char* TEXT_INPUT_SCHEMA =
+  MAP_SCHEMA_BEGIN("UI.TextInput")
+  ENUM_FIELD("type", "\"UI.TextInput\"") INPUT_GEOMETRY INPUT_FLAGS
+  OPTIONAL_STRING_FIELD("text") MAP_SCHEMA_END;
+
+static const char* NUMERIC_INPUT_SCHEMA =
+  MAP_SCHEMA_BEGIN("UI.NumericInput")
+  ENUM_FIELD("type", "\"UI.NumericInput\"") INPUT_GEOMETRY INPUT_FLAGS
+  ENUM_FIELD("numberType", "\"Integer64\", \"Real64\"")
+  NUMBER_FIELD("value") OPTIONAL_NUMBER_FIELD("minimum") OPTIONAL_NUMBER_FIELD("maximum")
+  OPTIONAL_NUMBER_FIELD("step") OPTIONAL_BOUNDED_NUMBER_FIELD("precision", 0, 4294967295)
+  MAP_SCHEMA_END;
+
+// A second schema applies exact integer bounds before conversion.
+static const char* INTEGER_INPUT_SCHEMA =
+  MAP_SCHEMA_BEGIN("UI.NumericInput.Integer64")
+  ENUM_FIELD("type", "\"UI.NumericInput\"") INPUT_GEOMETRY INPUT_FLAGS
+  ENUM_FIELD("numberType", "\"Integer64\"")
+  BOUNDED_NUMBER_FIELD("value", -9223372036854775808, 9223372036854775807)
+  OPTIONAL_BOUNDED_NUMBER_FIELD("minimum", -9223372036854775808, 9223372036854775807)
+  OPTIONAL_BOUNDED_NUMBER_FIELD("maximum", -9223372036854775808, 9223372036854775807)
+  OPTIONAL_BOUNDED_NUMBER_FIELD("step", 1, 9223372036854775807)
+  MAP_SCHEMA_END;
+
+#undef INPUT_GEOMETRY
+#undef INPUT_FLAGS
 
 static const char* LABEL_SCHEMA =
   MAP_SCHEMA_BEGIN("UI.Label")
@@ -307,6 +343,44 @@ getTypeName
   )
 { return self->typeName; }
 
+static void
+invalidInput(Arcadia_Thread* thread)
+{
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+  Arcadia_Thread_jump(thread);
+}
+
+static Arcadia_Value
+inputNumber(Arcadia_Thread* thread, Arcadia_DDL_MapNode* map, char const* key, Arcadia_BooleanValue integer)
+{
+  Arcadia_DDL_NumberNode* node = getNumberNodeOptional(thread, map, Arcadia_String_createFromCxxString(thread, key));
+  if (!node) return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Value result;
+    if (integer) {
+      result = Arcadia_Value_makeInteger64Value(Arcadia_String_toInteger64(thread, node->value));
+    } else {
+      Arcadia_Real64Value v = Arcadia_String_toReal64(thread, node->value);
+      if (!isfinite(v)) invalidInput(thread);
+      result = Arcadia_Value_makeReal64Value(v);
+    }
+    Arcadia_Thread_popJumpTarget(thread);
+    return result;
+  }
+  Arcadia_Thread_popJumpTarget(thread);
+  if (Arcadia_Thread_getStatus(thread) == Arcadia_Status_ConversionFailed) invalidInput(thread);
+  Arcadia_Thread_jump(thread);
+}
+
+static Arcadia_BooleanValue
+inputFlag(Arcadia_Thread* thread, Arcadia_DDL_MapNode* map, char const* key, Arcadia_BooleanValue fallback)
+{
+  Arcadia_String* value = Arcadia_ADL_Reader_getStringValueOptional(thread, map, Arcadia_String_createFromCxxString(thread, key));
+  return value ? Arcadia_String_toBoolean(thread, value) : fallback;
+}
+
 static Arcadia_ADL_Definition*
 read
   (
@@ -321,6 +395,57 @@ read
   Arcadia_String* type = Arcadia_ADL_Reader_getStringValue(thread, map, Arcadia_String_createFromCxxString(thread, u8"type"));
   Arcadia_DDLS_ValidationContext_run(thread, self->validationContext, type, input);
   Arcadia_String* name = Arcadia_ADL_Reader_getStringValue(thread, map, Arcadia_String_createFromCxxString(thread, u8"name"));
+  Arcadia_BooleanValue textInput = Arcadia_String_isEqualTo_pn(thread, type, "UI.TextInput", 12);
+  Arcadia_BooleanValue numericInput = Arcadia_String_isEqualTo_pn(thread, type, "UI.NumericInput", 15);
+  if (textInput || numericInput) {
+    Arcadia_Integer32Value left = Arcadia_ADL_Reader_getInteger32Value(thread, map, Arcadia_String_createFromCxxString(thread, "left"));
+    Arcadia_Integer32Value bottom = Arcadia_ADL_Reader_getInteger32Value(thread, map, Arcadia_String_createFromCxxString(thread, "bottom"));
+    Arcadia_Natural32Value width = Arcadia_ADL_Reader_getNatural32Value(thread, map, Arcadia_String_createFromCxxString(thread, "width"));
+    Arcadia_Natural32Value height = Arcadia_ADL_Reader_getNatural32Value(thread, map, Arcadia_String_createFromCxxString(thread, "height"));
+    Arcadia_BooleanValue enabled = inputFlag(thread, map, "enabled", true);
+    Arcadia_BooleanValue readOnly = inputFlag(thread, map, "readOnly", false);
+    if (textInput) {
+      Arcadia_String* text = Arcadia_ADL_Reader_getStringValueOptional(thread, map, Arcadia_String_createFromCxxString(thread, "text"));
+      if (!text) text = Arcadia_String_createFromCxxString(thread, "");
+      Arcadia_UnicodeCodePointReader* reader = (Arcadia_UnicodeCodePointReader*)Arcadia_ByteReader_UnicodeCodePointReader_create(thread,
+        (Arcadia_ByteReader*)Arcadia_String_ByteReader_create(thread, text));
+      while (Arcadia_UnicodeCodePointReader_hasValue(thread, reader)) {
+        Arcadia_Natural32Value cp = Arcadia_UnicodeCodePointReader_getValue(thread, reader);
+        if (!cp || cp == 10 || cp == 13 || cp == 0x85 || cp == 0x2028 || cp == 0x2029) invalidInput(thread);
+        Arcadia_UnicodeCodePointReader_nextValue(thread, reader);
+      }
+      return (Arcadia_ADL_Definition*)Arcadia_ADL_UI_TextInputDefinition_create(thread, definitions, name,
+        left, bottom, width, height, text, enabled, readOnly);
+    }
+    Arcadia_String* numberType = Arcadia_ADL_Reader_getStringValue(thread, map, Arcadia_String_createFromCxxString(thread, "numberType"));
+    Arcadia_BooleanValue integer = Arcadia_String_isEqualTo_pn(thread, numberType, "Integer64", 9);
+    if (integer) Arcadia_DDLS_ValidationContext_run(thread, self->validationContext,
+      Arcadia_String_createFromCxxString(thread, "UI.NumericInput.Integer64"), input);
+    Arcadia_Value value = inputNumber(thread, map, "value", integer);
+    Arcadia_Value minimum = inputNumber(thread, map, "minimum", integer);
+    Arcadia_Value maximum = inputNumber(thread, map, "maximum", integer);
+    Arcadia_Value step = inputNumber(thread, map, "step", integer);
+    Arcadia_DDL_NumberNode* precisionNode = getNumberNodeOptional(thread, map, Arcadia_String_createFromCxxString(thread, "precision"));
+    Arcadia_Value precision = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+    if (precisionNode) {
+      if (integer) invalidInput(thread);
+      precision = Arcadia_Value_makeNatural32Value(Arcadia_String_toNatural32(thread, precisionNode->value));
+    }
+    if (integer) {
+      Arcadia_Integer64Value v = Arcadia_Value_getInteger64Value(&value);
+      if ((!Arcadia_Value_isVoidValue(&minimum) && v < Arcadia_Value_getInteger64Value(&minimum)) ||
+          (!Arcadia_Value_isVoidValue(&maximum) && v > Arcadia_Value_getInteger64Value(&maximum)) ||
+          (!Arcadia_Value_isVoidValue(&step) && Arcadia_Value_getInteger64Value(&step) <= 0)) invalidInput(thread);
+    } else {
+      Arcadia_Real64Value v = Arcadia_Value_getReal64Value(&value);
+      if ((!Arcadia_Value_isVoidValue(&minimum) && v < Arcadia_Value_getReal64Value(&minimum)) ||
+          (!Arcadia_Value_isVoidValue(&maximum) && v > Arcadia_Value_getReal64Value(&maximum)) ||
+          (!Arcadia_Value_isVoidValue(&step) && Arcadia_Value_getReal64Value(&step) <= 0)) invalidInput(thread);
+    }
+    return (Arcadia_ADL_Definition*)Arcadia_ADL_UI_NumericInputDefinition_create(thread, definitions, name,
+      left, bottom, width, height, value, minimum, maximum, step, precision, enabled, readOnly);
+  }
+
   Arcadia_Value labelType = Arcadia_Value_makeObjectReferenceValue(Arcadia_String_createFromCxxString(thread, u8"UI.Label"));
   Arcadia_Value panelType = Arcadia_Value_makeObjectReferenceValue(Arcadia_String_createFromCxxString(thread, u8"UI.Panel"));
   Arcadia_Value scrollPanelType = Arcadia_Value_makeObjectReferenceValue(Arcadia_String_createFromCxxString(thread, u8"UI.ScrollPanel"));
@@ -669,7 +794,7 @@ constructImpl
     Arcadia_Thread_jump(thread);
   }
   Arcadia_DDLS_ValidationContext* validationContext = Arcadia_DDLS_ValidationContext_create(thread);
-  const char* schemas[] = { LABEL_SCHEMA, PANEL_SCHEMA, SCROLL_PANEL_SCHEMA, SEGMENTED_CHOICE_SCHEMA, SLIDER_SCHEMA, TOGGLE_SCHEMA };
+  const char* schemas[] = { TEXT_INPUT_SCHEMA, NUMERIC_INPUT_SCHEMA, INTEGER_INPUT_SCHEMA, LABEL_SCHEMA, PANEL_SCHEMA, SCROLL_PANEL_SCHEMA, SEGMENTED_CHOICE_SCHEMA, SLIDER_SCHEMA, TOGGLE_SCHEMA };
   for (Arcadia_SizeValue i = 0; i < sizeof(schemas) / sizeof(schemas[0]); ++i) {
     Arcadia_DDLS_DefaultReader* reader = Arcadia_DDLS_DefaultReader_create(thread);
     Arcadia_DDLS_SchemaNode* schema = (Arcadia_DDLS_SchemaNode*)Arcadia_DDLS_DefaultReader_run(thread, reader,

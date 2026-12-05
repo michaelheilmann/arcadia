@@ -816,6 +816,120 @@ backgroundColor: { type: "Color", red: 255, green: 0, blue: 0 }
       Unlike <code>"UI.Button"</code>, no entry of this definition is optional.
       </p>
 
+      <h3 id="ui-text-input">UI.TextInput</h3>
+      <p>Type name: <code>"UI.TextInput"</code>. A single-line editable text field.</p>
+      <pre>
+"type"     : "UI.TextInput"
+"name"     : &lt;string&gt;
+"left"     : &lt;number&gt; // Integer32
+"bottom"   : &lt;number&gt; // Integer32
+"width"    : &lt;number&gt; // Natural32
+"height"   : &lt;number&gt; // Natural32
+"text"     : &lt;string&gt; // optional, default ""
+"enabled"  : &lt;string&gt; // Boolean, optional, default "true"
+"readOnly" : &lt;string&gt; // Boolean, optional, default "false"
+      </pre>
+      <p>
+      The text entry initializes both the displayed draft and the committed text.
+      Text must not contain U+0000, U+000A, U+000D, U+0085, U+2028 or U+2029.
+      A selection consists of two Unicode code-point boundaries, the anchor and
+      the caret. Inserting text replaces the selected range. A collapsed selection
+      denotes an insertion position. Navigation and deletion do not split UTF-8
+      sequences. The field clips its contents to its interior and scrolls
+      horizontally to keep the caret visible.
+      </p>
+      <p>
+      A disabled field does not accept user input. An enabled read-only field
+      permits focus, caret movement and selection but not user modification.
+      Return commits the draft; Escape restores the committed text.
+      Losing focus preserves the draft without committing it. Programmatic
+      initialization is independent of the user-input restrictions.
+      </p>
+      <figure>
+        <img src="images/text-input.svg" alt="Text input with selected text, caret, and a horizontally scrolled long value" width="720" style="max-width: 100%; height: auto">
+        <figcaption>The selection extends between the anchor and caret. Scrolling changes the visible portion, not the underlying text.</figcaption>
+      </figure>
+      <p>Valid example:</p>
+      <pre>
+{
+  type: "UI.TextInput", name: "Fields.Title",
+  left: 0, bottom: 0, width: 240, height: 32,
+  text: "Arcadia"
+}
+      </pre>
+
+      <h3 id="ui-numeric-input">UI.NumericInput</h3>
+      <p>Type name: <code>"UI.NumericInput"</code>. An editable field for a signed integer or a real number.</p>
+      <pre>
+"type"       : "UI.NumericInput"
+"name"       : &lt;string&gt;
+"left"       : &lt;number&gt; // Integer32
+"bottom"     : &lt;number&gt; // Integer32
+"width"      : &lt;number&gt; // Natural32
+"height"     : &lt;number&gt; // Natural32
+"numberType" : "Integer64" | "Real64"
+"value"      : &lt;number&gt;
+"minimum"    : &lt;number&gt; // optional, inclusive
+"maximum"    : &lt;number&gt; // optional, inclusive
+"step"       : &lt;number&gt; // optional, positive
+"precision"  : &lt;number&gt; // optional, Natural32, Real64 only
+"enabled"    : &lt;string&gt; // Boolean, optional, default "true"
+"readOnly"   : &lt;string&gt; // Boolean, optional, default "false"
+      </pre>
+      <p>
+      Value, bounds and step must be representable in the selected number type.
+      Integer64 entries denote signed 64-bit integers; Real64 entries denote
+      finite 64-bit floating-point values. The minimum must not exceed the
+      maximum, and the initial value must satisfy each supplied bound.
+      Omitted bounds impose no additional restriction on the representable
+      domain. A supplied step must be strictly positive; it defines the
+      increment for explicit stepping, not a restriction on typed values.
+      Without a step, explicit stepping is unavailable.
+      </p>
+      <p>
+      The field uses the text input editing and focus rules. Integer text accepts
+      an optional sign followed by decimal digits. Real text accepts an optional
+      sign, decimal digits with an optional decimal point and an optional
+      decimal exponent introduced by e or E. At least one significand digit is
+      required, and an exponent must contain digits. Parsing is locale independent.
+      An incomplete draft is permitted during editing. Commit rejects malformed
+      text, overflow, non-finite results and out-of-range values without changing
+      the last committed number. Escape restores its formatted representation.
+      Successful commit formats the accepted value in a locale-independent form
+      that round-trips to the same number. An optional precision specifies the
+      minimum number of fractional decimal digits in fixed-point representations;
+      additional digits are retained when required for round-trip accuracy.
+      Precision does not quantize the committed number.
+      </p>
+      <figure>
+        <img src="images/numeric-input.svg" alt="Numeric input showing a valid signed real draft and a rejected out-of-range draft with the committed value preserved" width="720" style="max-width: 100%; height: auto">
+        <figcaption>Editing the draft and accepting a typed number are distinct operations. A rejected commit preserves the last accepted number.</figcaption>
+      </figure>
+      <p>Valid examples (separate named assets):</p>
+      <pre>
+{
+  type: "UI.NumericInput", name: "Fields.Segments",
+  left: 0, bottom: 0, width: 160, height: 32,
+  numberType: "Integer64", value: 16, minimum: 3, maximum: 128, step: 1
+}
+{
+  type: "UI.NumericInput", name: "Fields.CameraX",
+  left: 0, bottom: 40, width: 160, height: 32,
+  numberType: "Real64", value: -1.25, step: 0.25, precision: 2
+}
+      </pre>
+      <p>
+      A fractional Integer64 value, an out-of-range initial value, reversed
+      bounds, a zero or negative step, precision on an Integer64 field, and
+      unknown entries are semantical errors during reading.
+      </p>
+      <p>
+      Both input definition types are named widgets that may be referenced in
+      a panel's ordered children list. Neither permits inline definitions or
+      defines reference-valued entries. Their text and number entries are
+      literal values, not definition names.
+      </p>
+
       <h3>UI.Panel</h3>
       <p>
       Type name: <code>"UI.Panel"</code>. A container that selects its layout
@@ -1105,6 +1219,8 @@ backgroundColor: { type: "Color", red: 255, green: 0, blue: 0 }
           <tr><td><code>"DSP.Mix"</code></td><td>5 Audials definitions</td></tr>
           <tr><td><code>"UI.Button"</code></td><td>6 User interface definitions</td></tr>
           <tr><td><code>"UI.Label"</code></td><td>6 User interface definitions</td></tr>
+          <tr><td><code>"UI.TextInput"</code></td><td>6 User interface definitions</td></tr>
+          <tr><td><code>"UI.NumericInput"</code></td><td>6 User interface definitions</td></tr>
           <tr><td><code>"UI.Panel"</code></td><td>6 User interface definitions</td></tr>
           <tr><td><code>"UI.SegmentedChoice"</code></td><td>6 User interface definitions</td></tr>
           <tr><td><code>"UI.Slider"</code></td><td>6 User interface definitions</td></tr>
@@ -1322,7 +1438,7 @@ backgroundColor: { type: "Color", red: 255, green: 0, blue: 0 }
   <div class="left-column">
     <div>
     <div>Website maintained by Michael Heilmann.</div>
-    <div>Last modified on 3 December 2026.</div>
+    <div>Last modified on 4 December 2026.</div>
     </div>
   </div>
   <div class="center-column">

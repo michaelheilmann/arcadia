@@ -813,7 +813,13 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_windowCallbackP
         if (Arcadia_JumpTarget_save(&jumpTarget)) {
           Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)windowBackend);
           Arcadia_Engine_Input_KeyboardKey keyboardKey;
-          Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_mapKeyboardKey(thread, LOWORD(wParam), &keyboardKey);
+          WORD virtualKey = LOWORD(wParam);
+          // WM_KEYDOWN/UP reports VK_SHIFT, not VK_LSHIFT/VK_RSHIFT.
+          // Preserve the physical side using the scan code in lParam.
+          if (virtualKey == VK_SHIFT) {
+            virtualKey = (WORD)MapVirtualKeyW((UINT)((lParam >> 16) & 0xff), MAPVK_VSC_TO_VK_EX);
+          }
+          Arcadia_Engine_Visuals_Implementation_OpenGL4_WGL_BackendContext_mapKeyboardKey(thread, virtualKey, &keyboardKey);
           Arcadia_BooleanValue pressed = uMsg == WM_KEYDOWN || uMsg == WM_SYSKEYDOWN;
           Arcadia_Engine* engine = Arcadia_Engine_getOrCreate(thread);
           Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)engine);

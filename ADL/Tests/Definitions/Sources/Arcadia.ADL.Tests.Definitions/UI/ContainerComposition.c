@@ -749,3 +749,74 @@ Arcadia_ADL_Tests_UI_ContainerCompositionTest1
   Arcadia_Tests_assertTrue(thread, NULL != firstChild);
   Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, firstChild, _Arcadia_Engine_UI_LayoutPanelNode_getType(thread)));
 }
+
+void
+Arcadia_ADL_Tests_UI_InputDefinitions(Arcadia_Thread* thread)
+{
+  Arcadia_ADL_Context* context = Arcadia_ADL_Context_getOrCreate(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)context);
+  Arcadia_ADL_Definitions* definitions = Arcadia_ADL_Definitions_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)definitions);
+  Arcadia_ADL_UI_TextInputDefinition* text = (Arcadia_ADL_UI_TextInputDefinition*)Arcadia_ADL_Context_readFromString(thread, context, definitions,
+    Arcadia_String_createFromCxxString(thread, "{ type: \"UI.TextInput\", name: \"Test.Input.Default\", left: 0, bottom: 0, width: 160, height: 32 }"), false);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)text);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)text, _Arcadia_ADL_UI_TextInputDefinition_getType(thread)));
+  Arcadia_Tests_assertTrue(thread, text->enabled && !text->readOnly && Arcadia_String_getNumberOfBytes(thread, text->text) == 0);
+  Arcadia_ADL_UI_TextInputDefinition* explicitText = (Arcadia_ADL_UI_TextInputDefinition*)Arcadia_ADL_Context_readFromString(thread, context, definitions,
+    Arcadia_String_createFromCxxString(thread, "{ type: \"UI.TextInput\", name: \"Test.Input.Explicit\", left: 0, bottom: 0, width: 160, height: 32, text: \"Arcadia\", enabled: \"false\", readOnly: \"true\" }"), false);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)explicitText);
+  Arcadia_Tests_assertTrue(thread, !explicitText->enabled && explicitText->readOnly);
+  Arcadia_ADL_UI_NumericInputDefinition* integer = (Arcadia_ADL_UI_NumericInputDefinition*)Arcadia_ADL_Context_readFromString(thread, context, definitions,
+    Arcadia_String_createFromCxxString(thread, "{ type: \"UI.NumericInput\", name: \"Test.Input.Integer\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Integer64\", value: -9223372036854775808, minimum: -9223372036854775808, maximum: 9223372036854775807, step: 1 }"), false);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)integer);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)integer, _Arcadia_ADL_UI_NumericInputDefinition_getType(thread)));
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getInteger64Value(&integer->value) == (-9223372036854775807LL - 1));
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getInteger64Value(&integer->maximum) == 9223372036854775807LL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isVoidValue(&integer->precision));
+  Arcadia_ADL_UI_NumericInputDefinition* real = (Arcadia_ADL_UI_NumericInputDefinition*)Arcadia_ADL_Context_readFromString(thread, context, definitions,
+    Arcadia_String_createFromCxxString(thread, "{ type: \"UI.NumericInput\", name: \"Test.Input.Real\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Real64\", value: -1.25, precision: 2, step: 0.25 }"), false);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)real);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getReal64Value(&real->value) == -1.25);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getReal64Value(&real->step) == 0.25);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getNatural32Value(&real->precision) == 2);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isVoidValue(&real->minimum) && Arcadia_Value_isVoidValue(&real->maximum));
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Process_runARMS(Arcadia_Thread_getProcess(thread), false));
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread, explicitText->text, "Arcadia", 7));
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.TextInput\", name: \"Test.Input.BadFlag\", left: 0, bottom: 0, width: 160, height: 32, enabled: \"yes\" }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.TextInput\", name: \"Test.Input.BadReadOnly\", left: 0, bottom: 0, width: 160, height: 32, readOnly: \"True\" }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.TextInput\", name: \"Test.Input.BadText\", left: 0, bottom: 0, width: 160, height: 32, text: 1 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.TextInput\", name: \"Test.Input.Extra\", left: 0, bottom: 0, width: 160, height: 32, unexpected: 1 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.BadType\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Natural64\", value: 1 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.Fraction\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Integer64\", value: 1.5 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.Overflow\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Integer64\", value: 9223372036854775808 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.Underflow\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Integer64\", value: -9223372036854775809 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.BadStep\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Integer64\", value: 1, step: 0 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.BadPrecision\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Integer64\", value: 1, precision: 2 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.Reversed\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Real64\", value: 1, minimum: 2, maximum: 0 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.Outside\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Real64\", value: 2, maximum: 1 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.RealStep\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Real64\", value: 1, step: -0.5 }");
+  assertRecordRejected(thread, context, definitions, "{ type: \"UI.NumericInput\", name: \"Test.Input.PrecisionBound\", left: 0, bottom: 0, width: 160, height: 32, numberType: \"Real64\", value: 1, precision: -1 }");
+  // Instantiate independently from the same definitions, without a graphics backend.
+  Arcadia_Object* textNodeObject = Arcadia_Engine_UI_createNodeFromDefinition(thread, NULL, (Arcadia_ADL_Definition*)explicitText);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, textNodeObject);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, textNodeObject, _Arcadia_Engine_UI_TextInputNode_getType(thread)));
+  Arcadia_Engine_UI_TextInputNode* textNode = (Arcadia_Engine_UI_TextInputNode*)textNodeObject;
+  Arcadia_Tests_assertTrue(thread, !textNode->enabled && textNode->readOnly && !textNode->numeric);
+  Arcadia_Tests_assertTrue(thread, textNode->parent.width == 160 && textNode->parent.height == 32);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread,
+    Arcadia_Engine_UI_TextEditState_getCommittedText(thread, textNode->editor), "Arcadia", 7));
+
+  Arcadia_Object* numericObject = Arcadia_Engine_UI_createNodeFromDefinition(thread, NULL, (Arcadia_ADL_Definition*)real);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, numericObject);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, numericObject, _Arcadia_Engine_UI_TextInputNode_getType(thread)));
+  Arcadia_Engine_UI_TextInputNode* numericNode = (Arcadia_Engine_UI_TextInputNode*)numericObject;
+  Arcadia_Tests_assertTrue(thread, numericNode->numeric && numericNode->enabled && !numericNode->readOnly);
+  Arcadia_Tests_assertTrue(thread, numericNode->editor == Arcadia_Engine_UI_NumericEditState_getEditor(thread, numericNode->numeric));
+  Arcadia_Value accepted = Arcadia_Engine_UI_NumericEditState_getValue(thread, numericNode->numeric);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getReal64Value(&accepted) == -1.25);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getReal64Value(&numericNode->step) == 0.25);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getNatural32Value(&numericNode->precision) == 2);
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Process_runARMS(Arcadia_Thread_getProcess(thread), false));
+  Arcadia_Tests_assertTrue(thread, numericNode->editor == Arcadia_Engine_UI_NumericEditState_getEditor(thread, numericNode->numeric));
+  Arcadia_ValueStack_popValues(thread, 8);
+}

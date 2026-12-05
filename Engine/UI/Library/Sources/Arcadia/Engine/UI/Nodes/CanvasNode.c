@@ -267,6 +267,7 @@ Arcadia_Engine_UI_CanvasNode_constructImpl
   self->hoveredChild = NULL;
   self->pressedChild = NULL;
   self->focusedChild = NULL;
+  self->shiftSides = 0;
   self->popup = NULL;
   self->focusBeforePopup = NULL;
   self->popupPlacementAnchor = NULL;
@@ -717,29 +718,34 @@ focusChild
 }
 
 static void
-focusNextChild
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Engine_UI_CanvasNode* self
-  )
+focusNextChild(Arcadia_Thread* thread, Arcadia_Engine_UI_CanvasNode* self)
 {
+  Arcadia_BooleanValue reverse = self->shiftSides != 0;
   Arcadia_SizeValue n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)self->children);
   if (!n) return;
-  Arcadia_SizeValue start = 0;
+  Arcadia_SizeValue start = reverse ? n - 1 : 0;
   for (Arcadia_SizeValue i = 0; i < n; ++i) {
     if (Arcadia_List_getObjectReferenceValueAt(thread, self->children, i) == self->focusedChild) {
-      start = i + 1;
+      Arcadia_Object* child = self->focusedChild;
+      if (Arcadia_Object_isInstanceOf(thread, child, _Arcadia_Engine_UI_LayoutPanelNode_getType(thread)) &&
+          Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, (Arcadia_Engine_UI_LayoutPanelNode*)child, reverse)) return;
+      start = reverse ? (i ? i - 1 : n - 1) : (i + 1) % n;
       break;
     }
   }
+  Arcadia_SizeValue index = start;
   for (Arcadia_SizeValue k = 0; k < n; ++k) {
-    Arcadia_SizeValue i = (start + k) % n;
-    Arcadia_Object* child = Arcadia_List_getObjectReferenceValueAt(thread, self->children, i);
+    Arcadia_Object* child = Arcadia_List_getObjectReferenceValueAt(thread, self->children, index);
     if (hasInterface(thread, child, (Arcadia_InterfaceType*)_Arcadia_Engine_UI_Focusable_getType(thread))) {
       focusChild(thread, self, child);
-      return;
+      if (Arcadia_Engine_UI_Focusable_isFocused(thread, child)) {
+        if (!Arcadia_Object_isInstanceOf(thread, child, _Arcadia_Engine_UI_LayoutPanelNode_getType(thread)) ||
+            Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, (Arcadia_Engine_UI_LayoutPanelNode*)child, reverse)) return;
+      }
     }
+    index = reverse ? (index ? index - 1 : n - 1) : (index + 1) % n;
   }
+  focusChild(thread, self, NULL);
 }
 
 static void
@@ -818,6 +824,12 @@ Arcadia_Engine_UI_CanvasNode_handleKeyboardKeyEventImpl
   )
 {
   Arcadia_Engine_UI_CanvasNode* canvas = (Arcadia_Engine_UI_CanvasNode*)self;
+  Arcadia_Engine_Input_KeyboardKey currentKey = Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, event);
+  if (currentKey == Arcadia_Engine_Input_KeyboardKey_LeftShift || currentKey == Arcadia_Engine_Input_KeyboardKey_RightShift) {
+    Arcadia_Natural8Value side = currentKey == Arcadia_Engine_Input_KeyboardKey_LeftShift ? 1 : 2;
+    if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Pressed) canvas->shiftSides |= side;
+    else if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Released) canvas->shiftSides &= ~side;
+  }
   if (canvas->suppressCaptureKeyRelease &&
       Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, event) == canvas->suppressedCaptureKey) {
     if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Released) {
@@ -876,12 +888,6 @@ Arcadia_Engine_UI_CanvasNode_handleKeyboardKeyEventImpl
   }
   if (Arcadia_Engine_Input_KeyboardKeyEvent_getAction(thread, event) == Arcadia_Engine_Input_KeyboardKeyAction_Released &&
       Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, event) == Arcadia_Engine_Input_KeyboardKey_Tabulator) {
-    // A focused layout panel gets the first chance to tab between its children.
-    // Other canvas children retain the existing top-level focus traversal.
-    if (canvas->focusedChild &&
-        Arcadia_Object_isInstanceOf(thread, canvas->focusedChild, _Arcadia_Engine_UI_LayoutPanelNode_getType(thread)) &&
-        hasInterface(thread, canvas->focusedChild, (Arcadia_InterfaceType*)_Arcadia_Engine_UI_KeyboardInput_getType(thread)) &&
-        Arcadia_Engine_UI_KeyboardInput_handleKeyboardKeyEvent(thread, canvas->focusedChild, event)) return Arcadia_BooleanValue_True;
     focusNextChild(thread, canvas);
     return Arcadia_BooleanValue_True;
   }
