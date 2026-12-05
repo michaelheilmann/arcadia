@@ -5,7 +5,7 @@
 - Arcadia is a C/C++ CMake monorepo for a portable game creation and preservation environment.
 - The repo includes runtime libraries, language/compiler tooling, media and IO modules, engine abstractions/implementations, generated documentation, tests, and command-line tools.
 - Project goals from `README.md`: create games, provide games created with the environment, and preserve both long-term.
-- Trust executable files over prose when they disagree: `CMakeLists.txt`, `CMakePresets.json`, `CMake/all.cmake`, and `appveyor-*.yml`.
+- Trust executable files over prose when they disagree: `CMakeLists.txt`, `CMakePresets.json`, `CMake/all.cmake`, and `.github/workflows/*.yml`.
 - This file is the main agent-instruction file in the repo; also read topic-specific instructions under `AGENTS/` when they apply.
 - Invariant: `PDLC`, `PDLC.CLI`, `Runtime/ARMS`, `Runtime/Ring1`, `Runtime/Collections`, and `Runtime/FileSystem` production implementations remain hand-written C for now. Do not port these components to PDL or generate their production headers/bodies with PDLC. Do not include the compiler/CLI themselves as production regeneration modules. Opaque PDL imports of existing native APIs (such as Collections' native type declarations), PDL test fixtures, and generated-code tests remain allowed; these must not transfer implementation ownership to PDLC. Broad requests to "keep porting" do not override this restriction; changing it requires explicit maintainer approval. Existing self-generation artifacts are not an exception or permission to continue that work.
 - For C/C++ source code style, read `AGENTS/CxxSourceCodeStyle.md` and `AGENTS/CodingStandards.md`.
@@ -30,11 +30,11 @@
 - The expensive dependency download target `Arcadia.InstallDependencies` should be run only once per build tree, after the first configure/generate, and only when `<build>/.Dependencies` is missing.
   Check `<external-build-dir>/.Dependencies`; only if absent, run `cmake --build <external-build-dir> --target "Arcadia.InstallDependencies"`. Do not rerun it for normal rebuilds or CMake regeneration when dependencies exist.
 - For disposable validation builds, use an out-of-source directory under the platform's temporary directory. This workstation's Windows example is `C:/Users/Anwender/AppData/Local/Temp/opencode/arcadia-x64`; never place generated build files in the source tree.
-- Linux CI does not use presets: it explicitly configures an external Debug Ninja tree with OpenGL4/OpenAL enabled, builds with `cmake --build <build>`, and runs CTest with `--test-dir <build>`. See `appveyor-linux.yml` for the pinned minimum CMake requirement and separate runtime sanitizer tree.
+- Linux CI does not use presets: it explicitly configures an external Debug or Release Ninja tree with OpenGL4/OpenAL enabled, builds with `cmake --build <build>`, and runs CTest with `--test-dir <build>`. See `.github/workflows/linux-gcc.yml` for the minimum CMake requirement and separate Debug runtime sanitizer tree.
 - Run all tests from the build directory with `ctest`; for multi-config generators include `-C Debug` or the built configuration.
 - Run one focused test by CTest name, for example `ctest -C Debug -R Arcadia.Ring2.Tests.StringTests`.
 - `Documentation/Testing.md` covers discovery, labels/timeouts, code-77 skips, private fixture debugging, CI JUnit paths and the focused Linux sanitizer gate. Use executable `--list` or CTest JSON for the current inventory, not historical test counts.
-- Windows CI currently selects the generator with `cmake -G ${env:CMAKE_GENERATOR_NAME}` in `appveyor-windows.yml`; use the documented local preset commands above rather than assuming the CI invocation is a local build recipe.
+- Windows CI selects Visual Studio 2022 and the x64 or Win32 matrix architecture in `.github/workflows/windows-msvc.yml`; use the documented local preset commands above rather than assuming the CI invocation is a local build recipe.
 
 ## CMake Conventions
 

@@ -24,10 +24,10 @@ the repositories https://github.com/michaelheilmann/arcadia and https://github.c
 - [Building under Linux](building-under-linux.md)
 
 ### Build status
-- Windows Main [![Build status](https://ci.appveyor.com/api/projects/status/og37g8g7t984xtt2/branch/main?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-windows/branch/main)
-- Windows Develop [![Build status](https://ci.appveyor.com/api/projects/status/og37g8g7t984xtt2/branch/develop?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-windows/branch/develop)
-- Linux Main [![Build status](https://ci.appveyor.com/api/projects/status/mb5gqtaq9cds3xs2/branch/main?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-linux/branch/main)
-- Linux Develop [![Build status](https://ci.appveyor.com/api/projects/status/mb5gqtaq9cds3xs2/branch/develop?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-linux/branch/develop)
+- Windows Main [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml/badge.svg?branch=main&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml?query=branch%3Amain)]
+- Windows Develop [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml/badge.svg?branch=develop&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml?query=branch%3Adevelop)]
+- Linux Main [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml/badge.svg?branch=main&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml?query=branch%3Amain)]
+- Linux Develop [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml/badge.svg?branch=develop&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml?query=branch%3Adevelop)]
 
 ### Roadmap
 The roadmap (that is, what is was, is, and will be done) is available on [michaelheilmann.com/Arcadia/roadmap](https://michaelheilmann.com/Arcadia/roadmap).
