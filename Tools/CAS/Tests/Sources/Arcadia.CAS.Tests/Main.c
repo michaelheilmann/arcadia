@@ -249,6 +249,90 @@ runMatrixOperations
   return Arcadia_Tests_safeExecute(&testMatrixOperations) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+testMinors
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_String* name = Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, u8"a", 1)));
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)name);
+  Arcadia_CAS_Matrix* a = Arcadia_CAS_Matrix_createSymbolic(thread, 3, 4, name);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)a);
+  Arcadia_CAS_Matrix* rows = Arcadia_CAS_Matrix_deleteRow(thread, a, 1);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)rows);
+  Arcadia_CAS_Matrix* columns = Arcadia_CAS_Matrix_deleteColumn(thread, a, 1);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)columns);
+  Arcadia_CAS_Matrix* sub = Arcadia_CAS_Matrix_deleteRowColumn(thread, a, 1, 1);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)sub);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getRows(thread, rows) == 2);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getColumns(thread, rows) == 4);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getRows(thread, columns) == 3);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getColumns(thread, columns) == 3);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getRows(thread, sub) == 2);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getColumns(thread, sub) == 3);
+  for (Arcadia_SizeValue i = 0; i < 2; ++i) {
+    for (Arcadia_SizeValue j = 0; j < 3; ++j) {
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getElement(thread, sub, i, j) == Arcadia_CAS_Matrix_getElement(thread, a, i + (i >= 1), j + (j >= 1)));
+    }
+  }
+  Arcadia_ValueStack_popValues(thread, 5);
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == depth);
+}
+
+static int
+runMinors
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testMinors) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+static void
+testDeterminants
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_String* name = Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, u8"a", 1)));
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)name);
+  Arcadia_CAS_Matrix* empty = Arcadia_CAS_Matrix_createIdentity(thread, 0);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)empty);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getKind(thread, Arcadia_CAS_Matrix_determinant(thread, empty)) == Arcadia_CAS_ExpressionKind_One);
+  Arcadia_CAS_Matrix* single = Arcadia_CAS_Matrix_createSymbolic(thread, 1, 1, name);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)single);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_determinant(thread, single) == Arcadia_CAS_Matrix_getElement(thread, single, 0, 0));
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getKind(thread, Arcadia_CAS_Matrix_minor(thread, single, 0, 0)) == Arcadia_CAS_ExpressionKind_One);
+  Arcadia_CAS_Matrix* a = Arcadia_CAS_Matrix_createSymbolic(thread, 2, 2, name);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)a);
+  Arcadia_CAS_Expression* determinant = Arcadia_CAS_Matrix_determinant(thread, a);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)determinant);
+  Arcadia_String* output = Arcadia_CAS_emitExpression(thread, determinant);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread, output, u8"a[0][0] * a[1][1] - a[0][1] * a[1][0]", sizeof(u8"a[0][0] * a[1][1] - a[0][1] * a[1][0]") - 1));
+  Arcadia_CAS_Matrix* cofactors = Arcadia_CAS_Matrix_cofactorMatrix(thread, a);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)cofactors);
+  Arcadia_CAS_Matrix* adjugate = Arcadia_CAS_Matrix_adjugate(thread, a);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)adjugate);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getElement(thread, cofactors, 0, 0) == Arcadia_CAS_Matrix_getElement(thread, a, 1, 1));
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getOperand(thread, Arcadia_CAS_Matrix_getElement(thread, cofactors, 0, 1)) == Arcadia_CAS_Matrix_getElement(thread, a, 1, 0));
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getOperand(thread, Arcadia_CAS_Matrix_getElement(thread, adjugate, 0, 1)) == Arcadia_CAS_Matrix_getElement(thread, a, 0, 1));
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getElement(thread, adjugate, 1, 1) == Arcadia_CAS_Matrix_getElement(thread, a, 0, 0));
+  Arcadia_ValueStack_popValues(thread, 7);
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == depth);
+}
+
+static int
+runDeterminants
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testDeterminants) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -262,6 +346,8 @@ main
     { "Emission", &runEmission },
     { "Simplification", &runSimplification },
     { "MatrixOperations", &runMatrixOperations },
+    { "Minors", &runMinors },
+    { "Determinants", &runDeterminants },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }

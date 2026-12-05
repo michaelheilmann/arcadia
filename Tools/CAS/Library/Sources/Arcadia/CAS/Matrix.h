@@ -127,4 +127,70 @@ Arcadia_CAS_Matrix_simplify
     Arcadia_CAS_Matrix* self
   );
 
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_deleteRow
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_deleteColumn
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue column
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_deleteRowColumn
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  );
+
+// Determinants, minors, cofactors and adjugates require square matrices of order <= 7.
+// The empty determinant is one. Expansion preserves operand order without simplification.
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_determinant
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  );
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_minor
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  );
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_cofactor
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_cofactorMatrix
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_adjugate
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  );
+
 #endif // ARCADIA_CAS_MATRIX_H_INCLUDED

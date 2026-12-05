@@ -478,3 +478,264 @@ Arcadia_CAS_Matrix_simplify
   Arcadia_Thread_popJumpTarget(thread);
   return result;
 }
+
+static Arcadia_CAS_Matrix*
+deleteAxes
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  )
+{
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget target;
+  Arcadia_Thread_pushJumpTarget(thread, &target);
+  if (!Arcadia_JumpTarget_save(&target)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_List* elements = (Arcadia_List*)Arcadia_ArrayList_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)elements);
+  for (Arcadia_SizeValue i = 0; i < self->rows; ++i) {
+    if (i == row) {
+      continue;
+    }
+    for (Arcadia_SizeValue j = 0; j < self->columns; ++j) {
+      if (j == column) {
+        continue;
+      }
+      Arcadia_CAS_Expression* element = Arcadia_CAS_Matrix_getElement(thread, self, i, j);
+      Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)element);
+      Arcadia_List_insertBackObjectReferenceValue(thread, elements, (Arcadia_Object*)element);
+      Arcadia_ValueStack_popValues(thread, 1);
+    }
+  }
+  Arcadia_CAS_Matrix* result = create(thread, self->rows - (row < self->rows), self->columns - (column < self->columns), elements);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  Arcadia_Thread_popJumpTarget(thread);
+  return result;
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_deleteRow
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row
+  )
+{
+  if (!self || row >= self->rows) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return deleteAxes(thread, self, row, self->columns);
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_deleteColumn
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue column
+  )
+{
+  if (!self || column >= self->columns) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return deleteAxes(thread, self, self->rows, column);
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_deleteRowColumn
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  )
+{
+  if (!self || row >= self->rows || column >= self->columns) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return deleteAxes(thread, self, row, column);
+}
+
+static void
+checkDeterminantShape
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  )
+{
+  // Cofactor expansion grows factorially. Bound the order before allocating.
+  if (!self || self->rows != self->columns || self->rows > 7) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+}
+
+static Arcadia_CAS_Expression*
+determinant
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  )
+{
+  if (!self->rows) {
+    return Arcadia_CAS_Expression_createConstant(thread, true);
+  }
+  if (self->rows == 1) {
+    return Arcadia_CAS_Matrix_getElement(thread, self, 0, 0);
+  }
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget target;
+  Arcadia_Thread_pushJumpTarget(thread, &target);
+  if (!Arcadia_JumpTarget_save(&target)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_CAS_Expression* result = NULL;
+  for (Arcadia_SizeValue j = 0; j < self->columns; ++j) {
+    Arcadia_CAS_Matrix* submatrix = deleteAxes(thread, self, 0, j);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)submatrix);
+    Arcadia_CAS_Expression* subdeterminant = determinant(thread, submatrix);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)subdeterminant);
+    Arcadia_CAS_Expression* term = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Multiply, Arcadia_CAS_Matrix_getElement(thread, self, 0, j), subdeterminant);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)term);
+    if (result) {
+      result = Arcadia_CAS_Expression_createBinary(thread, j % 2 ? Arcadia_CAS_ExpressionKind_Subtract : Arcadia_CAS_ExpressionKind_Add, result, term);
+      Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)result);
+    } else {
+      result = term;
+    }
+  }
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  Arcadia_Thread_popJumpTarget(thread);
+  return result;
+}
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_determinant
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  )
+{
+  checkDeterminantShape(thread, self);
+  return determinant(thread, self);
+}
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_minor
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  )
+{
+  checkDeterminantShape(thread, self);
+  if (row >= self->rows || column >= self->columns) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget target;
+  Arcadia_Thread_pushJumpTarget(thread, &target);
+  if (!Arcadia_JumpTarget_save(&target)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_CAS_Matrix* submatrix = deleteAxes(thread, self, row, column);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)submatrix);
+  Arcadia_CAS_Expression* result = determinant(thread, submatrix);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  Arcadia_Thread_popJumpTarget(thread);
+  return result;
+}
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Matrix_cofactor
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  )
+{
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget target;
+  Arcadia_Thread_pushJumpTarget(thread, &target);
+  if (!Arcadia_JumpTarget_save(&target)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_CAS_Expression* result = Arcadia_CAS_Matrix_minor(thread, self, row, column);
+  if ((row + column) % 2) {
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)result);
+    result = Arcadia_CAS_Expression_createUnary(thread, Arcadia_CAS_ExpressionKind_Negate, result);
+  }
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  Arcadia_Thread_popJumpTarget(thread);
+  return result;
+}
+
+static Arcadia_CAS_Matrix*
+createCofactors
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_BooleanValue transpose
+  )
+{
+  checkDeterminantShape(thread, self);
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget target;
+  Arcadia_Thread_pushJumpTarget(thread, &target);
+  if (!Arcadia_JumpTarget_save(&target)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_List* elements = (Arcadia_List*)Arcadia_ArrayList_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)elements);
+  for (Arcadia_SizeValue i = 0; i < self->rows; ++i) {
+    for (Arcadia_SizeValue j = 0; j < self->columns; ++j) {
+      Arcadia_CAS_Expression* element = Arcadia_CAS_Matrix_cofactor(thread, self, transpose ? j : i, transpose ? i : j);
+      Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)element);
+      Arcadia_List_insertBackObjectReferenceValue(thread, elements, (Arcadia_Object*)element);
+      Arcadia_ValueStack_popValues(thread, 1);
+    }
+  }
+  Arcadia_CAS_Matrix* result = create(thread, self->rows, self->columns, elements);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  Arcadia_Thread_popJumpTarget(thread);
+  return result;
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_cofactorMatrix
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  )
+{
+  return createCofactors(thread, self, false);
+}
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_adjugate
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  )
+{
+  return createCofactors(thread, self, true);
+}
