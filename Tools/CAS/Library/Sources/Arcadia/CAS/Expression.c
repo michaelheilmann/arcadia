@@ -23,6 +23,8 @@ struct Arcadia_CAS_Expression {
   Arcadia_String* name;
   Arcadia_CAS_Expression* left;
   Arcadia_CAS_Expression* right;
+  Arcadia_SizeValue row;
+  Arcadia_SizeValue column;
 };
 
 static void
@@ -80,7 +82,7 @@ construct
   )
 {
   Arcadia_EnterConstructor(Arcadia_CAS_Expression);
-  if (_numberOfArguments != 1 && _numberOfArguments != 2 && _numberOfArguments != 3) {
+  if (_numberOfArguments != 1 && _numberOfArguments != 2 && _numberOfArguments != 3 && _numberOfArguments != 4) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
@@ -89,6 +91,8 @@ construct
   self->name = NULL;
   self->left = NULL;
   self->right = NULL;
+  self->row = 0;
+  self->column = 0;
   self->kind = Arcadia_ValueStack_getInteger32Value(thread, _numberOfArguments);
   switch (self->kind) {
     case Arcadia_CAS_ExpressionKind_Zero:
@@ -108,6 +112,18 @@ construct
         self->name = (Arcadia_String*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_String_getType(thread));
       } else {
         self->left = (Arcadia_CAS_Expression*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_CAS_Expression_getType(thread));
+      }
+      break;
+    case Arcadia_CAS_ExpressionKind_Index1d:
+    case Arcadia_CAS_ExpressionKind_Index2d:
+      if (_numberOfArguments != (self->kind == Arcadia_CAS_ExpressionKind_Index1d ? 3 : 4)) {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
+        Arcadia_Thread_jump(thread);
+      }
+      self->name = (Arcadia_String*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, _numberOfArguments - 1, _Arcadia_String_getType(thread));
+      self->row = Arcadia_ValueStack_getSizeValue(thread, _numberOfArguments - 2);
+      if (self->kind == Arcadia_CAS_ExpressionKind_Index2d) {
+        self->column = Arcadia_ValueStack_getSizeValue(thread, 1);
       }
       break;
     case Arcadia_CAS_ExpressionKind_Add:
@@ -216,7 +232,7 @@ Arcadia_CAS_Expression_getName
     Arcadia_CAS_Expression* self
   )
 {
-  if (self->kind != Arcadia_CAS_ExpressionKind_Variable) {
+  if (self->kind != Arcadia_CAS_ExpressionKind_Variable && self->kind != Arcadia_CAS_ExpressionKind_Index1d && self->kind != Arcadia_CAS_ExpressionKind_Index2d) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
@@ -263,4 +279,74 @@ Arcadia_CAS_Expression_getRight
     Arcadia_Thread_jump(thread);
   }
   return self->right;
+}
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Expression_createIndex1d
+  (
+    Arcadia_Thread* thread,
+    Arcadia_String* name,
+    Arcadia_SizeValue index
+  )
+{
+  if (!name) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  _Arcadia_BeginCreate(Arcadia_CAS_Expression);
+  Arcadia_ValueStack_pushInteger32Value(thread, Arcadia_CAS_ExpressionKind_Index1d);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)name);
+  Arcadia_ValueStack_pushSizeValue(thread, index);
+  Arcadia_ValueStack_pushNatural8Value(thread, 3);
+  _Arcadia_EndCreate(Arcadia_CAS_Expression);
+}
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Expression_createIndex2d
+  (
+    Arcadia_Thread* thread,
+    Arcadia_String* name,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  )
+{
+  if (!name) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  _Arcadia_BeginCreate(Arcadia_CAS_Expression);
+  Arcadia_ValueStack_pushInteger32Value(thread, Arcadia_CAS_ExpressionKind_Index2d);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)name);
+  Arcadia_ValueStack_pushSizeValue(thread, row);
+  Arcadia_ValueStack_pushSizeValue(thread, column);
+  Arcadia_ValueStack_pushNatural8Value(thread, 4);
+  _Arcadia_EndCreate(Arcadia_CAS_Expression);
+}
+
+Arcadia_SizeValue
+Arcadia_CAS_Expression_getRow
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Expression* self
+  )
+{
+  if (self->kind != Arcadia_CAS_ExpressionKind_Index2d && self->kind != Arcadia_CAS_ExpressionKind_Index1d) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return self->row;
+}
+
+Arcadia_SizeValue
+Arcadia_CAS_Expression_getColumn
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Expression* self
+  )
+{
+  if (self->kind != Arcadia_CAS_ExpressionKind_Index2d) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return self->column;
 }

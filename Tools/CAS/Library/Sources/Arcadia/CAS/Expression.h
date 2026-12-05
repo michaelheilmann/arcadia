@@ -32,6 +32,8 @@ typedef enum Arcadia_CAS_ExpressionKind {
   Arcadia_CAS_ExpressionKind_Subtract = 5,
   Arcadia_CAS_ExpressionKind_Multiply = 6,
   Arcadia_CAS_ExpressionKind_Divide = 7,
+  Arcadia_CAS_ExpressionKind_Index1d = 8,
+  Arcadia_CAS_ExpressionKind_Index2d = 9,
 } Arcadia_CAS_ExpressionKind;
 
 Arcadia_declareObjectType(u8"Arcadia.CAS.Expression", Arcadia_CAS_Expression,
@@ -104,6 +106,37 @@ Arcadia_CAS_Expression_getLeft
 
 Arcadia_CAS_Expression*
 Arcadia_CAS_Expression_getRight
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Expression* self
+  );
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Expression_createIndex1d
+  (
+    Arcadia_Thread* thread,
+    Arcadia_String* name,
+    Arcadia_SizeValue index
+  );
+
+Arcadia_CAS_Expression*
+Arcadia_CAS_Expression_createIndex2d
+  (
+    Arcadia_Thread* thread,
+    Arcadia_String* name,
+    Arcadia_SizeValue row,
+    Arcadia_SizeValue column
+  );
+
+Arcadia_SizeValue
+Arcadia_CAS_Expression_getRow
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Expression* self
+  );
+
+Arcadia_SizeValue
+Arcadia_CAS_Expression_getColumn
   (
     Arcadia_Thread* thread,
     Arcadia_CAS_Expression* self
