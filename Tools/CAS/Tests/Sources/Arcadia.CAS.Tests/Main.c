@@ -84,6 +84,8 @@ testRectangularProduct
       }
     }
   }
+  Arcadia_String* output = Arcadia_CAS_emitExpression(thread, Arcadia_CAS_Matrix_getElement(thread, result, 1, 3));
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread, output, u8"a[1][0] * b[0][3] + a[1][1] * b[1][3] + a[1][2] * b[2][3]", sizeof(u8"a[1][0] * b[0][3] + a[1][1] * b[1][3] + a[1][2] * b[2][3]") - 1));
   Arcadia_CAS_Expression* index = Arcadia_CAS_Matrix_getElement(thread, left, 1, 2);
   Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getKind(thread, index) == Arcadia_CAS_ExpressionKind_Index2d);
   Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getName(thread, index) == a);
@@ -101,6 +103,48 @@ runRectangularProduct
   return Arcadia_Tests_safeExecute(&testRectangularProduct) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+testEmission
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_String* name = Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, u8"a", 1)));
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)name);
+  Arcadia_CAS_Expression* a = Arcadia_CAS_Expression_createIndex2d(thread, name, 1, 2);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)a);
+  Arcadia_CAS_Expression* one = Arcadia_CAS_Expression_createConstant(thread, true);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)one);
+  Arcadia_CAS_Expression* sum = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Add, a, one);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)sum);
+  Arcadia_CAS_Expression* product = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Multiply, sum, one);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)product);
+  Arcadia_String* output = Arcadia_CAS_emitExpression(thread, product);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread, output, u8"(a[1][2] + 1) * 1", sizeof(u8"(a[1][2] + 1) * 1") - 1));
+  Arcadia_CAS_Expression* difference = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Subtract, a, a);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)difference);
+  Arcadia_CAS_Expression* nested = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Subtract, one, difference);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)nested);
+  output = Arcadia_CAS_emitExpression(thread, nested);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread, output, u8"1 - (a[1][2] - a[1][2])", sizeof(u8"1 - (a[1][2] - a[1][2])") - 1));
+  Arcadia_CAS_Expression* negative = Arcadia_CAS_Expression_createUnary(thread, Arcadia_CAS_ExpressionKind_Negate, a);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)negative);
+  Arcadia_CAS_Expression* twice = Arcadia_CAS_Expression_createUnary(thread, Arcadia_CAS_ExpressionKind_Negate, negative);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)twice);
+  output = Arcadia_CAS_emitExpression(thread, twice);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread, output, u8"-(-a[1][2])", sizeof(u8"-(-a[1][2])") - 1));
+  Arcadia_ValueStack_popValues(thread, 9);
+}
+
+static int
+runEmission
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testEmission) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -111,6 +155,7 @@ main
   static const Arcadia_Testing_Case cases[] = {
     { "ScalarTree", &runScalarTree },
     { "RectangularProduct", &runRectangularProduct },
+    { "Emission", &runEmission },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }
