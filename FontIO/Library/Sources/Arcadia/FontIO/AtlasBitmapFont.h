@@ -47,6 +47,21 @@ Arcadia_FontIO_AtlasBitmapFont_create
     Arcadia_Integer32Value pixelSize
   );
 
+/// @brief Determine whether the font maps a Unicode scalar to a nonzero glyph index.
+/// Does not load or rasterize a glyph or modify the atlas.
+/// @param thread A pointer to the thread.
+/// @param self A pointer to this font.
+/// @param codePoint The Unicode scalar value.
+/// @return True if mapped, false otherwise. No fallback is considered.
+/// @error Arcadia_Status_ArgumentValueInvalid @a codePoint is not a Unicode scalar value.
+Arcadia_BooleanValue
+Arcadia_FontIO_AtlasBitmapFont_hasGlyph
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_AtlasBitmapFont* self,
+    Arcadia_Natural32Value codePoint
+  );
+
 /// @brief Get the information of the glyph of a unicode code point.
 /// If the glyph image is not part of the atlas yet, it is rendered and added to the atlas.
 /// @param thread A pointer to the thread.
@@ -76,6 +91,17 @@ Arcadia_FontIO_AtlasBitmapFont_getAtlas
   (
     Arcadia_Thread* thread,
     Arcadia_FontIO_AtlasBitmapFont* self
+  );
+
+/// @brief Get the font's missing glyph, rendering and caching it separately from Unicode glyphs.
+/// @error Arcadia_Status_ArgumentValueInvalid @a target is null.
+/// @error Arcadia_Status_OperationInvalid The glyph could not be loaded or rendered.
+void
+Arcadia_FontIO_AtlasBitmapFont_getMissingGlyphInformation
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_AtlasBitmapFont* self,
+    Arcadia_FontIO_AtlasGlyphInformation* target
   );
 
 #endif // ARCADIA_FONTIO_ATLASBITMAPFONT_H_INCLUDED

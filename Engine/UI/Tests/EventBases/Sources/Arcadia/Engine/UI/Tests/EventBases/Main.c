@@ -16,6 +16,12 @@
 
 #include "Arcadia/Testing/Include.h"
 
+#include <stdio.h>
+
+#define ARCADIA_ENGINE_UI_PRIVATE (1)
+#include "Arcadia/Engine/UI/TextUtilities.h"
+#undef ARCADIA_ENGINE_UI_PRIVATE
+
 #include "Arcadia/Engine/UI/Include.h"
 #include "Arcadia/Engine/UI/Tests/EventBases/Interfaces.h"
 #include "Arcadia/Engine/UI/Tests/EventBases/Alignment.h"
@@ -214,6 +220,63 @@ runEventHierarchy
   return Arcadia_Tests_safeExecute(&test) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+testMissingGlyphLayout
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_String* path = Arcadia_String_createFromCxxString(thread, ARCADIA_UI_TEST_FONT);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, path);
+  Arcadia_FontIO_AtlasBitmapFont* font = Arcadia_FontIO_AtlasBitmapFont_create(thread, path, 24);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, font);
+  static const char bytes[] = "A\xF4\x8F\xBF\xBF" "B\xF4\x8F\xBF\xBF";
+  Arcadia_String* text = Arcadia_String_createFromCxxString(thread, bytes);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, text);
+  Arcadia_Tests_assertFalse(thread, Arcadia_FontIO_AtlasBitmapFont_hasGlyph(thread, font, 0x10FFFF));
+  Arcadia_SizeValue glyphCount, lineCount;
+  Arcadia_Engine_UI_TextUtilities_countGlyphsAndLines(thread, text, &glyphCount, &lineCount);
+  Arcadia_Tests_assertEqualSize(thread, 4, glyphCount);
+  Arcadia_Tests_assertEqualSize(thread, 1, lineCount);
+  Arcadia_FontIO_AtlasGlyphInformation glyphs[4], missing, mapped;
+  Arcadia_Engine_UI_TextLine lines[1];
+  Arcadia_Engine_UI_TextUtilities_loadGlyphsAndLines(thread, font, text, glyphs, glyphCount, lines, lineCount);
+  Arcadia_FontIO_AtlasBitmapFont_getMissingGlyphInformation(thread, font, &missing);
+  Arcadia_Tests_assertEqualSize(thread, 0, lines[0].firstGlyph);
+  Arcadia_Tests_assertEqualSize(thread, 4, lines[0].numberOfGlyphs);
+  for (Arcadia_SizeValue i = 1; i < 4; i += 2) {
+    Arcadia_Tests_assertEqualInteger64(thread, missing.x, glyphs[i].x);
+    Arcadia_Tests_assertEqualInteger64(thread, missing.y, glyphs[i].y);
+    Arcadia_Tests_assertEqualInteger64(thread, missing.glyphInformation.advanceX, glyphs[i].glyphInformation.advanceX);
+  }
+  for (Arcadia_SizeValue i = 0; i < 4; i += 2) {
+    Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation(thread, font, i == 0 ? 'A' : 'B', &mapped);
+    Arcadia_Tests_assertEqualInteger64(thread, mapped.x, glyphs[i].x);
+    Arcadia_Tests_assertEqualInteger64(thread, mapped.y, glyphs[i].y);
+    Arcadia_Tests_assertEqualInteger64(thread, mapped.glyphInformation.advanceX, glyphs[i].glyphInformation.advanceX);
+  }
+  Arcadia_Engine_Text_GlyphPlacement placements[4];
+  Arcadia_Engine_UI_TextUtilities_copyGlyphPlacements(placements, glyphs, glyphCount);
+  Arcadia_Tests_assertEqualInteger64(thread, missing.glyphInformation.advanceX, placements[1].advanceX);
+  Arcadia_Tests_assertEqualInteger64(thread, missing.glyphInformation.advanceX, placements[3].advanceX);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_isEqualTo_pn(thread, text, bytes, sizeof(bytes) - 1));
+  Arcadia_ValueStack_popValues(thread, 3);
+}
+
+static int
+runMissingGlyphLayout
+  (
+    void
+  )
+{
+  FILE* file = fopen(ARCADIA_UI_TEST_FONT, "rb");
+  if (!file) {
+    return Arcadia_Testing_Skip;
+  }
+  fclose(file);
+  return Arcadia_Tests_safeExecute(&testMissingGlyphLayout) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -223,6 +286,7 @@ main
 {
   static const Arcadia_Testing_Case cases[] = {
     { "EventHierarchy", &runEventHierarchy },
+    { "MissingGlyphLayout", &runMissingGlyphLayout },
     { "Alignment", &Arcadia_Engine_UI_Tests_alignment },
     { "LayoutPanel", &Arcadia_Engine_UI_Tests_layoutPanel },
     { "LayoutPanelInput", &Arcadia_Engine_UI_Tests_layoutPanelInput },
