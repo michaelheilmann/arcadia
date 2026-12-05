@@ -50,6 +50,25 @@ test1
   Arcadia_String* path = Arcadia_String_createFromCxxString(thread, g_fontFilePath);
   Arcadia_FontIO_BitmapFont* bitmapFont = Arcadia_FontIO_BitmapFont_create(thread, path, g_pixelSize);
 
+  // Availability does not imply fallback rendering.
+  Arcadia_Tests_assertTrue(thread, Arcadia_FontIO_BitmapFont_hasGlyph(thread, bitmapFont, 0x41));
+  Arcadia_Tests_assertFalse(thread, Arcadia_FontIO_BitmapFont_hasGlyph(thread, bitmapFont, 0x10FFFF));
+  static const Arcadia_Natural32Value g_invalidScalars[] = { 0xD800, 0xDFFF, 0x110000, 0xFFFFFFFF };
+  for (Arcadia_SizeValue i = 0; i < sizeof(g_invalidScalars) / sizeof(g_invalidScalars[0]); ++i) {
+    Arcadia_JumpTarget jumpTarget;
+    Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+    if (Arcadia_JumpTarget_save(&jumpTarget)) {
+      Arcadia_FontIO_BitmapFont_hasGlyph(thread, bitmapFont, g_invalidScalars[i]);
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
+    } else {
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+      Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_ArgumentValueInvalid, status);
+    }
+  }
+
   // (1) Get the glyph information.
   Arcadia_FontIO_GlyphInformation glyphInformation;
   Arcadia_FontIO_BitmapFont_getGlyphInformation(thread, bitmapFont, g_codePoint, &glyphInformation);
@@ -78,22 +97,41 @@ test1
     Arcadia_Tests_assertTrue(thread, covered == Arcadia_BooleanValue_True);
   }
 
-  // (4) A code point without a glyph must fail.
+  Arcadia_FontIO_GlyphInformation missingInformation;
+  Arcadia_FontIO_BitmapFont_getMissingGlyphInformation(thread, bitmapFont, &missingInformation);
+  Arcadia_Media_PixelBuffer* missingBitmap = Arcadia_FontIO_BitmapFont_getMissingGlyphBitmap(thread, bitmapFont);
+  Arcadia_Tests_assertTrue(thread, NULL != missingBitmap);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Media_PixelBuffer_getNumberOfColumns(thread, missingBitmap) > 0);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Media_PixelBuffer_getNumberOfRows(thread, missingBitmap) > 0);
+  Arcadia_Tests_assertFalse(thread, Arcadia_FontIO_BitmapFont_hasGlyph(thread, bitmapFont, 0x10FFFF));
+
+  // Strict retrieval must independently reject an unmapped scalar.
   {
     Arcadia_JumpTarget jumpTarget;
     Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
     if (Arcadia_JumpTarget_save(&jumpTarget)) {
       Arcadia_FontIO_BitmapFont_getGlyphInformation(thread, bitmapFont, 0x10FFFF, &glyphInformation);
-      Arcadia_FontIO_BitmapFont_getGlyphBitmap(thread, bitmapFont, 0x10FFFF);
       Arcadia_Thread_popJumpTarget(thread);
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_TestFailed);
+      Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
     } else {
       Arcadia_Thread_popJumpTarget(thread);
-      if (Arcadia_Thread_getStatus(thread) != Arcadia_Status_ArgumentValueInvalid) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_TestFailed);
-      } else {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
-      }
+      Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+      Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_ArgumentValueInvalid, status);
+    }
+  }
+  {
+    Arcadia_JumpTarget jumpTarget;
+    Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+    if (Arcadia_JumpTarget_save(&jumpTarget)) {
+      Arcadia_FontIO_BitmapFont_getGlyphBitmap(thread, bitmapFont, 0x10FFFF);
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
+    } else {
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+      Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_ArgumentValueInvalid, status);
     }
   }
 }

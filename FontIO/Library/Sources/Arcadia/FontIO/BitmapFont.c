@@ -190,20 +190,41 @@ Arcadia_FontIO_BitmapFont_create
   _Arcadia_EndCreate(Arcadia_FontIO_BitmapFont);
 }
 
+static FT_UInt
+getGlyphIndex
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    Arcadia_Natural32Value codePoint
+  )
+{
+  if (codePoint > 0x10FFFF || (codePoint >= 0xD800 && codePoint <= 0xDFFF)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return FT_Get_Char_Index(self->freeTypeFace, (FT_ULong)codePoint);
+}
+
+Arcadia_BooleanValue
+Arcadia_FontIO_BitmapFont_hasGlyph
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    Arcadia_Natural32Value codePoint
+  )
+{
+  return getGlyphIndex(thread, self, codePoint) != 0;
+}
+
 static FT_GlyphSlot
 loadGlyph
   (
     Arcadia_Thread* thread,
     Arcadia_FontIO_BitmapFont* self,
-    Arcadia_Natural32Value codePoint,
+    FT_UInt glyphIndex,
     FT_Int32 loadFlags
   )
 {
-  FT_UInt glyphIndex = FT_Get_Char_Index((FT_Face)self->freeTypeFace, (FT_ULong)codePoint);
-  if (!glyphIndex) {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-    Arcadia_Thread_jump(thread);
-  }
   if (FT_Load_Glyph((FT_Face)self->freeTypeFace, glyphIndex, loadFlags)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid);
     Arcadia_Thread_jump(thread);
@@ -211,12 +232,28 @@ loadGlyph
   return ((FT_Face)self->freeTypeFace)->glyph;
 }
 
-void
-Arcadia_FontIO_BitmapFont_getGlyphInformation
+static FT_UInt
+requireGlyphIndex
   (
     Arcadia_Thread* thread,
     Arcadia_FontIO_BitmapFont* self,
-    Arcadia_Natural32Value codePoint,
+    Arcadia_Natural32Value codePoint
+  )
+{
+  FT_UInt glyphIndex = getGlyphIndex(thread, self, codePoint);
+  if (!glyphIndex) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return glyphIndex;
+}
+
+static void
+getGlyphInformationByIndex
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    FT_UInt glyphIndex,
     Arcadia_FontIO_GlyphInformation* target
   )
 {
@@ -224,7 +261,7 @@ Arcadia_FontIO_BitmapFont_getGlyphInformation
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
-  FT_GlyphSlot glyph = loadGlyph(thread, self, codePoint, FT_LOAD_DEFAULT | FT_LOAD_NO_BITMAP);
+  FT_GlyphSlot glyph = loadGlyph(thread, self, glyphIndex, FT_LOAD_DEFAULT | FT_LOAD_NO_BITMAP);
   // The metrics are in 26.6 fixed point format. Convert them to pixels by rounding.
   FT_Glyph_Metrics const* metrics = &glyph->metrics;
   target->width = (Arcadia_Integer32Value)((metrics->width + 32) >> 6);
@@ -235,23 +272,23 @@ Arcadia_FontIO_BitmapFont_getGlyphInformation
   target->advanceY = (Arcadia_Integer32Value)((metrics->vertAdvance + 32) >> 6);
 }
 
-Arcadia_Media_PixelBuffer*
-Arcadia_FontIO_BitmapFont_getGlyphBitmap
+static Arcadia_Media_PixelBuffer*
+getGlyphBitmapByIndex
   (
     Arcadia_Thread* thread,
     Arcadia_FontIO_BitmapFont* self,
-    Arcadia_Natural32Value codePoint
+    FT_UInt glyphIndex
   )
 {
   static const Arcadia_Natural8Value g_pixelFormat = Arcadia_Media_PixelFormat_RedGreenBlueAlphaNatural8;
 
-  FT_GlyphSlot glyph = loadGlyph(thread, self, codePoint, FT_LOAD_DEFAULT);
+  FT_GlyphSlot glyph = loadGlyph(thread, self, glyphIndex, FT_LOAD_DEFAULT);
   if (FT_Render_Glyph(glyph, FT_RENDER_MODE_NORMAL)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid);
     Arcadia_Thread_jump(thread);
   }
   FT_Bitmap const* bitmap = &glyph->bitmap;
-  if (bitmap->pixel_mode != FT_PIXEL_MODE_GRAY) {
+  if (bitmap->width && bitmap->rows && bitmap->pixel_mode != FT_PIXEL_MODE_GRAY) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid);
     Arcadia_Thread_jump(thread);
   }
@@ -262,7 +299,7 @@ Arcadia_FontIO_BitmapFont_getGlyphBitmap
   Arcadia_Natural8Value* bytes = Arcadia_ByteArray_getMutableBytes(thread,
     Arcadia_Media_PixelBuffer_getPixelBytes(thread, pixelBuffer));
   for (Arcadia_Integer32Value y = 0; y < bitmapHeight; ++y) {
-    Arcadia_Natural8Value const* sourceRow = bitmap->buffer ? (bitmap->buffer + (size_t)y * (size_t)bitmap->pitch) : NULL;
+    Arcadia_Natural8Value const* sourceRow = bitmap->buffer && y < (Arcadia_Integer32Value)bitmap->rows ? (bitmap->buffer + (size_t)y * (size_t)bitmap->pitch) : NULL;
     Arcadia_Natural8Value* targetRow = bytes + (size_t)y * lineStride;
     for (Arcadia_Integer32Value x = 0; x < bitmapWidth; ++x) {
       Arcadia_Natural8Value coverage = (sourceRow && x < (Arcadia_Integer32Value)bitmap->width)
@@ -276,4 +313,48 @@ Arcadia_FontIO_BitmapFont_getGlyphBitmap
     }
   }
   return pixelBuffer;
+}
+
+void
+Arcadia_FontIO_BitmapFont_getGlyphInformation
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    Arcadia_Natural32Value codePoint,
+    Arcadia_FontIO_GlyphInformation* target
+  )
+{
+  getGlyphInformationByIndex(thread, self, requireGlyphIndex(thread, self, codePoint), target);
+}
+
+Arcadia_Media_PixelBuffer*
+Arcadia_FontIO_BitmapFont_getGlyphBitmap
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    Arcadia_Natural32Value codePoint
+  )
+{
+  return getGlyphBitmapByIndex(thread, self, requireGlyphIndex(thread, self, codePoint));
+}
+
+void
+Arcadia_FontIO_BitmapFont_getMissingGlyphInformation
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self,
+    Arcadia_FontIO_GlyphInformation* target
+  )
+{
+  getGlyphInformationByIndex(thread, self, 0, target);
+}
+
+Arcadia_Media_PixelBuffer*
+Arcadia_FontIO_BitmapFont_getMissingGlyphBitmap
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FontIO_BitmapFont* self
+  )
+{
+  return getGlyphBitmapByIndex(thread, self, 0);
 }

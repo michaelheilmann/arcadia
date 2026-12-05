@@ -51,6 +51,36 @@ test1
   Arcadia_String* path = Arcadia_String_createFromCxxString(thread, g_fontFilePath);
   Arcadia_FontIO_AtlasBitmapFont* atlasBitmapFont = Arcadia_FontIO_AtlasBitmapFont_create(thread, path, g_pixelSize);
 
+  Arcadia_Media_PixelBuffer* initialAtlas = Arcadia_FontIO_AtlasBitmapFont_getAtlas(thread, atlasBitmapFont);
+  Arcadia_SizeValue initialSize = Arcadia_Media_PixelBuffer_getLineStride(thread, initialAtlas) *
+    Arcadia_Media_PixelBuffer_getNumberOfRows(thread, initialAtlas);
+  Arcadia_Tests_assertEqualSize(thread, 128 * 128 * 4, initialSize);
+  Arcadia_Natural8Value initialBytes[128 * 128 * 4];
+  Arcadia_Memory_copy(thread, initialBytes, Arcadia_ByteArray_getBytes(thread,
+    Arcadia_Media_PixelBuffer_getPixelBytes(thread, initialAtlas)), initialSize);
+  // Availability does not imply fallback rendering.
+  Arcadia_Tests_assertTrue(thread, Arcadia_FontIO_AtlasBitmapFont_hasGlyph(thread, atlasBitmapFont, 0x41));
+  Arcadia_Tests_assertFalse(thread, Arcadia_FontIO_AtlasBitmapFont_hasGlyph(thread, atlasBitmapFont, 0x10FFFF));
+  static const Arcadia_Natural32Value g_invalidScalars[] = { 0xD800, 0xDFFF, 0x110000, 0xFFFFFFFF };
+  for (Arcadia_SizeValue i = 0; i < sizeof(g_invalidScalars) / sizeof(g_invalidScalars[0]); ++i) {
+    Arcadia_JumpTarget jumpTarget;
+    Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+    if (Arcadia_JumpTarget_save(&jumpTarget)) {
+      Arcadia_FontIO_AtlasBitmapFont_hasGlyph(thread, atlasBitmapFont, g_invalidScalars[i]);
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
+    } else {
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+      Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_ArgumentValueInvalid, status);
+    }
+  }
+
+  Arcadia_Tests_assertTrue(thread, initialAtlas == Arcadia_FontIO_AtlasBitmapFont_getAtlas(thread, atlasBitmapFont));
+  Arcadia_Tests_assertEqualBytes(thread, initialBytes, initialSize, Arcadia_ByteArray_getBytes(thread,
+    Arcadia_Media_PixelBuffer_getPixelBytes(thread, initialAtlas)), initialSize);
+
   // (1) Get the information of the glyphs. This renders and packs them into the atlas.
   Arcadia_FontIO_AtlasGlyphInformation glyphInformations[8];
   for (Arcadia_SizeValue i = 0; i < g_numberOfCodePoints; ++i) {
@@ -110,22 +140,32 @@ test1
     Arcadia_Tests_assertTrue(thread, glyphInformation.y == glyphInformations[0].y);
   }
 
-  // (6) A code point without a glyph must fail.
+  Arcadia_FontIO_AtlasGlyphInformation missing, repeated;
+  Arcadia_FontIO_AtlasBitmapFont_getMissingGlyphInformation(thread, atlasBitmapFont, &missing);
+  Arcadia_Media_PixelBuffer* missingAtlas = Arcadia_FontIO_AtlasBitmapFont_getAtlas(thread, atlasBitmapFont);
+  Arcadia_FontIO_AtlasBitmapFont_getMissingGlyphInformation(thread, atlasBitmapFont, &repeated);
+  Arcadia_Tests_assertEqualInteger64(thread, missing.x, repeated.x);
+  Arcadia_Tests_assertEqualInteger64(thread, missing.y, repeated.y);
+  Arcadia_Tests_assertEqualInteger64(thread, missing.glyphInformation.advanceX, repeated.glyphInformation.advanceX);
+  Arcadia_Tests_assertTrue(thread, missingAtlas == Arcadia_FontIO_AtlasBitmapFont_getAtlas(thread, atlasBitmapFont));
+  Arcadia_Tests_assertFalse(thread, Arcadia_FontIO_AtlasBitmapFont_hasGlyph(thread, atlasBitmapFont, 0x10FFFF));
+  Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation(thread, atlasBitmapFont, 'A', &repeated);
+  Arcadia_Tests_assertTrue(thread, missing.x != repeated.x || missing.y != repeated.y);
+
+  // Strict retrieval must independently reject an unmapped scalar.
   {
     Arcadia_JumpTarget jumpTarget;
     Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
     if (Arcadia_JumpTarget_save(&jumpTarget)) {
-      Arcadia_FontIO_AtlasGlyphInformation glyphInformation;
-      Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation(thread, atlasBitmapFont, 0x10FFFF, &glyphInformation);
+      Arcadia_FontIO_AtlasGlyphInformation missingInformation;
+      Arcadia_FontIO_AtlasBitmapFont_getGlyphInformation(thread, atlasBitmapFont, 0x10FFFF, &missingInformation);
       Arcadia_Thread_popJumpTarget(thread);
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_TestFailed);
+      Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
     } else {
       Arcadia_Thread_popJumpTarget(thread);
-      if (Arcadia_Thread_getStatus(thread) != Arcadia_Status_ArgumentValueInvalid) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_TestFailed);
-      } else {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
-      }
+      Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+      Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_ArgumentValueInvalid, status);
     }
   }
 }
