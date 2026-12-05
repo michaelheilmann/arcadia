@@ -191,6 +191,64 @@ runSimplification
   return Arcadia_Tests_safeExecute(&testSimplification) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+testMatrixOperations
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_String* name = Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, u8"a", 1)));
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)name);
+  Arcadia_CAS_Matrix* a = Arcadia_CAS_Matrix_createSymbolic(thread, 2, 3, name);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)a);
+  Arcadia_CAS_Matrix* zero = Arcadia_CAS_Matrix_createZero(thread, 2, 3);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)zero);
+  Arcadia_CAS_Matrix* identity = Arcadia_CAS_Matrix_createIdentity(thread, 3);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)identity);
+  Arcadia_CAS_Matrix* sum = Arcadia_CAS_Matrix_add(thread, a, zero);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)sum);
+  Arcadia_CAS_Matrix* difference = Arcadia_CAS_Matrix_subtract(thread, a, zero);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)difference);
+  Arcadia_CAS_Matrix* transposed = Arcadia_CAS_Matrix_transpose(thread, a);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)transposed);
+  Arcadia_CAS_Matrix* product = Arcadia_CAS_Matrix_multiply(thread, a, identity);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)product);
+  Arcadia_CAS_Matrix* reduced = Arcadia_CAS_Matrix_simplify(thread, product);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)reduced);
+  Arcadia_CAS_Expression* one = Arcadia_CAS_Expression_createConstant(thread, true);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)one);
+  Arcadia_CAS_Matrix* scaled = Arcadia_CAS_Matrix_multiplyScalar(thread, a, one);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)scaled);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getRows(thread, transposed) == 3);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getColumns(thread, transposed) == 2);
+  for (Arcadia_SizeValue i = 0; i < 3; ++i) {
+    for (Arcadia_SizeValue j = 0; j < 3; ++j) {
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getKind(thread, Arcadia_CAS_Matrix_getElement(thread, identity, i, j)) == (i == j ? Arcadia_CAS_ExpressionKind_One : Arcadia_CAS_ExpressionKind_Zero));
+    }
+  }
+  for (Arcadia_SizeValue i = 0; i < 2; ++i) {
+    for (Arcadia_SizeValue j = 0; j < 3; ++j) {
+      Arcadia_CAS_Expression* element = Arcadia_CAS_Matrix_getElement(thread, a, i, j);
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getKind(thread, Arcadia_CAS_Matrix_getElement(thread, zero, i, j)) == Arcadia_CAS_ExpressionKind_Zero);
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_simplifyAlgebraic(thread, Arcadia_CAS_Matrix_getElement(thread, sum, i, j)) == element);
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_simplifyAlgebraic(thread, Arcadia_CAS_Matrix_getElement(thread, difference, i, j)) == element);
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_simplifyAlgebraic(thread, Arcadia_CAS_Matrix_getElement(thread, scaled, i, j)) == element);
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getElement(thread, transposed, j, i) == element);
+      Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Matrix_getElement(thread, reduced, i, j) == element);
+    }
+  }
+  Arcadia_ValueStack_popValues(thread, 11);
+}
+
+static int
+runMatrixOperations
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testMatrixOperations) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -203,6 +261,7 @@ main
     { "RectangularProduct", &runRectangularProduct },
     { "Emission", &runEmission },
     { "Simplification", &runSimplification },
+    { "MatrixOperations", &runMatrixOperations },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }

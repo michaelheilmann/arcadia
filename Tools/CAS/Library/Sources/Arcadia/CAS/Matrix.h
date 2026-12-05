@@ -74,4 +74,57 @@ Arcadia_CAS_Matrix_multiply
     Arcadia_CAS_Matrix* right
   );
 
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_createZero
+  (
+    Arcadia_Thread* thread,
+    Arcadia_SizeValue rows,
+    Arcadia_SizeValue columns
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_createIdentity
+  (
+    Arcadia_Thread* thread,
+    Arcadia_SizeValue size
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_add
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_subtract
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* left,
+    Arcadia_CAS_Matrix* right
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_multiplyScalar
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self,
+    Arcadia_CAS_Expression* scalar
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_transpose
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  );
+
+Arcadia_CAS_Matrix*
+Arcadia_CAS_Matrix_simplify
+  (
+    Arcadia_Thread* thread,
+    Arcadia_CAS_Matrix* self
+  );
+
 #endif // ARCADIA_CAS_MATRIX_H_INCLUDED
