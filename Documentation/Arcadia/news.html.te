@@ -14,7 +14,17 @@
     <div class="center-column">
     <h1 style="margin-top: 6rem; margin-bottom: 6rem">News</h1>
 
+    <p>Entries from October through December 2026 are retrospective development milestones compiled on 2026-12-05.</p>
+
     <div class="news">
+    @{include("./News/news-2026-12-05.i")}
+    @{include("./News/news-2026-11-27.i")}
+    @{include("./News/news-2026-11-20.i")}
+    @{include("./News/news-2026-11-18.i")}
+    @{include("./News/news-2026-11-12.i")}
+    @{include("./News/news-2026-11-02.i")}
+    @{include("./News/news-2026-10-16.i")}
+    @{include("./News/news-2026-10-11.i")}
     @{include("./News/news-2026-09-29.i")}
     @{include("./News/news-2026-03-30.i")}
     @{include("./News/news-2026-03-07.i")}
