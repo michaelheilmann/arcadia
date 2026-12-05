@@ -21,6 +21,7 @@
 #include "Arcadia/CAS/Expression.h"
 #include "Arcadia/CAS/Matrix.h"
 #include "Arcadia/CAS/Emitter.h"
+#include "Arcadia/CAS/Simplify.h"
 #undef ARCADIA_CAS_PRIVATE
 
 #endif // ARCADIA_CAS_INCLUDE_H_INCLUDED

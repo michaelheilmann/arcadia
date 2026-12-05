@@ -145,6 +145,52 @@ runEmission
   return Arcadia_Tests_safeExecute(&testEmission) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+testSimplification
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_String* name = Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, u8"x", 1)));
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)name);
+  Arcadia_CAS_Expression* x = Arcadia_CAS_Expression_createVariable(thread, name);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)x);
+  Arcadia_CAS_Expression* zero = Arcadia_CAS_Expression_createConstant(thread, false);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)zero);
+  Arcadia_CAS_Expression* one = Arcadia_CAS_Expression_createConstant(thread, true);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)one);
+  Arcadia_CAS_Expression* sum = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Add, zero, x);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)sum);
+  Arcadia_CAS_Expression* product = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Multiply, sum, one);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)product);
+  Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_simplifyAlgebraic(thread, product) == x);
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == depth);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getLeft(thread, product) == sum);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getLeft(thread, sum) == zero);
+  Arcadia_CAS_Expression* difference = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Subtract, one, one);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)difference);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_Expression_getKind(thread, Arcadia_CAS_simplifyAlgebraic(thread, difference)) == Arcadia_CAS_ExpressionKind_Zero);
+  Arcadia_CAS_Expression* quotient = Arcadia_CAS_Expression_createBinary(thread, Arcadia_CAS_ExpressionKind_Divide, x, zero);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)quotient);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_simplifyAlgebraic(thread, quotient) == quotient);
+  Arcadia_CAS_Expression* negative = Arcadia_CAS_Expression_createUnary(thread, Arcadia_CAS_ExpressionKind_Negate, x);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)negative);
+  Arcadia_CAS_Expression* twice = Arcadia_CAS_Expression_createUnary(thread, Arcadia_CAS_ExpressionKind_Negate, negative);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)twice);
+  Arcadia_Tests_assertTrue(thread, Arcadia_CAS_simplifyAlgebraic(thread, twice) == x);
+  Arcadia_ValueStack_popValues(thread, 10);
+}
+
+static int
+runSimplification
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testSimplification) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -156,6 +202,7 @@ main
     { "ScalarTree", &runScalarTree },
     { "RectangularProduct", &runRectangularProduct },
     { "Emission", &runEmission },
+    { "Simplification", &runSimplification },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }
