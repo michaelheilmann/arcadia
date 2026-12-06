@@ -87,7 +87,10 @@ jobs:
         run: |
           $architecture = if ($env:ARCHITECTURE -eq 'Win32') { 'x86' } else { 'x64' }
           $branch = if ($env:GITHUB_REF -eq 'refs/heads/main') { 'main' } elseif ($env:GITHUB_REF -eq 'refs/heads/develop') { 'develop' } else { 'ci' }
-          $version = "gha-$env:GITHUB_RUN_ID"
+          $versionFile = Join-Path $env:RUNNER_TEMP 'arcadia-version.txt'
+          cmake "-DVERSION_OUTPUT=$versionFile" -P CMake/ResolveVersion.cmake
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = (Get-Content -LiteralPath $versionFile -Raw).TrimEnd()
           $configuration = $env:CONFIGURATION.ToLowerInvariant()
           $package = Join-Path $env:RUNNER_TEMP 'arcadia-package'
           $stage = Join-Path $package 'stage'
@@ -129,9 +132,24 @@ jobs:
     needs: build-and-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-22.04
+    concurrency:
+      group: arcadia-windows-draft-release
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
+      - name: Check out exact release source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Resolve product version
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake "-DVERSION_OUTPUT=$RUNNER_TEMP/arcadia-version.txt" -P CMake/ResolveVersion.cmake
+
       - name: Download Windows release packages
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -145,7 +163,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="gha-$GITHUB_RUN_ID"
+          version="$(cat "$RUNNER_TEMP/arcadia-version.txt")"
           tag="arcadia-windows-main-v$version"
           cd "$RUNNER_TEMP/arcadia-release"
           assets=()
@@ -162,14 +180,32 @@ jobs:
             echo "Expected exactly four Windows release packages" >&2
             exit 1
           fi
-          # Never modify a published release or a draft targeting another commit.
-          if existing="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish)"; then
+          # Enumerate drafts as well as published releases; API failures must stop the job.
+          existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -s --arg tag "$tag" '[.[][] | select(.tag_name == $tag)]')"
+          count="$(jq 'length' <<< "$existing")"
+          # Reject any pre-existing tag, including tags associated with drafts.
+          remote_tag="$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$tag" "refs/tags/$tag^{}")"
+          if [ "$count" -gt 1 ]; then
+            echo "Ambiguous release tag" >&2
+            exit 1
+          fi
+          if [ "$count" -eq 1 ]; then
+            existing="$(jq '.[0] | {isDraft: .draft, targetCommitish: .target_commitish}' <<< "$existing")"
+            if [ -n "$remote_tag" ]; then
+              echo "Refusing to modify a draft with an existing Git tag" >&2
+              exit 1
+            fi
             if ! jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$existing" >/dev/null; then
               echo "Refusing to overwrite an existing published or unrelated release" >&2
               exit 1
             fi
             gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
+            if [ -n "$remote_tag" ]; then
+              echo "Refusing to reuse an existing Git tag" >&2
+              exit 1
+            fi
             gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
               --draft --target "$GITHUB_SHA" --title "$tag" \
               --notes "Michael Heilmann's Arcadia main branch v$version (commit $GITHUB_SHA)."

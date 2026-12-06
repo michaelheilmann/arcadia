@@ -32,10 +32,13 @@ set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Arcadia executable files")
 set(CPACK_PACKAGE_CONTACT "contact@michaelheilmann.com")
 set(CPACK_PACKAGE_HOMEPAGE_URL "https://michaelheilmann.com/")
 
-set(CPACK_PACKAGE_VERSION "1.0.0")
-set(CPACK_PACKAGE_VERSION_MAJOR "1")
-set(CPACK_PACKAGE_VERSION_MINOR "0")
-set(CPACK_PACKAGE_VERSION_PATCH "0")
+include("${CMAKE_CURRENT_SOURCE_DIR}/CMake/ReadVersion.cmake")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+Arcadia_readVersion("${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+set(CPACK_PACKAGE_VERSION "${Arcadia_VERSION}")
+set(CPACK_PACKAGE_VERSION_MAJOR "${Arcadia_VERSION_MAJOR}")
+set(CPACK_PACKAGE_VERSION_MINOR "${Arcadia_VERSION_MINOR}")
+set(CPACK_PACKAGE_VERSION_PATCH "${Arcadia_VERSION_PATCH}")
 
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
   set(CPACK_INSTRUCTIONSETARCHITECTURE "x64")
@@ -81,6 +84,13 @@ if (operatingSystem STREQUAL Arcadia_OperatingSystem_Windows)
     COMMENT "Downloading and extracting the Arcadia dependencies ..."
     VERBATIM)
 endif()
+
+# Product version regression.
+set(this ${MyProjectName}.Version.Tests)
+BeginProduct(${this} test)
+set(${this}.TestScript "${CMAKE_CURRENT_SOURCE_DIR}/CMake/TestVersion.cmake")
+set(${this}.TestArguments "-DTEST_DIRECTORY=${CMAKE_CURRENT_BINARY_DIR}/Testing/Version")
+EndProduct(${this})
 
 # The runtime.
 add_subdirectory(Runtime/ARMS)
