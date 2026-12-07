@@ -36,14 +36,26 @@ jobs:
             build-essential ninja-build libopenal-dev libflac-dev \
             fonts-dejavu-core libfreetype-dev libpng-dev libgl-dev libx11-dev libxrandr-dev
 
-      - name: Verify CMake version
+      - name: Install CMake 4.5.1
+        shell: bash
         run: |
-          cmake --version
-          version="$(cmake --version | sed -n '1s/^cmake version \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p')"
-          if [ -z "$version" ] || ! dpkg --compare-versions "$version" ge 3.29.0; then
-            echo "Arcadia requires CMake 3.29 or newer" >&2
-            exit 1
-          fi
+          set -euo pipefail
+          archive=cmake-4.5.1-linux-x86_64.tar.gz
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output "$archive" "https://github.com/Kitware/CMake/releases/download/v4.5.1/$archive"
+          echo "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d  $archive" | sha256sum --check
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/cmake-4.5.1-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CMake tool versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tool in cmake ctest cpack; do
+            output="$("$tool" --version)"
+            printf '%s\n' "$output"
+            test "${output%%$'\n'*}" = "$tool version 4.5.1"
+          done
 
       - name: Configure GCC / Ninja
         run: |

@@ -15,9 +15,14 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 cmake_minimum_required(VERSION 3.29)
-# Reproduce the legacy Boolean policy used by CTest-loaded discovery scripts.
+# Reproduce the legacy Boolean policy used by CTest-loaded discovery scripts
+# where supported; CMake 4 removed OLD behavior.
 cmake_policy(PUSH)
-cmake_policy(SET CMP0012 OLD)
+if(CMAKE_VERSION VERSION_LESS "4.0")
+  cmake_policy(SET CMP0012 OLD)
+else()
+  cmake_policy(SET CMP0012 NEW)
+endif()
 include("${ISOLATION_MODULE}")
 cmake_policy(POP)
 string(RANDOM LENGTH 24 ALPHABET 0123456789abcdef unique)
@@ -31,7 +36,7 @@ file(WRITE "${arcadiaFixtureDirectory}/Nested/Type.pdl" "pristine")
 file(WRITE "${arcadiaFixtureDirectory}/Blocked" "file, not directory")
 Arcadia_prepareCaseDirectory(first "case[\";\\]")
 if("${first}" STREQUAL "" OR NOT IS_DIRECTORY "${first}/Assets/Nested")
-  message(FATAL_ERROR "Legacy policy prevented private case directory allocation")
+  message(FATAL_ERROR "Boolean policy prevented private case directory allocation")
 endif()
 file(WRITE "${first}/Assets/Nested/Type.pdl" "mutated")
 file(WRITE "${first}/Assets/Nested/Generated.h" "stale")
