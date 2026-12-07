@@ -223,6 +223,7 @@ class Test.Sized {
     storeField self length length
   }
   method native "nativeSizeEcho" echo(variable value : Arcadia.Size) : Arcadia.Size
+  method native "nativeSizeReadOnly" readOther(variable value : readonly Test.Sized) : Arcadia.Size
 }
 
 procedure sizeIdentity(variable value : Arcadia.Size) : Arcadia.Size {
