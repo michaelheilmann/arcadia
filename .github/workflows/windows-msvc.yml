@@ -34,17 +34,27 @@ jobs:
       - name: Check out Arcadia
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Verify CMake version
+      - name: Install CMake 4.5.1
         shell: pwsh
         run: |
-          $output = cmake --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $output
-          if ($output[0] -notmatch '^cmake version (\d+\.\d+\.\d+)') {
-            throw "Could not determine CMake version"
+          $archive = Join-Path $env:RUNNER_TEMP 'cmake-4.5.1-windows-x86_64.zip'
+          Invoke-WebRequest -Uri 'https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-x86_64.zip' -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne 'bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c') {
+            throw 'CMake archive SHA256 mismatch'
           }
-          if ([version]$Matches[1] -lt [version]'3.29.0') {
-            throw "Arcadia requires CMake 3.29 or newer"
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          (Join-Path $env:RUNNER_TEMP 'cmake-4.5.1-windows-x86_64/bin') >> $env:GITHUB_PATH
+
+      - name: Verify CMake tool versions
+        shell: pwsh
+        run: |
+          foreach ($tool in @('cmake', 'ctest', 'cpack')) {
+            $output = & $tool --version
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $output
+            if ($output[0] -cne "$tool version 4.5.1") {
+              throw "Expected $tool version 4.5.1"
+            }
           }
 
       - name: Configure Visual Studio 2022 (${{ matrix.architecture }})
@@ -143,6 +153,27 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+
+      - name: Install CMake 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=cmake-4.5.1-linux-x86_64.tar.gz
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output "$archive" "https://github.com/Kitware/CMake/releases/download/v4.5.1/$archive"
+          echo "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d  $archive" | sha256sum --check
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/cmake-4.5.1-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CMake tool versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tool in cmake ctest cpack; do
+            output="$("$tool" --version)"
+            printf '%s\n' "$output"
+            test "${output%%$'\n'*}" = "$tool version 4.5.1"
+          done
 
       - name: Resolve product version
         shell: bash
