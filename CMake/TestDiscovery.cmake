@@ -35,7 +35,7 @@ function(Arcadia_registerTestCases target)
   set(prefix "${CMAKE_CURRENT_BINARY_DIR}/${target}.discovery")
   set(isolationRoot "")
   if(${target}.TestIsolated)
-    set(isolationRoot "${CMAKE_CURRENT_BINARY_DIR}/Testing/Isolated/$<IF:$<BOOL:$<CONFIG>>,$<CONFIG>,Default>")
+    set(isolationRoot "${CMAKE_BINARY_DIR}/Testing/Isolated/$<IF:$<BOOL:$<CONFIG>>,$<CONFIG>,Default>")
   endif()
   set(content "")
   foreach(pair IN ITEMS

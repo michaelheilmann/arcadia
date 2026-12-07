@@ -106,10 +106,11 @@ has separate limits. Labels do not authorize parallel execution. Serial remains
 the default; only audited `.TestParallelSafe TRUE` suites may run concurrently.
 
 For writer cases set `.TestIsolated TRUE`, optionally `.TestFixtureDirectory` and
-`.TestFixtureDestination` before EndProduct. CTest stages pristine source copies
-in unique case/configuration/session workspaces and redirects TMP/TEMP/TMPDIR.
-Listing also stages workspaces. `ctest --repeat` reuses a session's directory;
-separate CTest invocations allocate fresh copies. Direct executable invocation is
+`.TestFixtureDestination` before EndProduct. CTest fixtures stage pristine source copies in short, configuration-specific workspaces
+and redirect TMP/TEMP/TMPDIR. Listing stages nothing; setup and cleanup repeat
+around each execution. Completed workspaces are removed by default; set
+ARCADIA_KEEP_TEST_WORKSPACES=1 to retain them for diagnosis.
+Direct executable invocation is
 not automatically isolated. See Isolation.md before running writers directly.
 
 ## Ring1 Assertion Support

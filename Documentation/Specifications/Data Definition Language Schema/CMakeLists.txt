@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 4.5.1)
 
 # Build "specifications/data-definition-language-schema/index.html".
 BeginTemplateEngine(Website.Specifications.DDLS "DDLS")

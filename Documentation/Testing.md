@@ -16,7 +16,7 @@ components; testing work does not authorize production PDL migrations.
 
 ## Build And Run
 
-Use CMake 3.29 or newer and an external build directory, never the checkout.
+Use CMake 4.5.1 or newer and an external build directory, never the checkout.
 Windows / Visual Studio 2022, from the repository root:
 
 ```powershell
@@ -72,11 +72,11 @@ retired selector aliases are not reintroduced as duplicate workloads.
 
 ## Fixtures, Isolation And Debugging
 
-Writing cases use pristine source fixture copies in unique external build-tree
-workspaces partitioned by case/configuration/CTest session. TMP/TEMP/TMPDIR point
-there too. They are retained for inspection, including failed/interrupted runs.
-`ctest -N`/JSON listing also stages private directories. `ctest --repeat` reuses the
-current session workspace; separate invocations verify pristine staging anew.
+Writing cases use CTest setup and cleanup fixtures in short, configuration-specific
+workspaces under Testing/Isolated in the build root. TMP/TEMP/TMPDIR point there.
+Listing stages nothing; each repetition starts fresh. Completed workspaces are
+removed by default. Set ARCADIA_KEEP_TEST_WORKSPACES=1 before invoking CTest to
+retain completed workspaces for debugging. Cleanup reports the retained path.
 
 Direct executable invocation uses caller cwd and does **not** allocate a private
 workspace. For a writer, use CTest or a fresh private fixture copy. Do not run
