@@ -15,7 +15,6 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 include_guard(GLOBAL)
-include("${CMAKE_CURRENT_LIST_DIR}/TestIsolation.cmake")
 
 function(Arcadia_readCaseNames)
   execute_process(COMMAND "${arcadiaCMakeCommand}" -E env ${arcadiaEnvironment} --
@@ -77,15 +76,48 @@ function(Arcadia_discoverCases)
       message(FATAL_ERROR "CTest case name collision: ${name}")
     endif()
     set_property(GLOBAL PROPERTY "ARCADIA_REGISTERED_CASE_${key}" TRUE)
-    Arcadia_prepareCaseDirectory(workingDirectory "${arcadiaName_${i}}")
+    set(workingDirectory "${arcadiaWorkingDirectory}")
+    set(environment "${arcadiaEnvironment}")
+    if(arcadiaIsolationRoot)
+      # Allocate names in memory only. Setup reserves the directory on disk.
+      foreach(attempt RANGE 1 32)
+        string(RANDOM LENGTH 12 ALPHABET 0123456789abcdef suffix)
+        set(id "w-${suffix}")
+        get_property(allocated GLOBAL PROPERTY "ARCADIA_WORKSPACE_${id}")
+        if(NOT allocated)
+          break()
+        endif()
+      endforeach()
+      if(allocated)
+        message(FATAL_ERROR "Unable to choose workspace name for ${name}")
+      endif()
+      set_property(GLOBAL PROPERTY "ARCADIA_WORKSPACE_${id}" TRUE)
+      string(RANDOM LENGTH 32 ALPHABET 0123456789abcdef owner)
+      set(workingDirectory "${arcadiaIsolationRoot}/${id}")
+      set(fixture "Arcadia.Workspace.${id}")
+      set(setup "Arcadia.Workspace.Setup.${name}")
+      set(cleanup "Arcadia.Workspace.Cleanup.${name}")
+      set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/TestIsolationExecution.cmake")
+      add_test("${setup}" "${arcadiaCMakeCommand}"
+        "-DROOT=${arcadiaIsolationRoot}" "-DID=${id}" "-DOWNER=${owner}"
+        "-DCASE_NAME=${name}" "-DFIXTURE=${arcadiaFixtureDirectory}"
+        "-DDESTINATION=${arcadiaFixtureDestination}" -DACTION=prepare -P "${script}")
+      add_test("${cleanup}" "${arcadiaCMakeCommand}"
+        "-DROOT=${arcadiaIsolationRoot}" "-DID=${id}" "-DOWNER=${owner}"
+        "-DCASE_NAME=${name}" -DACTION=cleanup -P "${script}")
+      set_tests_properties("${setup}" PROPERTIES FIXTURES_SETUP "${fixture}")
+      set_tests_properties("${cleanup}" PROPERTIES FIXTURES_CLEANUP "${fixture}")
+      set_tests_properties("${setup}" "${cleanup}" PROPERTIES
+        FIXTURE_REPEAT_MODE AROUND_EACH_REPEAT LABELS "infrastructure;fixture" TIMEOUT 60)
+      list(APPEND environment "TMP=${workingDirectory}" "TEMP=${workingDirectory}" "TMPDIR=${workingDirectory}")
+    endif()
     # CTest include files use add_test's positional signature.
     add_test("${name}" "${arcadiaExecutable}" ${arcadiaArguments} --case "${arcadiaName_${i}}")
     set_tests_properties("${name}" PROPERTIES
       WORKING_DIRECTORY "${workingDirectory}" SKIP_RETURN_CODE 77
       LABELS "${arcadiaLabels}" TIMEOUT "${arcadiaTimeout}" ${arcadiaProperties})
-    set(environment "${arcadiaEnvironment}")
     if(arcadiaIsolationRoot)
-      list(APPEND environment "TMP=${workingDirectory}" "TEMP=${workingDirectory}" "TMPDIR=${workingDirectory}")
+      set_tests_properties("${name}" PROPERTIES FIXTURES_REQUIRED "${fixture}")
     endif()
     if(environment)
       set_tests_properties("${name}" PROPERTIES ENVIRONMENT "${environment}")
