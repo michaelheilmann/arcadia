@@ -16,6 +16,9 @@
 
 #include "Arcadia/Math/Implementation/setOrthographicProjection.h"
 
+#include <math.h>
+#include <float.h>
+
 void
 Arcadia_Math_Matrix4x4Real32_setOrthographicProjection
   (
@@ -29,12 +32,24 @@ Arcadia_Math_Matrix4x4Real32_setOrthographicProjection
     Arcadia_Real64Value far
   )
 {
+  if (!isfinite(left) || !isfinite(right) || !isfinite(bottom) || !isfinite(top) ||
+      !isfinite(near) || !isfinite(far) || left == right || bottom == top || near == far ||
+      !isfinite(right - left) || !isfinite(top - bottom) || !isfinite(far - near)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
   Arcadia_Real32Value a = +2.f / (right - left);
   Arcadia_Real32Value b = +2.f / (top - bottom);
-  Arcadia_Real32Value c = -2.f / (far - near);
+  Arcadia_Real64Value c = -2. / (far - near);
   Arcadia_Real32Value u = -(right + left) / (right - left);
   Arcadia_Real32Value v = -(top + bottom) / (top - bottom);
-  Arcadia_Real32Value w = -(far + near) / (far - near);
+  Arcadia_Real64Value w = -(far + near) / (far - near);
+  if (!isfinite(a) || !isfinite(b) || !isfinite(c) || !isfinite(u) || !isfinite(v) || !isfinite(w) ||
+      fabs(c) > FLT_MAX || fabs(w) > FLT_MAX || a == 0.f || b == 0.f || (Arcadia_Real32Value)c == 0.f) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+
 
   self->elements[0][0] = a;
   self->elements[1][0] = 0.f;
@@ -70,12 +85,23 @@ Arcadia_Math_Matrix4x4Real64_setOrthographicProjection
     Arcadia_Real64Value far
   )
 {
+  if (!isfinite(left) || !isfinite(right) || !isfinite(bottom) || !isfinite(top) ||
+      !isfinite(near) || !isfinite(far) || left == right || bottom == top || near == far ||
+      !isfinite(right - left) || !isfinite(top - bottom) || !isfinite(far - near)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
   Arcadia_Real64Value a = +2. / (right - left);
   Arcadia_Real64Value b = +2. / (top - bottom);
   Arcadia_Real64Value c = -2. / (far - near);
   Arcadia_Real64Value u = -(right + left) / (right - left);
   Arcadia_Real64Value v = -(top + bottom) / (top - bottom);
   Arcadia_Real64Value w = -(far + near) / (far - near);
+  if (!isfinite(a) || !isfinite(b) || !isfinite(c) || !isfinite(u) || !isfinite(v) || !isfinite(w) ||
+      a == 0. || b == 0. || c == 0.) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
 
   self->elements[0][0] = a;
   self->elements[1][0] = 0.;
