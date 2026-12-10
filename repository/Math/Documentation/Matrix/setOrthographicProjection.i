@@ -39,6 +39,9 @@
 	<li>\(v = -\frac{top + bottom}{top - bottom}\)</li>
 	<li>\(w = -\frac{far + near}{far - near}\)</li>
   </ul>
+  <p>All bounds must be finite and each opposing pair must be distinct. Signed and reversed bounds are allowed.
+  For Real32 matrices, the near and far parameters have type <code>Arcadia_Real64Value</code>.
+  Invalid parameters or nonfinite or degenerate computed scale coefficients raise <code>Arcadia_Status_ArgumentValueInvalid</code> without modifying the destination matrix.</p>
   <p>The resulting matrix sets up the axes as follows:</p>
   <ul>
 	<li>the positive z-axis points out of the canvas (negative z-axis points into the canvas)</li>

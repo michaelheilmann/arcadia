@@ -1051,6 +1051,9 @@ Arcadia_Engine_UI_CanvasNode_updateVisuals
     Arcadia_Engine_Visuals_EnterPassNode* enterPassNode
   )
 {
+  if (self->visualsCanvasWidth <= 0 || self->visualsCanvasHeight <= 0) {
+    return;
+  }
   Arcadia_Engine_Visuals_ViewportNode_setCanvasSize(thread, self->viewportNode, self->visualsCanvasWidth, self->visualsCanvasHeight);
   Arcadia_Engine_Visuals_ViewportNode_setRelativeViewportRectangle(thread, self->viewportNode, 0.f, 0.f, 1.f, 1.f);
 

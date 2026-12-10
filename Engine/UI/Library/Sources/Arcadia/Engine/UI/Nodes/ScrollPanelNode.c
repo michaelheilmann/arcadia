@@ -948,6 +948,10 @@ renderImpl
   Arcadia_Real32Value canvasHeight;
   Arcadia_Engine_Visuals_ViewportNode_getCanvasSize(thread, enterPassNode->viewportNode, &canvasWidth, &canvasHeight);
   self->lastCanvasHeight = canvasHeight;
+  if (!(canvasWidth > 0.f && canvasHeight > 0.f) || getContentViewportWidth(self) <= 0 ||
+      ((Arcadia_Engine_UI_WidgetNode*)self)->height <= 0) {
+    return;
+  }
   Arcadia_Engine_Visuals_ViewportNode_setCanvasSize(thread, self->viewportNode, canvasWidth, canvasHeight);
   // Clip children before the vertical scrollbar, never underneath its track.
   Arcadia_Integer32Value contentViewportWidth = getContentViewportWidth(self);
