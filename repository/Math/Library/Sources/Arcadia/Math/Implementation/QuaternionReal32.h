@@ -71,7 +71,8 @@ Arcadia_Math_QuaternionReal32_multiply
 /// @brief Create a quaternion representing the specified axis-angle rotation.
 /// @param axis A pointer to the axis vector.
 /// @param angle The angle of rotation in degrees.
-/// @error Arcadia_Status_ArgumentValueInvalid axis is a null pointer or is a zero vector
+/// @remarks The finite nonzero axis is normalized internally.
+/// @error Arcadia_Status_ArgumentValueInvalid A pointer is null, the axis is zero, or an input is non-finite. The quaternion is unchanged.
 void
 Arcadia_Math_QuaternionReal32_setFromAxisAngle
   (
@@ -81,7 +82,11 @@ Arcadia_Math_QuaternionReal32_setFromAxisAngle
     Arcadia_Real32Value angle
   );
 
-/// @error Arcadia_Status_ArgumentValueInvalid self is a null pointer or is a zero quaternion
+/// @brief Extract a unit axis and an angle in degrees in [0, 180].
+/// @remarks Finite nonzero quaternions are normalized without modifying self.
+/// Identity is represented by axis (1,0,0) and angle zero. At exactly 180 degrees
+/// the first nonzero axis component is positive.
+/// @error Arcadia_Status_ArgumentValueInvalid A pointer is null or the quaternion is zero or non-finite. Outputs are unchanged.
 void
 Arcadia_Math_QuaternionReal32_toAxisAngle
   (
@@ -137,6 +142,8 @@ Arcadia_Math_QuaternionReal32_assign
   );
 
 /// @brief Convert this quaternion to a rotation matrix.
+/// @remarks The finite nonzero quaternion is normalized without modifying self.
+/// @error Arcadia_Status_ArgumentValueInvalid A pointer is null or an input is invalid. The output is unchanged.
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this quaternion.
 /// @param target A pointer to the matrix to assign the component values to.
@@ -149,6 +156,8 @@ Arcadia_Math_QuaternionReal32_toRotationMatrix
   );
 
 /// @brief Transform a direction vector.
+/// @remarks The finite nonzero quaternion is normalized without modifying self.
+/// @error Arcadia_Status_ArgumentValueInvalid A pointer is null, an input is invalid, or a result component exceeds the finite Real32 range. The output is unchanged.
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this quaternion.
 /// @param v A pointer to the vector.
