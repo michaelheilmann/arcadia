@@ -14,107 +14,107 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#include "Arcadia/Engine/Demo/Scenes/MainScene.h"
+#include "Arcadia/Engine/Showcase/Scenes/MainScene.h"
 
-#include "Arcadia/Engine/Demo/AssetUtilities.h"
+#include "Arcadia/Engine/Showcase/AssetUtilities.h"
 
 static void
-Arcadia_Engine_Demo_MainScene_constructImpl
+Arcadia_Engine_Showcase_MainScene_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self
+    Arcadia_Engine_Showcase_MainScene* self
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_initializeDispatchImpl
+Arcadia_Engine_Showcase_MainScene_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainSceneDispatch* self
+    Arcadia_Engine_Showcase_MainSceneDispatch* self
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_visit
+Arcadia_Engine_Showcase_MainScene_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self
+    Arcadia_Engine_Showcase_MainScene* self
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_updateAudials
+Arcadia_Engine_Showcase_MainScene_updateAudials
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_updateLogics
+Arcadia_Engine_Showcase_MainScene_updateLogics
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Real64Value tick
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_updateVisuals
+Arcadia_Engine_Showcase_MainScene_updateVisuals
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_handleKeyboardKeyEventImpl
+Arcadia_Engine_Showcase_MainScene_handleKeyboardKeyEventImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Engine_Input_KeyboardKeyEvent* event
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_handleMouseButtonEventImpl
+Arcadia_Engine_Showcase_MainScene_handleMouseButtonEventImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Engine_Input_MouseButtonEvent* event
   );
 
 static void
-Arcadia_Engine_Demo_MainScene_handleMousePointerEventImpl
+Arcadia_Engine_Showcase_MainScene_handleMousePointerEventImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Engine_Input_MousePointerEvent* event
   );
 
-static const Arcadia_ObjectType_Operations _Arcadia_Engine_Demo_MainScene_objectTypeOperations = {
+static const Arcadia_ObjectType_Operations _Arcadia_Engine_Showcase_MainScene_objectTypeOperations = {
   Arcadia_ObjectType_Operations_Initializer,
-  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Engine_Demo_MainScene_constructImpl,
-  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Engine_Demo_MainScene_visit,
-  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Engine_Demo_MainScene_initializeDispatchImpl,
+  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Engine_Showcase_MainScene_constructImpl,
+  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Engine_Showcase_MainScene_visit,
+  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Engine_Showcase_MainScene_initializeDispatchImpl,
 };
 
-static const Arcadia_TypeDescriptor_Operations _Arcadia_Engine_Demo_MainScene_typeOperations = {
+static const Arcadia_TypeDescriptor_Operations _Arcadia_Engine_Showcase_MainScene_typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
-  .objectTypeOperations = &_Arcadia_Engine_Demo_MainScene_objectTypeOperations,
+  .objectTypeOperations = &_Arcadia_Engine_Showcase_MainScene_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Engine.Demo.MainScene", Arcadia_Engine_Demo_MainScene,
+Arcadia_defineObjectType(u8"Arcadia.Engine.Showcase.MainScene", Arcadia_Engine_Showcase_MainScene,
                          u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene,
-                         &_Arcadia_Engine_Demo_MainScene_typeOperations);
+                         &_Arcadia_Engine_Showcase_MainScene_typeOperations);
 
 static void
-Arcadia_Engine_Demo_MainScene_constructImpl
+Arcadia_Engine_Showcase_MainScene_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self
+    Arcadia_Engine_Showcase_MainScene* self
   )
 {
-  Arcadia_EnterConstructor(Arcadia_Engine_Demo_MainScene);
+  Arcadia_EnterConstructor(Arcadia_Engine_Showcase_MainScene);
   {
     Arcadia_Value engine = Arcadia_ValueStack_getValue(thread, 2),
                   sceneManager = Arcadia_ValueStack_getValue(thread, 1);
@@ -139,30 +139,30 @@ Arcadia_Engine_Demo_MainScene_constructImpl
   //
   self->soundSourceNode = NULL;
   //
-  Arcadia_LeaveConstructor(Arcadia_Engine_Demo_MainScene);
+  Arcadia_LeaveConstructor(Arcadia_Engine_Showcase_MainScene);
 }
 
 static void
-Arcadia_Engine_Demo_MainScene_initializeDispatchImpl
+Arcadia_Engine_Showcase_MainScene_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainSceneDispatch* self
+    Arcadia_Engine_Showcase_MainSceneDispatch* self
   )
 {
-  ((Arcadia_Engine_SceneDispatch*)self)->updateAudials = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Demo_MainScene_updateAudials;
-  ((Arcadia_Engine_SceneDispatch*)self)->updateLogics = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value)) & Arcadia_Engine_Demo_MainScene_updateLogics;
-  ((Arcadia_Engine_SceneDispatch*)self)->updateVisuals = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Demo_MainScene_updateVisuals;
+  ((Arcadia_Engine_SceneDispatch*)self)->updateAudials = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Showcase_MainScene_updateAudials;
+  ((Arcadia_Engine_SceneDispatch*)self)->updateLogics = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value)) & Arcadia_Engine_Showcase_MainScene_updateLogics;
+  ((Arcadia_Engine_SceneDispatch*)self)->updateVisuals = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Showcase_MainScene_updateVisuals;
 
-  ((Arcadia_Engine_SceneDispatch*)self)->handleKeyboardKeyEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_KeyboardKeyEvent*)) & Arcadia_Engine_Demo_MainScene_handleKeyboardKeyEventImpl;
-  ((Arcadia_Engine_SceneDispatch*)self)->handleMouseButtonEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MouseButtonEvent*)) & Arcadia_Engine_Demo_MainScene_handleMouseButtonEventImpl;
-  ((Arcadia_Engine_SceneDispatch*)self)->handleMousePointerEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MousePointerEvent*)) & Arcadia_Engine_Demo_MainScene_handleMousePointerEventImpl;
+  ((Arcadia_Engine_SceneDispatch*)self)->handleKeyboardKeyEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_KeyboardKeyEvent*)) & Arcadia_Engine_Showcase_MainScene_handleKeyboardKeyEventImpl;
+  ((Arcadia_Engine_SceneDispatch*)self)->handleMouseButtonEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MouseButtonEvent*)) & Arcadia_Engine_Showcase_MainScene_handleMouseButtonEventImpl;
+  ((Arcadia_Engine_SceneDispatch*)self)->handleMousePointerEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MousePointerEvent*)) & Arcadia_Engine_Showcase_MainScene_handleMousePointerEventImpl;
 }
 
 static void
-Arcadia_Engine_Demo_MainScene_visit
+Arcadia_Engine_Showcase_MainScene_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self
+    Arcadia_Engine_Showcase_MainScene* self
   )
 {
   if (self->definitions) {
@@ -195,7 +195,7 @@ static void
 load
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self
+    Arcadia_Engine_Showcase_MainScene* self
   )
 {
   if (!self->definitions) {
@@ -203,19 +203,19 @@ load
     Arcadia_FileSystem* fileSystem = Arcadia_FileSystem_getOrCreate(thread);
     Arcadia_ADL_Context* context = Arcadia_ADL_Context_getOrCreate(thread);
     Arcadia_List* files = (Arcadia_List*)Arcadia_ArrayList_create(thread);
-    Arcadia_Engine_Demo_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/MainScene")), files);
+    Arcadia_Engine_Showcase_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/MainScene")), files);
     for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)files); i < n; ++i) {
       Arcadia_FilePath* filePath = (Arcadia_FilePath*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, files, i, _Arcadia_FilePath_getType(thread));
       Arcadia_ByteArrayBuilder* fileBytes = Arcadia_FileSystem_getFileContents(thread, fileSystem, filePath);
       Arcadia_ADL_Context_readFromString(thread, context, definitions, Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(fileBytes)), Arcadia_BooleanValue_True);
     }
-    Arcadia_Engine_Demo_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Colors")), files);
+    Arcadia_Engine_Showcase_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Colors")), files);
     for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)files); i < n; ++i) {
       Arcadia_FilePath* filePath = (Arcadia_FilePath*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, files, i, _Arcadia_FilePath_getType(thread));
       Arcadia_ByteArrayBuilder* fileBytes = Arcadia_FileSystem_getFileContents(thread, fileSystem, filePath);
       Arcadia_ADL_Context_readFromString(thread, context, definitions, Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(fileBytes)), Arcadia_BooleanValue_True);
     }
-    Arcadia_Engine_Demo_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/DefaultWall")), files);
+    Arcadia_Engine_Showcase_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/DefaultWall")), files);
     for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)files); i < n; ++i) {
       Arcadia_FilePath* filePath = (Arcadia_FilePath*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, files, i, _Arcadia_FilePath_getType(thread));
       Arcadia_ByteArrayBuilder* fileBytes = Arcadia_FileSystem_getFileContents(thread, fileSystem, filePath);
@@ -227,10 +227,10 @@ load
 }
 
 static void
-Arcadia_Engine_Demo_MainScene_updateAudials
+Arcadia_Engine_Showcase_MainScene_updateAudials
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
@@ -265,19 +265,19 @@ Arcadia_Engine_Demo_MainScene_updateAudials
 }
 
 static void
-Arcadia_Engine_Demo_MainScene_updateLogics
+Arcadia_Engine_Showcase_MainScene_updateLogics
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Real64Value tick
   )
 {/*Intentionally empty.*/}
 
 static void
-Arcadia_Engine_Demo_MainScene_updateVisuals
+Arcadia_Engine_Showcase_MainScene_updateVisuals
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
@@ -371,10 +371,10 @@ Arcadia_Engine_Demo_MainScene_updateVisuals
 }
 
 static void
-Arcadia_Engine_Demo_MainScene_handleKeyboardKeyEventImpl
+Arcadia_Engine_Showcase_MainScene_handleKeyboardKeyEventImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Engine_Input_KeyboardKeyEvent* event
   )
 {
@@ -392,32 +392,32 @@ Arcadia_Engine_Demo_MainScene_handleKeyboardKeyEventImpl
 }
 
 static void
-Arcadia_Engine_Demo_MainScene_handleMouseButtonEventImpl
+Arcadia_Engine_Showcase_MainScene_handleMouseButtonEventImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Engine_Input_MouseButtonEvent* event
   )
 { }
 
 static void
-Arcadia_Engine_Demo_MainScene_handleMousePointerEventImpl
+Arcadia_Engine_Showcase_MainScene_handleMousePointerEventImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_MainScene* self,
+    Arcadia_Engine_Showcase_MainScene* self,
     Arcadia_Engine_Input_MousePointerEvent* event
   )
 { }
 
-Arcadia_Engine_Demo_MainScene*
-Arcadia_Engine_Demo_MainScene_create
+Arcadia_Engine_Showcase_MainScene*
+Arcadia_Engine_Showcase_MainScene_create
   (
     Arcadia_Thread* thread,
     Arcadia_Engine* engine,
     Arcadia_Engine_SceneManager* sceneManager
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Engine_Demo_MainScene);
+  _Arcadia_BeginCreate(Arcadia_Engine_Showcase_MainScene);
   if (engine) {
     Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)engine);
   } else {
@@ -429,5 +429,5 @@ Arcadia_Engine_Demo_MainScene_create
     Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
   }
   Arcadia_ValueStack_pushNatural8Value(thread, 2);
-  _Arcadia_EndCreate(Arcadia_Engine_Demo_MainScene);
+  _Arcadia_EndCreate(Arcadia_Engine_Showcase_MainScene);
 }

@@ -1,17 +1,17 @@
-#if !defined(ARCADIA_ENGINE_DEMO_APPLICATION_H_INCLUDED)
-#define ARCADIA_ENGINE_DEMO_APPLICATION_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_APPLICATION_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_APPLICATION_H_INCLUDED
 
 #include "Arcadia/DDL/Include.h"
 #include "Arcadia/Engine/Include.h"
 
-Arcadia_declareObjectType(u8"Arcadia.Engine.Demo.Application", Arcadia_Engine_Demo_Application,
+Arcadia_declareObjectType(u8"Arcadia.Engine.Showcase.Application", Arcadia_Engine_Showcase_Application,
                           u8"Arcadia.Engine.Application");
 
-struct Arcadia_Engine_Demo_ApplicationDispatch {
+struct Arcadia_Engine_Showcase_ApplicationDispatch {
   Arcadia_Engine_ApplicationDispatch parent;
 };
 
-struct Arcadia_Engine_Demo_Application {
+struct Arcadia_Engine_Showcase_Application {
   Arcadia_Engine_Application parent;
   /// @brief A pointer to the signal slot or null.
   Arcadia_Slot* sceneOnQuitRequestedSlot;
@@ -27,18 +27,18 @@ struct Arcadia_Engine_Demo_Application {
   Arcadia_Natural32Value screenshotCount;
 };
 
-Arcadia_Engine_Demo_Application*
-Arcadia_Engine_Demo_Application_create
+Arcadia_Engine_Showcase_Application*
+Arcadia_Engine_Showcase_Application_create
   (
     Arcadia_Thread* thread
   );
 
 void
-Arcadia_Engine_Demo_Application_onWindowClosedEvent
+Arcadia_Engine_Showcase_Application_onWindowClosedEvent
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self,
+    Arcadia_Engine_Showcase_Application* self,
     Arcadia_Engine_Visuals_WindowClosedEvent* event
   );
 
-#endif // ARCADIA_ENGINE_DEMO_APPLICATION_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_APPLICATION_H_INCLUDED

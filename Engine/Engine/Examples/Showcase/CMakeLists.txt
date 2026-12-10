@@ -16,7 +16,7 @@
 
 cmake_minimum_required(VERSION 4.5.1)
 
-set(this ${MyProjectName}.Engine.Examples.FreeFlyCamera)
+set(this ${MyProjectName}.Engine.Examples.Showcase)
 
 if (NOT TARGET ${this})
   #message(STATUS "${this}: ${MyProjectName}.Visuals.Implementation.OpenGL4.Enabled = ${${MyProjectName}.Visuals.Implementation.OpenGL4.Enabled}")
@@ -39,32 +39,32 @@ if (NOT TARGET ${this})
 
   set(${this}.Windows.ResourceFile ${CMAKE_CURRENT_SOURCE_DIR}/Resources.rc)
 
-  OnConfigurationFile(${this} ${CMAKE_CURRENT_BINARY_DIR}/Sources/Arcadia/Engine/Demo/Configure.h ${CMAKE_CURRENT_SOURCE_DIR}/Sources/Arcadia/Engine/Demo/Configure.h.i)
+  OnConfigurationFile(${this} ${CMAKE_CURRENT_BINARY_DIR}/Sources/Arcadia/Engine/Showcase/Configure.h ${CMAKE_CURRENT_SOURCE_DIR}/Sources/Arcadia/Engine/Showcase/Configure.h.i)
 
-  OnSourceFile(${this} Arcadia/Engine/Demo/Main.c)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Main.c)
 
-  OnSourceFile(${this} Arcadia/Starship/Viewer3D.c)
-  OnHeaderFile(${this} Arcadia/Starship/Viewer3D.h)
-  OnSourceFile(${this} Arcadia/Starship/OrientationChangeInputEvent.c)
-  OnHeaderFile(${this} Arcadia/Starship/OrientationChangeInputEvent.h)
-  OnSourceFile(${this} Arcadia/Starship/PositionChangeInputEvent.c)
-  OnHeaderFile(${this} Arcadia/Starship/PositionChangeInputEvent.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Navigation/Viewer3D.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Navigation/Viewer3D.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Navigation/OrientationChangeInputEvent.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Navigation/OrientationChangeInputEvent.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Navigation/PositionChangeInputEvent.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Navigation/PositionChangeInputEvent.h)
 
-  OnSourceFile(${this} Arcadia/Engine/Demo/Scenes/ArcadiaLogoScene.c)
-  OnHeaderFile(${this} Arcadia/Engine/Demo/Scenes/ArcadiaLogoScene.h)
-  OnSourceFile(${this} Arcadia/Engine/Demo/Scenes/MainScene.c)
-  OnHeaderFile(${this} Arcadia/Engine/Demo/Scenes/MainScene.h)
-  OnSourceFile(${this} Arcadia/Engine/Demo/Scenes/MainMenuScene.c)
-  OnHeaderFile(${this} Arcadia/Engine/Demo/Scenes/MainMenuScene.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Scenes/ArcadiaLogoScene.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Scenes/ArcadiaLogoScene.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Scenes/MainScene.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Scenes/MainScene.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Scenes/DemonstrationScene.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Scenes/DemonstrationScene.h)
 
-  OnSourceFile(${this} Arcadia/Engine/Demo/AssetUtilities.c)
-  OnHeaderFile(${this} Arcadia/Engine/Demo/AssetUtilities.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/AssetUtilities.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/AssetUtilities.h)
 
-  OnSourceFile(${this} Arcadia/Engine/Demo/Screenshot.c)
-  OnHeaderFile(${this} Arcadia/Engine/Demo/Screenshot.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Screenshot.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Screenshot.h)
 
-  OnSourceFile(${this} Arcadia/Engine/Demo/Application.c)
-  OnHeaderFile(${this} Arcadia/Engine/Demo/Application.h)
+  OnSourceFile(${this} Arcadia/Engine/Showcase/Application.c)
+  OnHeaderFile(${this} Arcadia/Engine/Showcase/Application.h)
 
   OnAssetsDirectory(${this} ${CMAKE_CURRENT_SOURCE_DIR}/Assets ${CMAKE_CURRENT_BINARY_DIR}/Assets)
 

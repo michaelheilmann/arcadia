@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(ARCADIA_ENGINE_DEMO_SCREENSHOT_H_INCLUDED)
-#define ARCADIA_ENGINE_DEMO_SCREENSHOT_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_SCREENSHOT_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_SCREENSHOT_H_INCLUDED
 
 #include "Arcadia/Engine/Include.h"
 
@@ -31,11 +31,11 @@
 /// On Success:
 /// - The file "Screenshot-<index>.png" was written to the working directory.
 void
-Arcadia_Engine_Demo_writeScreenshot
+Arcadia_Engine_Showcase_writeScreenshot
   (
     Arcadia_Thread* thread,
     Arcadia_Engine_Visuals_Window* window,
     Arcadia_Natural32Value index
   );
 
-#endif // ARCADIA_ENGINE_DEMO_SCREENSHOT_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_SCREENSHOT_H_INCLUDED

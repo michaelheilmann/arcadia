@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(ARCADIA_ENGINE_DEMO_SCENES_PRELOADINGSCENE_H_INCLUDED)
-#define ARCADIA_ENGINE_DEMO_SCENES_PRELOADINGSCENE_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_SCENES_PRELOADINGSCENE_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_SCENES_PRELOADINGSCENE_H_INCLUDED
 
 #include "Arcadia/Engine/Include.h"
 #include "Arcadia/ADL/Include.h"
 
-Arcadia_declareObjectType(u8"Arcadia.Engine.Demo.ArcadiaLogoScene", Arcadia_Engine_Demo_ArcadiaLogoScene,
+Arcadia_declareObjectType(u8"Arcadia.Engine.Showcase.ArcadiaLogoScene", Arcadia_Engine_Showcase_ArcadiaLogoScene,
                           u8"Arcadia.Engine.Scene");
 
-struct Arcadia_Engine_Demo_ArcadiaLogoSceneDispatch {
+struct Arcadia_Engine_Showcase_ArcadiaLogoSceneDispatch {
   Arcadia_Engine_SceneDispatch parent;
 };
 
-struct Arcadia_Engine_Demo_ArcadiaLogoScene {
+struct Arcadia_Engine_Showcase_ArcadiaLogoScene {
   Arcadia_Engine_Scene parent;
 
   // The definitions.
@@ -52,12 +52,12 @@ struct Arcadia_Engine_Demo_ArcadiaLogoScene {
   Arcadia_List* toLoad;
 };
 
-Arcadia_Engine_Demo_ArcadiaLogoScene*
-Arcadia_Engine_Demo_ArcadiaLogoScene_create
+Arcadia_Engine_Showcase_ArcadiaLogoScene*
+Arcadia_Engine_Showcase_ArcadiaLogoScene_create
   (
     Arcadia_Thread* thread,
     Arcadia_Engine* engine,
     Arcadia_Engine_SceneManager* sceneManager
   );
 
-#endif // ARCADIA_ENGINE_DEMO_SCENES_PRELOADINGSCENE_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_SCENES_PRELOADINGSCENE_H_INCLUDED

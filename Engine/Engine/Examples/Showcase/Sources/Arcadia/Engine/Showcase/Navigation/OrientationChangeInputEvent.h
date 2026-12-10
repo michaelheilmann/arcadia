@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(ARCADIA_STARSHIP_ORIENTATIONCHANGEINPUTEVENT_H_INCLUDED)
-#define ARCADIA_STARSHIP_ORIENTATIONCHANGEINPUTEVENT_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_NAVIGATION_ORIENTATIONCHANGEINPUTEVENT_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_NAVIGATION_ORIENTATIONCHANGEINPUTEVENT_H_INCLUDED
 
 #include "Arcadia/Engine/Include.h"
 
 /// @brief Event requesting a "orientation change" of an object.
 /// The event specifies a rotation.
-Arcadia_declareObjectType(u8"Arcadia.Starship.OrientationChangeInputEvent", Arcadia_Starship_OrientationChangeInputEvent,
+Arcadia_declareObjectType(u8"Arcadia.Engine.Showcase.Navigation.OrientationChangeInputEvent", Arcadia_Engine_Showcase_Navigation_OrientationChangeInputEvent,
                           u8"Arcadia.Engine.Event");
 
-struct Arcadia_Starship_OrientationChangeInputEventDispatch {
+struct Arcadia_Engine_Showcase_Navigation_OrientationChangeInputEventDispatch {
   Arcadia_Engine_EventDispatch parent;
 };
 
-struct Arcadia_Starship_OrientationChangeInputEvent {
+struct Arcadia_Engine_Showcase_Navigation_OrientationChangeInputEvent {
   Arcadia_Engine_Event parent;
 
   /// @brief The rotation value.
@@ -38,12 +38,12 @@ struct Arcadia_Starship_OrientationChangeInputEvent {
 /// @param timestamp The timestamp of the event.
 /// @param rotation The rotation value.
 /// @return A pointer to the "orientation change input" event.
-Arcadia_Starship_OrientationChangeInputEvent*
-Arcadia_Starship_OrientationChangeInputEvent_create
+Arcadia_Engine_Showcase_Navigation_OrientationChangeInputEvent*
+Arcadia_Engine_Showcase_Navigation_OrientationChangeInputEvent_create
   (
     Arcadia_Thread* thread,
     Arcadia_Natural64Value timestamp,
     Arcadia_Math_QuaternionReal32* rotation
   );
 
-#endif // ARCADIA_STARSHIP_ORIENTATIONCHANGEINPUTEVENT_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_NAVIGATION_ORIENTATIONCHANGEINPUTEVENT_H_INCLUDED

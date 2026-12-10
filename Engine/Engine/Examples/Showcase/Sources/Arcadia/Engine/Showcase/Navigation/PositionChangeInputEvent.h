@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(ARCADIA_STARSHIP_POSITIONCHANGEINPUTEVENT_H_INCLUDED)
-#define ARCADIA_STARSHIP_POSITIONCHANGEINPUTEVENT_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_NAVIGATION_POSITIONCHANGEINPUTEVENT_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_NAVIGATION_POSITIONCHANGEINPUTEVENT_H_INCLUDED
 
 #include "Arcadia/Engine/Include.h"
 
 /// @brief Event requesting a "position change" of an object.
 /// The event specifies a translation.
-Arcadia_declareObjectType(u8"Arcadia.Starship.PositionChangeInputEvent", Arcadia_Starship_PositionChangeInputEvent,
+Arcadia_declareObjectType(u8"Arcadia.Engine.Showcase.Navigation.PositionChangeInputEvent", Arcadia_Engine_Showcase_Navigation_PositionChangeInputEvent,
                           u8"Arcadia.Engine.Event");
 
-struct Arcadia_Starship_PositionChangeInputEventDispatch {
+struct Arcadia_Engine_Showcase_Navigation_PositionChangeInputEventDispatch {
   Arcadia_Engine_EventDispatch parent;
 };
 
-struct Arcadia_Starship_PositionChangeInputEvent {
+struct Arcadia_Engine_Showcase_Navigation_PositionChangeInputEvent {
   Arcadia_Engine_Event parent;
 
   /// @brief The translation value.
@@ -38,12 +38,12 @@ struct Arcadia_Starship_PositionChangeInputEvent {
 /// @param timestamp The timestamp of the event.
 /// @param translation The translation value.
 /// @return A pointer to the "position change input" event.
-Arcadia_Starship_PositionChangeInputEvent*
-Arcadia_Starship_PositionChangeInputEvent_create
+Arcadia_Engine_Showcase_Navigation_PositionChangeInputEvent*
+Arcadia_Engine_Showcase_Navigation_PositionChangeInputEvent_create
   (
     Arcadia_Thread* thread,
     Arcadia_Natural64Value timestamp,
     Arcadia_Math_Vector3Real32* translation
   );
 
-#endif // ARCADIA_STARSHIP_POSITIONCHANGEINPUTEVENT_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_NAVIGATION_POSITIONCHANGEINPUTEVENT_H_INCLUDED

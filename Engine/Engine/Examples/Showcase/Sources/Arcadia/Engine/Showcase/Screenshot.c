@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#include "Arcadia/Engine/Demo/Screenshot.h"
+#include "Arcadia/Engine/Showcase/Screenshot.h"
 
 #include "Arcadia/PixelBufferIO/Include.h"
 
@@ -45,7 +45,7 @@ makePath
 }
 
 void
-Arcadia_Engine_Demo_writeScreenshot
+Arcadia_Engine_Showcase_writeScreenshot
   (
     Arcadia_Thread* thread,
     Arcadia_Engine_Visuals_Window* window,
