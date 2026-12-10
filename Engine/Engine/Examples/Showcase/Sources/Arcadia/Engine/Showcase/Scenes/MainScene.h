@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(ARCADIA_ENGINE_DEMO_SCENES_MAINSCENE_H_INCLUDED)
-#define ARCADIA_ENGINE_DEMO_SCENES_MAINSCENE_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_SCENES_MAINSCENE_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_SCENES_MAINSCENE_H_INCLUDED
 
 #include "Arcadia/Engine/Include.h"
 #include "Arcadia/ADL/Include.h"
 
-Arcadia_declareObjectType(u8"Arcadia.Engine.Demo.MainScene", Arcadia_Engine_Demo_MainScene,
+Arcadia_declareObjectType(u8"Arcadia.Engine.Showcase.MainScene", Arcadia_Engine_Showcase_MainScene,
                           u8"Arcadia.Engine.Scene");
 
-struct Arcadia_Engine_Demo_MainSceneDispatch {
+struct Arcadia_Engine_Showcase_MainSceneDispatch {
   Arcadia_Engine_SceneDispatch parent;
 };
 
-struct Arcadia_Engine_Demo_MainScene {
+struct Arcadia_Engine_Showcase_MainScene {
   Arcadia_Engine_Scene parent;
 
   // @todo This is should be inter-scene not intra-scene.
@@ -47,12 +47,12 @@ struct Arcadia_Engine_Demo_MainScene {
   Arcadia_Engine_Audials_SoundSourceNode* soundSourceNode;
 };
 
-Arcadia_Engine_Demo_MainScene*
-Arcadia_Engine_Demo_MainScene_create
+Arcadia_Engine_Showcase_MainScene*
+Arcadia_Engine_Showcase_MainScene_create
   (
     Arcadia_Thread* thread,
     Arcadia_Engine* engine,
     Arcadia_Engine_SceneManager* sceneManager
   );
 
-#endif // ARCADIA_ENGINE_DEMO_SCENES_MAINSCENE_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_SCENES_MAINSCENE_H_INCLUDED

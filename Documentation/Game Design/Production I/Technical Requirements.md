@@ -7,8 +7,8 @@ and validation work.
 
 The project title is `Project Arcadia's Anima`. The game should live as its own executable product, separate from engine
 examples.
-The former engine demo is being repurposed as `Engine/Engine/Examples/FreeFlyCamera`, a first-person/free-fly camera
-controller example that should not carry Scenario I game logic.
+The former engine demo is being repurposed as `Engine/Engine/Examples/Showcase`, an interactive engine feature
+demonstration and manual verification application that should not carry Scenario I game logic.
 
 ## Guiding Constraints
 
@@ -54,7 +54,7 @@ controller example that should not carry Scenario I game logic.
   dependency on the camera example module.
 - [ ] Keep game-specific names, configuration directories, saves, scene descriptors, and assets under the
   `Project Arcadia's Anima` product rather than under engine examples.
-- [ ] Convert the former engine demo into a focused first-person/free-fly camera controller example.
+- [ ] Convert the former engine demo into the engine Showcase, retaining free-fly navigation as a supporting capability.
 - [ ] Keep the camera example useful for engine validation: window creation, backend selection, asset staging, event routing,
   W/A/S/D movement, Q/E roll, and mouse-look.
 - [ ] Avoid putting Scenario I art direction, gameplay, scene progression, or story state into the camera example.

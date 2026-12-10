@@ -21,13 +21,13 @@
 #include "Arcadia/DDL/Include.h"
 
 // The example's application.
-#include "Arcadia/Engine/Demo/Application.h"
+#include "Arcadia/Engine/Showcase/Application.h"
 
 // The example's screenshot support.
-#include "Arcadia/Engine/Demo/Screenshot.h"
+#include "Arcadia/Engine/Showcase/Screenshot.h"
 
 // The example's logo scene, the intial scene of the application.
-#include "Arcadia/Engine/Demo/Scenes/ArcadiaLogoScene.h"
+#include "Arcadia/Engine/Showcase/Scenes/ArcadiaLogoScene.h"
 
 // [receiver, sender, argument]
 static void
@@ -43,8 +43,8 @@ onQuitRequested
     Arcadia_Thread_jump(thread);
   }
   // Receiver.
-  Arcadia_Engine_Demo_Application* application =
-    (Arcadia_Engine_Demo_Application*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 3, _Arcadia_Engine_Demo_Application_getType(thread));
+  Arcadia_Engine_Showcase_Application* application =
+    (Arcadia_Engine_Showcase_Application*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 3, _Arcadia_Engine_Showcase_Application_getType(thread));
   // Argument.
   Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Engine_Visuals_ApplicationQuitRequestedEvent_getType(thread));
   // The sender is at index 1.
@@ -67,7 +67,7 @@ onSceneChanged
   Arcadia_JumpTarget jumpTarget;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
-    Arcadia_Engine_Demo_Application* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 4, _Arcadia_Engine_Demo_Application_getType(thread));
+    Arcadia_Engine_Showcase_Application* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 4, _Arcadia_Engine_Showcase_Application_getType(thread));
     Arcadia_Engine_Scene* oldScene = NULL,
                              * newScene = NULL;
     //
@@ -107,14 +107,14 @@ main1
     char **argv
   )
 {
-  Arcadia_Engine_Demo_Application* application = NULL;
+  Arcadia_Engine_Showcase_Application* application = NULL;
   Arcadia_Thread* thread = Arcadia_Process_getThread(process);
 
   Arcadia_JumpTarget jumpTarget;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
 
-    Arcadia_Engine_Demo_Application* application1 = Arcadia_Engine_Demo_Application_create(thread);
+    Arcadia_Engine_Showcase_Application* application1 = Arcadia_Engine_Showcase_Application_create(thread);
     Arcadia_Object_lock(thread, (Arcadia_Object*)application1);
     application = application1;
     // Startup the application.
@@ -122,7 +122,7 @@ main1
     Arcadia_Signal_connect(thread, application->sceneManager->sceneChangedEvent, (Arcadia_Object*)application,
                                                                                  &onSceneChanged);
 
-    Arcadia_Engine_SceneManager_setScene(thread, application->sceneManager, (Arcadia_Engine_Scene*)Arcadia_Engine_Demo_ArcadiaLogoScene_create(thread, ((Arcadia_Engine_Application*)application)->engine, application->sceneManager));
+    Arcadia_Engine_SceneManager_setScene(thread, application->sceneManager, (Arcadia_Engine_Scene*)Arcadia_Engine_Showcase_ArcadiaLogoScene_create(thread, ((Arcadia_Engine_Application*)application)->engine, application->sceneManager));
 
     // One run of the GC before entering the main loop.
     Arcadia_Process_stepARMS(process);
@@ -163,7 +163,7 @@ main1
         if (application->screenshotRequested) {
           application->screenshotRequested = Arcadia_BooleanValue_False;
           application->screenshotCount += 1;
-          Arcadia_Engine_Demo_writeScreenshot(thread, window, application->screenshotCount);
+          Arcadia_Engine_Showcase_writeScreenshot(thread, window, application->screenshotCount);
         }
         Arcadia_Engine_Visuals_Window_endRender(thread, window);
       }
@@ -174,7 +174,7 @@ main1
       while (NULL != (event = Arcadia_Engine_dequeEvent(thread, ((Arcadia_Engine_Application*)application)->engine))) {
         if (Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)event, _Arcadia_Engine_Visuals_WindowClosedEvent_getType(thread))) {
           Arcadia_Engine_Visuals_WindowClosedEvent* windowClosedEvent = (Arcadia_Engine_Visuals_WindowClosedEvent*)event;
-          Arcadia_Engine_Demo_Application_onWindowClosedEvent(thread, application, windowClosedEvent);
+          Arcadia_Engine_Showcase_Application_onWindowClosedEvent(thread, application, windowClosedEvent);
         }
         if (Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)event, _Arcadia_Engine_Input_MouseButtonEvent_getType(thread))) {
           Arcadia_Engine_Input_MouseButtonEvent* e = (Arcadia_Engine_Input_MouseButtonEvent*)event;

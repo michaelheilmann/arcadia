@@ -14,22 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(ARCADIA_ENGINE_DEMO_SCENES_MAINMENUSCENE_H_INCLUDED)
-#define ARCADIA_ENGINE_DEMO_SCENES_MAINMENUSCENE_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_SCENES_DEMONSTRATIONSCENE_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_SCENES_DEMONSTRATIONSCENE_H_INCLUDED
 
 #include "Arcadia/Engine/Include.h"
 #include "Arcadia/ADL/Include.h"
 #include "Arcadia/Engine/UI/Include.h"
-#include "Arcadia/Starship/Viewer3D.h"
+#include "Arcadia/Engine/Showcase/Navigation/Viewer3D.h"
 
-Arcadia_declareObjectType(u8"Arcadia.Engine.Demo.MainMenuScene", Arcadia_Engine_Demo_MainMenuScene,
+Arcadia_declareObjectType(u8"Arcadia.Engine.Showcase.DemonstrationScene", Arcadia_Engine_Showcase_DemonstrationScene,
                           u8"Arcadia.Engine.Scene");
 
-struct Arcadia_Engine_Demo_MainMenuSceneDispatch {
+struct Arcadia_Engine_Showcase_DemonstrationSceneDispatch {
   Arcadia_Engine_SceneDispatch parent;
 };
 
-struct Arcadia_Engine_Demo_MainMenuScene {
+struct Arcadia_Engine_Showcase_DemonstrationScene {
   Arcadia_Engine_Scene parent;
 
   // @todo This is should be inter-scene not intra-scene.
@@ -42,16 +42,16 @@ struct Arcadia_Engine_Demo_MainMenuScene {
   // A single context, re-update with the information for the respective viewport / model combination for rendering.
   Arcadia_Engine_Visuals_EnterPassNode* enterPassNode;
 
-  // The original menu model and the isolated procedural-geometry showcase.
+  // The navigation demonstration model and procedural-geometry demonstration.
   Arcadia_Engine_Visuals_ModelNode* modelNode;
-  Arcadia_Engine_Visuals_ModelNode* showcaseModels[3];
+  Arcadia_Engine_Visuals_ModelNode* geometryModels[3];
   Arcadia_Engine_UI_CanvasNode* showcaseCanvasNode;
   Arcadia_Engine_UI_SegmentedChoiceNode* showcaseChoiceNode;
   Arcadia_Engine_UI_SliderNode* showcaseSizeNode;
   Arcadia_Engine_UI_SliderNode* showcaseSegmentsNode;
   Arcadia_Engine_UI_LabelNode* showcaseFpsLabel;
   Arcadia_Natural32Value showcaseIndex;
-  Arcadia_BooleanValue showcaseMode;
+  Arcadia_BooleanValue geometryMode;
   Arcadia_BooleanValue showcaseLooking;
   Arcadia_BooleanValue showcaseDirty[3];
   Arcadia_Engine_FPSCounter fpsCounter;
@@ -90,15 +90,15 @@ struct Arcadia_Engine_Demo_MainMenuScene {
   // The user interface.
   Arcadia_Engine_UI_CanvasNode* uiCanvasNode;
 
-  Arcadia_Starship_Viewer3D* viewer3D;
+  Arcadia_Engine_Showcase_Navigation_Viewer3D* viewer3D;
 };
 
-Arcadia_Engine_Demo_MainMenuScene*
-Arcadia_Engine_Demo_MainMenuScene_create
+Arcadia_Engine_Showcase_DemonstrationScene*
+Arcadia_Engine_Showcase_DemonstrationScene_create
   (
     Arcadia_Thread* thread,
     Arcadia_Engine* engine,
     Arcadia_Engine_SceneManager* sceneManager
   );
 
-#endif // ARCADIA_ENGINE_DEMO_SCENES_MAINMENUSCENE_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_SCENES_DEMONSTRATIONSCENE_H_INCLUDED

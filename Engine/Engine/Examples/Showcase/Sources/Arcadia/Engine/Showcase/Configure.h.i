@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(AUDIALS_ENGINE_DEMO_CONFIGURE_H_INCLUDED)
-#define AUDIALS_ENGINE_DEMO_CONFIGURE_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_CONFIGURE_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_CONFIGURE_H_INCLUDED
 
-#endif // AUDIALS_ENGINE_DEMO_CONFIGURE_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_CONFIGURE_H_INCLUDED

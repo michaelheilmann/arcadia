@@ -1,4 +1,4 @@
-#include "Arcadia/Engine/Demo/Application.h"
+#include "Arcadia/Engine/Showcase/Application.h"
 
 #include "Arcadia/Engine/Include.h"
 
@@ -8,61 +8,61 @@
 #include <stdlib.h>
 
 static void
-Arcadia_Engine_Demo_Application_startupImpl
+Arcadia_Engine_Showcase_Application_startupImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   );
 
 static void
-Arcadia_Engine_Demo_Application_shutdownImpl
+Arcadia_Engine_Showcase_Application_shutdownImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   );
 
 static void
-Arcadia_Engine_Demo_Application_construct
+Arcadia_Engine_Showcase_Application_construct
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   );
 
 static void
-Arcadia_Engine_Demo_Application_initializeDispatchImpl
+Arcadia_Engine_Showcase_Application_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ApplicationDispatch* self
+    Arcadia_Engine_Showcase_ApplicationDispatch* self
   );
 
 static void
-Arcadia_Engine_Demo_Application_visit
+Arcadia_Engine_Showcase_Application_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   );
 
-static const Arcadia_ObjectType_Operations _Arcadia_Engine_Demo_Application_objectTypeOperations = {
+static const Arcadia_ObjectType_Operations _Arcadia_Engine_Showcase_Application_objectTypeOperations = {
   Arcadia_ObjectType_Operations_Initializer,
-  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Engine_Demo_Application_construct,
-  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Engine_Demo_Application_visit,
-  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Engine_Demo_Application_initializeDispatchImpl,
+  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Engine_Showcase_Application_construct,
+  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Engine_Showcase_Application_visit,
+  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Engine_Showcase_Application_initializeDispatchImpl,
 };
 
-static const Arcadia_TypeDescriptor_Operations _Arcadia_Engine_Demo_Application_typeOperations = {
+static const Arcadia_TypeDescriptor_Operations _Arcadia_Engine_Showcase_Application_typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
-  .objectTypeOperations = &_Arcadia_Engine_Demo_Application_objectTypeOperations,
+  .objectTypeOperations = &_Arcadia_Engine_Showcase_Application_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Engine.Demo.Application", Arcadia_Engine_Demo_Application,
+Arcadia_defineObjectType(u8"Arcadia.Engine.Showcase.Application", Arcadia_Engine_Showcase_Application,
                          u8"Arcadia.Engine.Application", Arcadia_Engine_Application,
-                         &_Arcadia_Engine_Demo_Application_typeOperations);
+                         &_Arcadia_Engine_Showcase_Application_typeOperations);
 
 static void
-Arcadia_Engine_Demo_Application_startupImpl
+Arcadia_Engine_Showcase_Application_startupImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   )
 {
   // (1) Register audials backends.
@@ -76,10 +76,10 @@ Arcadia_Engine_Demo_Application_startupImpl
 }
 
 static void
-Arcadia_Engine_Demo_Application_shutdownImpl
+Arcadia_Engine_Showcase_Application_shutdownImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   )
 {
   // Save the configuration.
@@ -126,13 +126,13 @@ Arcadia_Engine_Demo_Application_shutdownImpl
 }
 
 static void
-Arcadia_Engine_Demo_Application_construct
+Arcadia_Engine_Showcase_Application_construct
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   )
 {
-  Arcadia_EnterConstructor(Arcadia_Engine_Demo_Application);
+  Arcadia_EnterConstructor(Arcadia_Engine_Showcase_Application);
   {
     Arcadia_ValueStack_pushNatural8Value(thread, 0);
     Arcadia_superTypeConstructor(thread, _type, self);
@@ -142,6 +142,7 @@ Arcadia_Engine_Demo_Application_construct
     Arcadia_Thread_jump(thread);
   }
   //
+  // Keep the legacy directory so existing Showcase users retain their settings.
   Arcadia_Engine_Application_setConfigurationDirectoryName(thread, (Arcadia_Engine_Application*)self,
     Arcadia_String_createFromCxxString(thread, u8"FreeFlyCameraExample"));
   ((Arcadia_Engine_Application*)self)->configuration = (Arcadia_DDL_Node*)Arcadia_Engine_ApplicationConfiguration_loadConfiguration(thread, ((Arcadia_Engine_Application*)self)->configurationDirectoryName);
@@ -150,25 +151,25 @@ Arcadia_Engine_Demo_Application_construct
   self->screenshotRequested = Arcadia_BooleanValue_False;
   self->screenshotCount = 0;
   //
-  Arcadia_LeaveConstructor(Arcadia_Engine_Demo_Application);
+  Arcadia_LeaveConstructor(Arcadia_Engine_Showcase_Application);
 }
 
 static void
-Arcadia_Engine_Demo_Application_initializeDispatchImpl
+Arcadia_Engine_Showcase_Application_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ApplicationDispatch* self
+    Arcadia_Engine_Showcase_ApplicationDispatch* self
   )
 {
-  ((Arcadia_Engine_ApplicationDispatch*)self)->startup = (void (*)(Arcadia_Thread*,Arcadia_Engine_Application*))&Arcadia_Engine_Demo_Application_startupImpl;
-  ((Arcadia_Engine_ApplicationDispatch*)self)->shutdown = (void (*)(Arcadia_Thread*, Arcadia_Engine_Application*)) & Arcadia_Engine_Demo_Application_shutdownImpl;
+  ((Arcadia_Engine_ApplicationDispatch*)self)->startup = (void (*)(Arcadia_Thread*,Arcadia_Engine_Application*))&Arcadia_Engine_Showcase_Application_startupImpl;
+  ((Arcadia_Engine_ApplicationDispatch*)self)->shutdown = (void (*)(Arcadia_Thread*, Arcadia_Engine_Application*)) & Arcadia_Engine_Showcase_Application_shutdownImpl;
 }
 
 static void
-Arcadia_Engine_Demo_Application_visit
+Arcadia_Engine_Showcase_Application_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self
+    Arcadia_Engine_Showcase_Application* self
   )
 {
   if (self->sceneManager) {
@@ -176,15 +177,15 @@ Arcadia_Engine_Demo_Application_visit
   }
 }
 
-Arcadia_Engine_Demo_Application*
-Arcadia_Engine_Demo_Application_create
+Arcadia_Engine_Showcase_Application*
+Arcadia_Engine_Showcase_Application_create
   (
     Arcadia_Thread* thread
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Engine_Demo_Application);
+  _Arcadia_BeginCreate(Arcadia_Engine_Showcase_Application);
   Arcadia_ValueStack_pushNatural8Value(thread, 0);
-  _Arcadia_EndCreate(Arcadia_Engine_Demo_Application);
+  _Arcadia_EndCreate(Arcadia_Engine_Showcase_Application);
 }
 
 static Arcadia_BooleanValue
@@ -203,10 +204,10 @@ filterWindows
 }
 
 void
-Arcadia_Engine_Demo_Application_onWindowClosedEvent
+Arcadia_Engine_Showcase_Application_onWindowClosedEvent
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_Application* self,
+    Arcadia_Engine_Showcase_Application* self,
     Arcadia_Engine_Visuals_WindowClosedEvent* event
   )
 {

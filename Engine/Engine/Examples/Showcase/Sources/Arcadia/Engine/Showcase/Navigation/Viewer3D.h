@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#if !defined(ARCADIA_STARSHIP_VIEWER3D_H_INCLUDED)
-#define ARCADIA_STARSHIP_VIEWER3D_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_NAVIGATION_VIEWER3D_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_NAVIGATION_VIEWER3D_H_INCLUDED
 
 #include "Arcadia/Math/Include.h"
-#include "Arcadia/Starship/OrientationChangeInputEvent.h"
-#include "Arcadia/Starship/PositionChangeInputEvent.h"
+#include "Arcadia/Engine/Showcase/Navigation/OrientationChangeInputEvent.h"
+#include "Arcadia/Engine/Showcase/Navigation/PositionChangeInputEvent.h"
 
 /// A "free fly" viewer.
 /// 'w' moves forward.
@@ -37,14 +37,14 @@
 /// Initial values:
 /// - position = (0, 0, +1)
 /// - rotation = identity, hence forward = (0, 0, -1), right = (+1, 0, 0), and up = (0, +1, 0)
-Arcadia_declareObjectType(u8"Arcadia.Starship.Viewer3D", Arcadia_Starship_Viewer3D,
+Arcadia_declareObjectType(u8"Arcadia.Engine.Showcase.Navigation.Viewer3D", Arcadia_Engine_Showcase_Navigation_Viewer3D,
                           u8"Arcadia.Object");
 
-struct Arcadia_Starship_Viewer3DDispatch {
+struct Arcadia_Engine_Showcase_Navigation_Viewer3DDispatch {
   Arcadia_ObjectDispatch _parent;
 };
 
-struct Arcadia_Starship_Viewer3D {
+struct Arcadia_Engine_Showcase_Navigation_Viewer3D {
   Arcadia_Object _parent;
 
   /// The rotation of the viewer, derived from the caller's Euler angles.
@@ -55,8 +55,8 @@ struct Arcadia_Starship_Viewer3D {
 
 /// @brief Create a viewer with default values.
 /// @return A pointer to the viewer.
-Arcadia_Starship_Viewer3D*
-Arcadia_Starship_Viewer3D_create
+Arcadia_Engine_Showcase_Navigation_Viewer3D*
+Arcadia_Engine_Showcase_Navigation_Viewer3D_create
   (
     Arcadia_Thread* thread
   );
@@ -67,10 +67,10 @@ Arcadia_Starship_Viewer3D_create
 /// @param position A pointer to the position vector.
 /// @warning This ignores the simulation.
 void
-Arcadia_Starship_Viewer3D_setPosition
+Arcadia_Engine_Showcase_Navigation_Viewer3D_setPosition
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
     Arcadia_Math_Vector3Real32* position
   );
 
@@ -80,10 +80,10 @@ Arcadia_Starship_Viewer3D_setPosition
 /// @param direction A pointer to the direction vector.
 /// @warning This ignores the simulation.
 void
-Arcadia_Starship_Viewer3D_move
+Arcadia_Engine_Showcase_Navigation_Viewer3D_move
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
     Arcadia_Math_Vector3Real32* direction
   );
 
@@ -91,60 +91,60 @@ Arcadia_Starship_Viewer3D_move
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this viewer.
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getBackward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getBackward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// @brief Get the vector pointing downward.
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this viewer.
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getDownward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getDownward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// @brief Get the vector pointing forward.
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this viewer.
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getForward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getForward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// @brief Get the vector pointing leftward.
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this viewer.
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getLeftward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getLeftward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// @brief Get the vector pointing rightward.
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this viewer.
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getRightward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getRightward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// @brief Get the vector pointing upward.
 /// @param thread A pointer to this thread.
 /// @param self A pointer to this viewer.
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getUpward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getUpward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// Get the local to world space matrix.
@@ -163,10 +163,10 @@ Arcadia_Starship_Viewer3D_getUpward
 /// - \(Rz\) is the matrix to rotate around the z-axis
 /// - \(T\) is the matrix to translate by the position of the viewer
 Arcadia_Math_Matrix4Real32*
-Arcadia_Starship_Viewer3D_getLocalToWorldTransform
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getLocalToWorldTransform
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// @brief Get the world space to view space matrix.
@@ -193,10 +193,10 @@ Arcadia_Starship_Viewer3D_getLocalToWorldTransform
 /// =&inv(Rz)*(inv(Rx)*(inv(Ry)*inv(T)))
 /// \]
 Arcadia_Math_Matrix4Real32*
-Arcadia_Starship_Viewer3D_getWorldToViewMatrix
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getWorldToViewMatrix
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 /// @brief Process an orientation change input event.
@@ -206,11 +206,11 @@ Arcadia_Starship_Viewer3D_getWorldToViewMatrix
 /// @param self A pointer to this viewer.
 /// @param event A pointer to the event.
 void
-Arcadia_Starship_Viewer3D_onOrientationChangeInputEvent
+Arcadia_Engine_Showcase_Navigation_Viewer3D_onOrientationChangeInputEvent
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
-    Arcadia_Starship_OrientationChangeInputEvent* event
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_OrientationChangeInputEvent* event
   );
 
 /// @brief Process a position change input event.
@@ -218,11 +218,11 @@ Arcadia_Starship_Viewer3D_onOrientationChangeInputEvent
 /// @param self A pointer to this viewer.
 /// @param event A pointer to the event.
 void
-Arcadia_Starship_Viewer3D_onPositionChangeInputEvent
+Arcadia_Engine_Showcase_Navigation_Viewer3D_onPositionChangeInputEvent
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
-    Arcadia_Starship_PositionChangeInputEvent* event
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_PositionChangeInputEvent* event
   );
 
-#endif // ARCADIA_STARSHIP_VIEWER3D_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_NAVIGATION_VIEWER3D_H_INCLUDED

@@ -14,53 +14,53 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#include "Arcadia/Starship/Viewer3D.h"
+#include "Arcadia/Engine/Showcase/Navigation/Viewer3D.h"
 
 static void
-Arcadia_Starship_Viewer3D_constructImpl
+Arcadia_Engine_Showcase_Navigation_Viewer3D_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
 static void
-Arcadia_Starship_Viewer3D_initializeDispatchImpl
+Arcadia_Engine_Showcase_Navigation_Viewer3D_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3DDispatch* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3DDispatch* self
   );
 
 static void
-Arcadia_Starship_Viewer3D_visit
+Arcadia_Engine_Showcase_Navigation_Viewer3D_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   );
 
-static const Arcadia_ObjectType_Operations _Arcadia_Starship_Viewer3D_objectTypeOperations = {
+static const Arcadia_ObjectType_Operations _Arcadia_Engine_Showcase_Navigation_Viewer3D_objectTypeOperations = {
   Arcadia_ObjectType_Operations_Initializer,
-  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Starship_Viewer3D_constructImpl,
-  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Starship_Viewer3D_initializeDispatchImpl,
-  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Starship_Viewer3D_visit,
+  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Engine_Showcase_Navigation_Viewer3D_constructImpl,
+  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Engine_Showcase_Navigation_Viewer3D_initializeDispatchImpl,
+  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Engine_Showcase_Navigation_Viewer3D_visit,
 };
 
-static const Arcadia_TypeDescriptor_Operations _Arcadia_Starship_Viewer3D_typeOperations = {
+static const Arcadia_TypeDescriptor_Operations _Arcadia_Engine_Showcase_Navigation_Viewer3D_typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
-  .objectTypeOperations = &_Arcadia_Starship_Viewer3D_objectTypeOperations,
+  .objectTypeOperations = &_Arcadia_Engine_Showcase_Navigation_Viewer3D_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Starship.Viewer3D", Arcadia_Starship_Viewer3D,
+Arcadia_defineObjectType(u8"Arcadia.Engine.Showcase.Navigation.Viewer3D", Arcadia_Engine_Showcase_Navigation_Viewer3D,
                          u8"Arcadia.Object", Arcadia_Object,
-                         &_Arcadia_Starship_Viewer3D_typeOperations);
+                         &_Arcadia_Engine_Showcase_Navigation_Viewer3D_typeOperations);
 
 static void
-Arcadia_Starship_Viewer3D_constructImpl
+Arcadia_Engine_Showcase_Navigation_Viewer3D_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
-  Arcadia_EnterConstructor(Arcadia_Starship_Viewer3D);
+  Arcadia_EnterConstructor(Arcadia_Engine_Showcase_Navigation_Viewer3D);
   {
     Arcadia_ValueStack_pushNatural8Value(thread, 0);
     Arcadia_superTypeConstructor(thread, _type, self);
@@ -79,22 +79,22 @@ Arcadia_Starship_Viewer3D_constructImpl
   Arcadia_Real32Value values[] = { 0.f, 1.f, 0.f };
   Arcadia_Math_QuaternionReal32_setFromAxisAngle(thread, self->rotation, Arcadia_Math_Vector3Real32_createWithValues(thread, values), 0.f);
   //
-  Arcadia_LeaveConstructor(Arcadia_Starship_Viewer3D);
+  Arcadia_LeaveConstructor(Arcadia_Engine_Showcase_Navigation_Viewer3D);
 }
 
 static void
-Arcadia_Starship_Viewer3D_initializeDispatchImpl
+Arcadia_Engine_Showcase_Navigation_Viewer3D_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3DDispatch* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3DDispatch* self
   )
 {/*Intentionally empty.*/}
 
 static void
-Arcadia_Starship_Viewer3D_visit
+Arcadia_Engine_Showcase_Navigation_Viewer3D_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   if (self->rotation) {
@@ -105,22 +105,22 @@ Arcadia_Starship_Viewer3D_visit
   }
 }
 
-Arcadia_Starship_Viewer3D*
-Arcadia_Starship_Viewer3D_create
+Arcadia_Engine_Showcase_Navigation_Viewer3D*
+Arcadia_Engine_Showcase_Navigation_Viewer3D_create
   (
     Arcadia_Thread* thread
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Starship_Viewer3D);
+  _Arcadia_BeginCreate(Arcadia_Engine_Showcase_Navigation_Viewer3D);
   Arcadia_ValueStack_pushNatural8Value(thread, 0);
-  _Arcadia_EndCreate(Arcadia_Starship_Viewer3D);
+  _Arcadia_EndCreate(Arcadia_Engine_Showcase_Navigation_Viewer3D);
 }
 
 void
-Arcadia_Starship_Viewer3D_setPosition
+Arcadia_Engine_Showcase_Navigation_Viewer3D_setPosition
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
     Arcadia_Math_Vector3Real32* position
   )
 {
@@ -128,10 +128,10 @@ Arcadia_Starship_Viewer3D_setPosition
 }
 
 void
-Arcadia_Starship_Viewer3D_move
+Arcadia_Engine_Showcase_Navigation_Viewer3D_move
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
     Arcadia_Math_Vector3Real32* direction
   )
 {
@@ -139,10 +139,10 @@ Arcadia_Starship_Viewer3D_move
 }
 
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getBackward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getBackward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   // Create the initial backward vector.
@@ -155,10 +155,10 @@ Arcadia_Starship_Viewer3D_getBackward
 }
 
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getDownward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getDownward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   // Create the initial downward vector.
@@ -171,10 +171,10 @@ Arcadia_Starship_Viewer3D_getDownward
 }
 
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getForward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getForward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   // Create the initial forward vector.
@@ -187,10 +187,10 @@ Arcadia_Starship_Viewer3D_getForward
 }
 
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getRightward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getRightward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   // Create the initial rightward vector.
@@ -203,10 +203,10 @@ Arcadia_Starship_Viewer3D_getRightward
 }
 
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getLeftward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getLeftward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   // Create the initial rightward vector.
@@ -219,10 +219,10 @@ Arcadia_Starship_Viewer3D_getLeftward
 }
 
 Arcadia_Math_Vector3Real32*
-Arcadia_Starship_Viewer3D_getUpward
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getUpward
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   // Create the initial upward vector.
@@ -235,10 +235,10 @@ Arcadia_Starship_Viewer3D_getUpward
 }
 
 Arcadia_Math_Matrix4Real32*
-Arcadia_Starship_Viewer3D_getLocalToWorldTransform
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getLocalToWorldTransform
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   Arcadia_Math_Matrix4Real32* r2 = Arcadia_Math_Matrix4Real32_create(thread);
@@ -254,10 +254,10 @@ Arcadia_Starship_Viewer3D_getLocalToWorldTransform
 }
 
 Arcadia_Math_Matrix4Real32*
-Arcadia_Starship_Viewer3D_getWorldToViewMatrix
+Arcadia_Engine_Showcase_Navigation_Viewer3D_getWorldToViewMatrix
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self
   )
 {
   Arcadia_Math_QuaternionReal32* inverseRotation = Arcadia_Math_QuaternionReal32_create(thread, 0, 0, 0, 0);
@@ -275,11 +275,11 @@ Arcadia_Starship_Viewer3D_getWorldToViewMatrix
 }
 
 void
-Arcadia_Starship_Viewer3D_onOrientationChangeInputEvent
+Arcadia_Engine_Showcase_Navigation_Viewer3D_onOrientationChangeInputEvent
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
-    Arcadia_Starship_OrientationChangeInputEvent* event
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_OrientationChangeInputEvent* event
   )
 {
   // The event carries an absolute orientation. Replace the current rotation instead of
@@ -290,11 +290,11 @@ Arcadia_Starship_Viewer3D_onOrientationChangeInputEvent
 }
 
 void
-Arcadia_Starship_Viewer3D_onPositionChangeInputEvent
+Arcadia_Engine_Showcase_Navigation_Viewer3D_onPositionChangeInputEvent
   (
     Arcadia_Thread* thread,
-    Arcadia_Starship_Viewer3D* self,
-    Arcadia_Starship_PositionChangeInputEvent* event
+    Arcadia_Engine_Showcase_Navigation_Viewer3D* self,
+    Arcadia_Engine_Showcase_Navigation_PositionChangeInputEvent* event
   )
 {
   Arcadia_Math_Vector3Real32_add(thread, self->position, event->translation);

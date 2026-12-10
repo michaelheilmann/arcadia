@@ -1,5 +1,5 @@
-#if !defined(ARCADIA_ENGINE_DEMO_ASSETUTILITIES_H_INCLUDED)
-#define ARCADIA_ENGINE_DEMO_ASSETUTILITIES_H_INCLUDED
+#if !defined(ARCADIA_ENGINE_SHOWCASE_ASSETUTILITIES_H_INCLUDED)
+#define ARCADIA_ENGINE_SHOWCASE_ASSETUTILITIES_H_INCLUDED
 
 #include "Arcadia/Ring2/Include.h"
 #include "Arcadia/ADL/Include.h"
@@ -8,7 +8,7 @@
 /// @param path The search  path.
 /// @param list The list to add the files to.
 static inline void
-Arcadia_Engine_Demo_AssetUtilities_enumerateFiles
+Arcadia_Engine_Showcase_AssetUtilities_enumerateFiles
   (
     Arcadia_Thread* thread,
     Arcadia_FilePath* filePath,
@@ -34,7 +34,7 @@ Arcadia_Engine_Demo_AssetUtilities_enumerateFiles
       Arcadia_FilePath* temporary = Arcadia_FilePath_clone(thread, filePath);
       Arcadia_FilePath_append(thread, temporary, elementPath);
       if (Arcadia_FileSystem_directoryFileExists(thread, fileSystem, temporary)) {
-        Arcadia_Engine_Demo_AssetUtilities_enumerateFiles(thread, temporary, files);
+        Arcadia_Engine_Showcase_AssetUtilities_enumerateFiles(thread, temporary, files);
       } else {
         elementPath = temporary;
         Arcadia_List_insertBackObjectReferenceValue(thread, files, (Arcadia_Object*)elementPath);
@@ -159,4 +159,4 @@ getModelDefinition
   return (Arcadia_ADL_ModelDefinition*)definition;
 }
 
-#endif // ARCADIA_ENGINE_DEMO_ASSETUTILITIES_H_INCLUDED
+#endif // ARCADIA_ENGINE_SHOWCASE_ASSETUTILITIES_H_INCLUDED

@@ -12,7 +12,7 @@
 
   | Example | CMake enable condition | Runtime shape |
   |---|---|---|
-  | ColorSources, FontTexture, FreeFlyCamera, TextRendering | At least one of `Arcadia.Engine.Visuals.Implementation.OpenGL4.Enabled`, `.Direct3D12.Enabled`, `.Vulkan.Enabled` | Windowed, scene-based; startup also selects audials |
+  | ColorSources, FontTexture, Showcase, TextRendering | At least one of `Arcadia.Engine.Visuals.Implementation.OpenGL4.Enabled`, `.Direct3D12.Enabled`, `.Vulkan.Enabled` | Windowed, scene-based; startup also selects audials |
   | SpaceshipAmbience | `Arcadia.Engine.Audials.Implementation.OpenAL.Enabled` | Finite audio/sample-buffer example; no window or scene manager |
   | SpaceshipAmbienceStreaming | OpenAL **and** at least one of those visuals options | Windowed infinite audio stream; no scene manager |
 
@@ -22,7 +22,7 @@
 
 ## Assets And Configuration
 
-- For **ColorSources, FontTexture, FreeFlyCamera and TextRendering**, `OnAssetsDirectory` registers the local `Assets` tree and `CopyProductAssets` stages it with assets from linked libraries. `Arcadia_collectTargetAssets` follows the transitive link closure via `ARCADIA_ASSETS_*` properties in `CMake/all.cmake`.
+- For **ColorSources, FontTexture, Showcase and TextRendering**, `OnAssetsDirectory` registers the local `Assets` tree and `CopyProductAssets` stages it with assets from linked libraries. `Arcadia_collectTargetAssets` follows the transitive link closure via `ARCADIA_ASSETS_*` properties in `CMake/all.cmake`.
 - Their shared CSS definitions belong to the Engine library at `Engine/Engine/Library/Assets/Colors/CSS/` (one `.adl` per keyword, e.g. `Red.adl` defines `Colors.Red`), not to an example's source assets. The staged runtime path is `Assets/Colors/CSS/`. Run an asset-reading example from its binary directory containing `Assets`; loading is relative to the process working directory.
 - Adding/removing assets requires no per-file CMake registration, but rerun configuration to refresh `OnAssetsDirectory`'s configure-time glob before rebuilding. Do not assume an ordinary source rebuild discovers new ADL files.
 - The two **ambience** examples build their DSP graphs directly in C and do not register a local `Assets` tree or read the four scene demos' ADL assets. Do not impose their asset-directory working-directory requirement on these programs.
@@ -30,7 +30,7 @@
 
 ## Scene-Based Demo Patterns And Lifetime
 
-- This section applies to **ColorSources, FontTexture, FreeFlyCamera and TextRendering**, not automatically to the ambience programs. Each has its own Application subclass of `Arcadia.Engine.Application`, owns a scene manager and a scene quit-request connection, and uses the engine-library `Arcadia.Engine.Scene`/`SceneManager` services. Consult the local `Main.c` for the initial scene and signal wiring.
+- This section applies to **ColorSources, FontTexture, Showcase and TextRendering**, not automatically to the ambience programs. Each has its own Application subclass of `Arcadia.Engine.Application`, owns a scene manager and a scene quit-request connection, and uses the engine-library `Arcadia.Engine.Scene`/`SceneManager` services. Consult the local `Main.c` for the initial scene and signal wiring.
 - Their startup registers/starts audials, then visuals using `ApplicationHelper` services. Shutdown attempts configuration save, closes windows, drains engine events, and unlocks/releases backend contexts. Main manually locks the application. Preserve balanced cleanup/error paths rather than copying one demo's concrete implementation into another.
 - Their loops step ARMS, update backend contexts and scene logics, bracket per-window audials/visuals scene updates with `beginRender`/`endRender`, and dispatch input/window events. Scene deltas use millisecond ticks from `Arcadia_getTickCount`; keep special rendering or event handling in the child source/guide.
 - Preserve value-stack roots and exception cleanup during constructors, scene-change signals and asset loading. Scene-held nodes must be visited; C locals are not roots. Font/atlas locks, unmanaged glyph storage and cache ownership are **child-specific** contracts, not interchangeable demo scaffolding.

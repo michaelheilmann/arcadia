@@ -14,85 +14,85 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#include "Arcadia/Engine/Demo/Scenes/ArcadiaLogoScene.h"
+#include "Arcadia/Engine/Showcase/Scenes/ArcadiaLogoScene.h"
 
-#include "Arcadia/Engine/Demo/Scenes/MainScene.h"
-#include "Arcadia/Engine/Demo/Scenes/MainMenuScene.h"
-#include "Arcadia/Engine/Demo/AssetUtilities.h"
+#include "Arcadia/Engine/Showcase/Scenes/MainScene.h"
+#include "Arcadia/Engine/Showcase/Scenes/DemonstrationScene.h"
+#include "Arcadia/Engine/Showcase/AssetUtilities.h"
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_construct
+Arcadia_Engine_Showcase_ArcadiaLogoScene_construct
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self
   );
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_initializeDispatchImpl
+Arcadia_Engine_Showcase_ArcadiaLogoScene_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoSceneDispatch* self
+    Arcadia_Engine_Showcase_ArcadiaLogoSceneDispatch* self
   );
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_visit
+Arcadia_Engine_Showcase_ArcadiaLogoScene_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self
   );
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_updateAudials
+Arcadia_Engine_Showcase_ArcadiaLogoScene_updateAudials
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
   );
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_updateLogics
+Arcadia_Engine_Showcase_ArcadiaLogoScene_updateLogics
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick
   );
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_updateVisuals
+Arcadia_Engine_Showcase_ArcadiaLogoScene_updateVisuals
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
   );
 
-static const Arcadia_ObjectType_Operations _Arcadia_Engine_Demo_ArcadiaLogoScene_objectTypeOperations = {
+static const Arcadia_ObjectType_Operations _Arcadia_Engine_Showcase_ArcadiaLogoScene_objectTypeOperations = {
   Arcadia_ObjectType_Operations_Initializer,
-  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Engine_Demo_ArcadiaLogoScene_construct,
-  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Engine_Demo_ArcadiaLogoScene_visit,
-  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Engine_Demo_ArcadiaLogoScene_initializeDispatchImpl,
+  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Engine_Showcase_ArcadiaLogoScene_construct,
+  .visit = (Arcadia_Object_VisitCallbackFunction*)&Arcadia_Engine_Showcase_ArcadiaLogoScene_visit,
+  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Engine_Showcase_ArcadiaLogoScene_initializeDispatchImpl,
 };
 
-static const Arcadia_TypeDescriptor_Operations _Arcadia_Engine_Demo_ArcadiaLogoScene_typeOperations = {
+static const Arcadia_TypeDescriptor_Operations _Arcadia_Engine_Showcase_ArcadiaLogoScene_typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
-  .objectTypeOperations = &_Arcadia_Engine_Demo_ArcadiaLogoScene_objectTypeOperations,
+  .objectTypeOperations = &_Arcadia_Engine_Showcase_ArcadiaLogoScene_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Engine.Demo.ArcadiaLogoScene", Arcadia_Engine_Demo_ArcadiaLogoScene,
+Arcadia_defineObjectType(u8"Arcadia.Engine.Showcase.ArcadiaLogoScene", Arcadia_Engine_Showcase_ArcadiaLogoScene,
                          u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene,
-                         &_Arcadia_Engine_Demo_ArcadiaLogoScene_typeOperations);
+                         &_Arcadia_Engine_Showcase_ArcadiaLogoScene_typeOperations);
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_construct
+Arcadia_Engine_Showcase_ArcadiaLogoScene_construct
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self
   )
 {
-  Arcadia_EnterConstructor(Arcadia_Engine_Demo_ArcadiaLogoScene);
+  Arcadia_EnterConstructor(Arcadia_Engine_Showcase_ArcadiaLogoScene);
   {
     Arcadia_Value engine = Arcadia_ValueStack_getValue(thread, 2),
                   sceneManager = Arcadia_ValueStack_getValue(thread, 1);
@@ -120,28 +120,28 @@ Arcadia_Engine_Demo_ArcadiaLogoScene_construct
   //
   self->toLoad = (Arcadia_List*)Arcadia_ArrayList_create(thread);
   //
-  Arcadia_Engine_Demo_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Colors/CSS")), self->toLoad);
+  Arcadia_Engine_Showcase_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/Colors/CSS")), self->toLoad);
   //
-  Arcadia_LeaveConstructor(Arcadia_Engine_Demo_ArcadiaLogoScene);
+  Arcadia_LeaveConstructor(Arcadia_Engine_Showcase_ArcadiaLogoScene);
 }
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_initializeDispatchImpl
+Arcadia_Engine_Showcase_ArcadiaLogoScene_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoSceneDispatch* self
+    Arcadia_Engine_Showcase_ArcadiaLogoSceneDispatch* self
   )
 {
-  ((Arcadia_Engine_SceneDispatch*)self)->updateAudials = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Demo_ArcadiaLogoScene_updateAudials;
-  ((Arcadia_Engine_SceneDispatch*)self)->updateLogics = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value)) & Arcadia_Engine_Demo_ArcadiaLogoScene_updateLogics;
-  ((Arcadia_Engine_SceneDispatch*)self)->updateVisuals = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Demo_ArcadiaLogoScene_updateVisuals;
+  ((Arcadia_Engine_SceneDispatch*)self)->updateAudials = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Showcase_ArcadiaLogoScene_updateAudials;
+  ((Arcadia_Engine_SceneDispatch*)self)->updateLogics = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value)) & Arcadia_Engine_Showcase_ArcadiaLogoScene_updateLogics;
+  ((Arcadia_Engine_SceneDispatch*)self)->updateVisuals = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value)) & Arcadia_Engine_Showcase_ArcadiaLogoScene_updateVisuals;
 }
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_visit
+Arcadia_Engine_Showcase_ArcadiaLogoScene_visit
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self
   )
 {
   if (self->definitions) {
@@ -172,10 +172,10 @@ Arcadia_Engine_Demo_ArcadiaLogoScene_visit
 }
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_updateAudials
+Arcadia_Engine_Showcase_ArcadiaLogoScene_updateAudials
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
@@ -183,18 +183,18 @@ Arcadia_Engine_Demo_ArcadiaLogoScene_updateAudials
 {/*Intentionally empty.*/}
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_updateLogics
+Arcadia_Engine_Showcase_ArcadiaLogoScene_updateLogics
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick
   )
 {
   self->duration += tick;
   /* The loading screen fades in and fades out over a duration of 3 secods. After 3.25 seconds we move to the next scene. */
   if (self->duration > 3250 && 0 == Arcadia_Collection_getSize(thread, (Arcadia_Collection*)self->toLoad)) {
-    //Arcadia_Engine_Scene* nextScene = (Arcadia_Engine_Scene*)Arcadia_Engine_Demo_MainScene_create(thread, ((Arcadia_Engine_Scene*)self)->engine, ((Arcadia_Engine_Scene*)self)->sceneManager);
-    Arcadia_Engine_Scene* nextScene = (Arcadia_Engine_Scene*)Arcadia_Engine_Demo_MainMenuScene_create(thread, ((Arcadia_Engine_Scene*)self)->engine, ((Arcadia_Engine_Scene*)self)->sceneManager);
+    //Arcadia_Engine_Scene* nextScene = (Arcadia_Engine_Scene*)Arcadia_Engine_Showcase_MainScene_create(thread, ((Arcadia_Engine_Scene*)self)->engine, ((Arcadia_Engine_Scene*)self)->sceneManager);
+    Arcadia_Engine_Scene* nextScene = (Arcadia_Engine_Scene*)Arcadia_Engine_Showcase_DemonstrationScene_create(thread, ((Arcadia_Engine_Scene*)self)->engine, ((Arcadia_Engine_Scene*)self)->sceneManager);
     Arcadia_Engine_SceneManager_setScene(thread, ((Arcadia_Engine_Scene*)self)->sceneManager, nextScene);
   }
   Arcadia_FileSystem* fileSystem = Arcadia_FileSystem_getOrCreate(thread);
@@ -223,7 +223,7 @@ static void
 updateVisuals0
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
@@ -288,7 +288,7 @@ updateVisuals0
     Arcadia_FileSystem* fileSystem = Arcadia_FileSystem_getOrCreate(thread);
     Arcadia_ADL_Context* context = Arcadia_ADL_Context_getOrCreate(thread);
     Arcadia_List* files = (Arcadia_List*)Arcadia_ArrayList_create(thread);
-    Arcadia_Engine_Demo_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/LogoScene")), files);
+    Arcadia_Engine_Showcase_AssetUtilities_enumerateFiles(thread, Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, "Assets/LogoScene")), files);
     for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)files); i < n; ++i) {
       Arcadia_FilePath* filePath = (Arcadia_FilePath*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, files, i, _Arcadia_FilePath_getType(thread));
       Arcadia_ByteArrayBuilder* fileBytes = Arcadia_FileSystem_getFileContents(thread, fileSystem, filePath);
@@ -320,7 +320,7 @@ static void
 updateVisualsFrameBuffer
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
@@ -348,7 +348,7 @@ static void
 updateVisualsDefaultFrameBuffer
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
@@ -363,10 +363,10 @@ updateVisualsDefaultFrameBuffer
 }
 
 static void
-Arcadia_Engine_Demo_ArcadiaLogoScene_updateVisuals
+Arcadia_Engine_Showcase_ArcadiaLogoScene_updateVisuals
   (
     Arcadia_Thread* thread,
-    Arcadia_Engine_Demo_ArcadiaLogoScene* self,
+    Arcadia_Engine_Showcase_ArcadiaLogoScene* self,
     Arcadia_Real64Value tick,
     Arcadia_Integer32Value width,
     Arcadia_Integer32Value height
@@ -376,15 +376,15 @@ Arcadia_Engine_Demo_ArcadiaLogoScene_updateVisuals
   updateVisualsDefaultFrameBuffer(thread, self, tick, width, height);
 }
 
-Arcadia_Engine_Demo_ArcadiaLogoScene*
-Arcadia_Engine_Demo_ArcadiaLogoScene_create
+Arcadia_Engine_Showcase_ArcadiaLogoScene*
+Arcadia_Engine_Showcase_ArcadiaLogoScene_create
   (
     Arcadia_Thread* thread,
     Arcadia_Engine* engine,
     Arcadia_Engine_SceneManager* sceneManager
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Engine_Demo_ArcadiaLogoScene);
+  _Arcadia_BeginCreate(Arcadia_Engine_Showcase_ArcadiaLogoScene);
   if (engine) {
     Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)engine);
   } else {
@@ -396,5 +396,5 @@ Arcadia_Engine_Demo_ArcadiaLogoScene_create
     Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
   }
   Arcadia_ValueStack_pushNatural8Value(thread, 2);
-  _Arcadia_EndCreate(Arcadia_Engine_Demo_ArcadiaLogoScene);
+  _Arcadia_EndCreate(Arcadia_Engine_Showcase_ArcadiaLogoScene);
 }
