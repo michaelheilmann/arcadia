@@ -120,9 +120,11 @@ add_subdirectory(PDLC.CLI)
 add_subdirectory(Tools/TemplateEngine)
 add_subdirectory(Tools/PixelBufferGenerator)
 add_subdirectory(Tools/Sanitizer)
+add_subdirectory(Tools/CAS)
 
 # Documentation.
 add_subdirectory(Documentation)
+add_dependencies(${MyProjectName}.Website.Generate ${MyProjectName}.CAS.BuildDocs)
 
 # Games.
 add_subdirectory(Games)

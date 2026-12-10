@@ -58,3 +58,9 @@
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
+    <url>
+        <loc>@{siteAddress}/Arcadia/CAS/</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.3</priority>
+    </url>
