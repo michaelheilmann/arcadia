@@ -242,6 +242,9 @@ refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md
 	<li>\(v = -\frac{top + bottom}{top - bottom}\)</li>
 	<li>\(w = -\frac{far + near}{far - near}\)</li>
   </ul>
+  <p>All bounds must be finite and each opposing pair must be distinct. Signed and reversed bounds are allowed.
+  For Real32 matrices, the near and far parameters have type <code>Arcadia_Real64Value</code>.
+  Invalid parameters or nonfinite or degenerate computed scale coefficients raise <code>Arcadia_Status_ArgumentValueInvalid</code> without modifying the destination matrix.</p>
   <p>The resulting matrix sets up the axes as follows:</p>
   <ul>
 	<li>the positive z-axis points out of the canvas (negative z-axis points into the canvas)</li>
@@ -305,7 +308,7 @@ refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md
 
   <my-signature><code>
   void<br>
-  Arcadia_Math_Matrix<my-mv>NumberOfColumns</my-mv>x<my-mv>NumberOfRows</my-mv><my-mv>ElementTypeSuffix</my-mv>_setOrthographicProjection<br>
+  Arcadia_Math_Matrix<my-mv>NumberOfColumns</my-mv>x<my-mv>NumberOfRows</my-mv><my-mv>ElementTypeSuffix</my-mv>_setPerspectiveProjection<br>
   &nbsp;&nbsp;(<br>
   &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
   &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Math_Matrix<my-mv>NumberOfColumns</my-mv>x<my-mv>NumberOfRows</my-mv><my-mv>ElementTypeSuffix</my-mv>* self,<br>
@@ -330,6 +333,8 @@ refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md
 	\end{matrix}
   \]
   where \(f = \cot\left(\frac{\textit{fieldOfView}}{2}\right)\).</p>
+  <p>All parameters must be finite. Invalid parameters or nonfinite or degenerate computed coefficients raise
+  <code>Arcadia_Status_ArgumentValueInvalid</code> without modifying the destination matrix.</p>
   <p>The resulting matrix sets up the axes as follows:</p>
   <ul>
 	<li>the positive z-axis points out of the canvas (negative z-axis points into the canvas)</li>
@@ -362,7 +367,7 @@ refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md
     <div>
       <div><my-mv>ElementType</my-mv> fieldOfView</div>
       <div>
-      The field of view angle, in degrees, in the y-direction. Must be positive.
+      The field of view angle, in degrees, in the y-direction. Must be greater than zero and less than 180 degrees.
       In other terms: the angle between a plane passing through the camera position as well as the top of your canvas and another plane passing through the camera position and the bottom of the canvas.
       The bigger this angle is the more you can see of the world - but at the same time, the object you can see become smaller.
       </div>
@@ -841,7 +846,7 @@ V = [ r.x   r.y   r.z  -dot(r, source) ]
     <div class="center-column"></div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 9 December 2026.</div>
+      <div>Last modified on 10 December 2026.</div>
     </div>
   </footer>
   </body>
