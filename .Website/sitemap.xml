@@ -86,6 +86,12 @@
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
+    <url>
+        <loc>https://michaelheilmann.com/Arcadia/CAS/</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.3</priority>
+    </url>
 
     <url>
         <loc>https://michaelheilmann.com/specifications/visuals-programming-language</loc>
