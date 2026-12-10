@@ -1,0 +1,2 @@
+<h3 id="point-sphere">5.7 Point-ball and point-sphere intersection</h3>
+<p>For point \(p\) and the <a href="#sphere">ball and sphere</a> of center \(c\) and radius \(r\ge0\), set \(D=(p-c)\cdot(p-c)\). Membership in the ball is equivalent to \(D\le r^2\); membership in its spherical surface is equivalent to \(D=r^2\). For a positive radius, \(D&lt;r^2\) indicates the interior. Squaring preserves these comparisons because the distance and radius are nonnegative.</p>

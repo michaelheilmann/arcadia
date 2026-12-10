@@ -18,6 +18,8 @@
 - Keep these document types distinct. Do not bury normative specification text inside tutorial prose, and do not turn the module interface into a quick-start guide.
 - Treat introductions, concepts and terms, and specifications as optional. Treat the module interface as required when the module has a public interface.
 - Keep documentation near the module it describes unless the repository already provides a shared documentation location for that document type.
+- Put implementation-independent, book-like mathematical material in `Documentation/Specifications/MDNP`. This includes mathematical definitions, notation, concepts, lemmas, theorems, proofs, and derivations.
+- Module documentation should reference the corresponding MDNP sections instead of duplicating mathematical foundations. Keep module-specific conventions, public interface contracts, implementation details, and implementation-specific numerical behavior in the owning module documentation or specification.
 
 ## Template Engine Build
 

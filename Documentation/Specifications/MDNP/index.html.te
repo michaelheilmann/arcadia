@@ -4,10 +4,11 @@
   @{include("./../specification.css.i")}
   </style>
 
-  <link rel='canonical' href='@{siteAddress}/specifications/context-free-grammars/index.html'>
+  <link rel='canonical' href='@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs/index.html'>
   <title>Mathematical Definitions and Notations</title>
 </head>
-<body class="my-content-page-1">
+<body class="my-content-page-1 specification">
+  <a class="specification-skip" href="#mdnp-introduction">Skip to specification</a>
   <header>
   @{include("./../../Commons/mathjax-definitions.i")}
   <div>
@@ -16,8 +17,16 @@
   </header>
   <main>
     <div class="left-column"></div>
+    <div class="right-column">
+      <details class="specification-contents" open>
+        <summary>On this page</summary>
+        <nav aria-label="Specification contents">
+          @{include("./contents-navigation.i")}
+        </nav>
+      </details>
+    </div>
     <div class="center-column">
-    <h1>Mathematical Definitions and Notations</h1>
+    <h1 id="mdnp-introduction">Mathematical Definitions and Notations</h1>
     <p>
     In the realm of <em>Michael Heilmann's Arcadia</em>,
     understanding the mathematical definitions and notations is crucial for grasping the underlying concepts.
@@ -26,12 +35,13 @@
     @{include("./1. lists.i")}
     @{include("./2. context-free-grammars.i")}
     @{include("./3. computer-arithmetic.i")}
-  </div>
-  <div class="right-column">
-    <nav>
-    </nav>
+    @{include("./Linear Algebra/index.i")}
+    @{include("./Geometry/index.i")}
+    @{include("./Transformations/index.i")}
+    @{include("./Quaternions/index.i")}
   </div>
   </main>
+  @{include("./../navigation.i")}
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>

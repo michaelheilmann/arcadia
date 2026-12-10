@@ -1,0 +1,2 @@
+<h3 id="axis-angle">6.3 Axis-angle representation</h3>
+<p>An axis-angle pair \((u,\theta)\) specifies an active rotation about the line through the origin with unit direction \(u\), by signed angle \(\theta\) in radians. Positive angles follow the right-hand rule in the orientation of <a href="#linear-algebra">Linear algebra</a>. Angles differing by multiples of \(2\pi\) give the same rotation, and \((-u,-\theta)\) gives the same rotation as \((u,\theta)\). The identity has no unique axis.</p>
