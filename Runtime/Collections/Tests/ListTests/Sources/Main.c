@@ -56,6 +56,71 @@ runAppendAndClear
   return Arcadia_Tests_safeExecute(&listTest1) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+growthTest
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_ArrayList* list = Arcadia_ArrayList_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)list);
+  Arcadia_List* l = (Arcadia_List*)list;
+  Arcadia_Tests_assertTrue(thread, list->capacity == 8);
+  for (Arcadia_Integer32Value i = 0; i < 65; ++i) {
+    Arcadia_SizeValue previousCapacity = list->capacity;
+    Arcadia_List_insertBackInteger32Value(thread, l, i);
+    Arcadia_Tests_assertTrue(thread, list->size == (Arcadia_SizeValue)i + 1);
+    Arcadia_Tests_assertTrue(thread, list->capacity == (list->size > previousCapacity ? previousCapacity * 2 : previousCapacity));
+    for (Arcadia_Integer32Value j = 0; j <= i; ++j) {
+      Arcadia_Tests_assertTrue(thread, Arcadia_List_getInteger32ValueAt(thread, l, j) == j);
+    }
+  }
+  Arcadia_ValueStack_popValues(thread, 1);
+}
+
+static int
+runGrowth
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&growthTest) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+static void
+stackGrowthTest
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_ArrayStack* stack = Arcadia_ArrayStack_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)stack);
+  Arcadia_Stack* s = (Arcadia_Stack*)stack;
+  for (Arcadia_Integer32Value i = 0; i < 65; ++i) {
+    Arcadia_SizeValue capacity = stack->capacity;
+    Arcadia_Stack_push(thread, s, Arcadia_Value_makeInteger32Value(i));
+    Arcadia_Tests_assertTrue(thread, stack->size == (Arcadia_SizeValue)i + 1);
+    Arcadia_Tests_assertTrue(thread, stack->capacity == (stack->size > capacity ? capacity * 2 : capacity));
+  }
+  for (Arcadia_Integer32Value i = 64; i >= 0; --i) {
+    Arcadia_Value value = Arcadia_Stack_peek(thread, s);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_isInteger32Value(&value));
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_getInteger32Value(&value) == i);
+    Arcadia_Stack_pop(thread, s);
+  }
+  Arcadia_Tests_assertTrue(thread, stack->size == 0);
+  Arcadia_ValueStack_popValues(thread, 1);
+}
+
+static int
+runStackGrowth
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&stackGrowthTest) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 static int
 runRemoveAt
   (
@@ -73,8 +138,10 @@ main
   )
 {
   static const Arcadia_Testing_Case cases[] = {
+    { "StackGrowth", &runStackGrowth },
     { "AppendAndClear", &runAppendAndClear },
     { "RemoveAt", &runRemoveAt },
+    { "Growth", &runGrowth },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }

@@ -117,6 +117,42 @@ dequeTest3
   Arcadia_Deque_insertFront(thread, a, Arcadia_Value_makeInteger32Value(5));
 }
 
+static void
+growthTest
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_Deque* deque = (Arcadia_Deque*)Arcadia_ArrayDeque_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)deque);
+  for (Arcadia_Integer32Value i = 0; i < 65; ++i) {
+    Arcadia_Deque_insertFront(thread, deque, Arcadia_Value_makeInteger32Value(i));
+    Arcadia_Tests_assertTrue(thread, Arcadia_Collection_getSize(thread, (Arcadia_Collection*)deque) == (Arcadia_SizeValue)i + 1);
+    for (Arcadia_Integer32Value j = 0; j <= i; ++j) {
+      Arcadia_Value value = Arcadia_Deque_getAt(thread, deque, j);
+      Arcadia_Tests_assertTrue(thread, Arcadia_Value_isInteger32Value(&value));
+      Arcadia_Tests_assertTrue(thread, Arcadia_Value_getInteger32Value(&value) == i - j);
+    }
+  }
+  for (Arcadia_Integer32Value i = 0; i < 65; ++i) {
+    Arcadia_Value value = Arcadia_Deque_getBack(thread, deque);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_isInteger32Value(&value));
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_getInteger32Value(&value) == i);
+    Arcadia_Deque_removeBack(thread, deque);
+  }
+  Arcadia_Tests_assertTrue(thread, Arcadia_Collection_isEmpty(thread, (Arcadia_Collection*)deque));
+  Arcadia_ValueStack_popValues(thread, 1);
+}
+
+static int
+runGrowth
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&growthTest) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 static int
 runEmptyConstruction
   (
@@ -143,6 +179,7 @@ main
   )
 {
   static const Arcadia_Testing_Case cases[] = {
+    { "Growth", &runGrowth },
     { "EmptyConstruction", &runEmptyConstruction },
     { "FrontInsertionAndRemoval", &runFrontInsertionAndRemoval },
   };
