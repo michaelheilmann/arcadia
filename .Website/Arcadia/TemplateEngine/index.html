@@ -123,7 +123,23 @@ cmake --build build --target Arcadia.TemplateEngine.CLI</code></pre>
   The destination directory must exist; an existing regular target file is
   overwritten. All paths in this example are relative to the process's
   working directory. To render a template without user-defined variables,
-  omit <code>--environment</code>.</p>
+  omit <code>--environment</code>. Repeat the option to layer multiple files;
+  the last file defining a name takes precedence.</p>
+
+  <h3>Layering environment files</h3>
+  <p>Separate shared project settings from page-specific settings. For example,
+  <code>common.env</code> can contain:</p>
+  <pre><code>{ project : "Arcadia", title : "Default title" }</code></pre>
+  <p>And <code>page.env</code> can contain:</p>
+  <pre><code>{ title : "Tools" }</code></pre>
+  <pre><code>Arcadia.TemplateEngine.CLI '--source="page.te"' '--target="page.html"' '--dependencies="page.d"' '--environment="common.env"' '--environment="page.env"'</code></pre>
+  <p>The template <code>@{project}: @{title}</code> renders as
+  <code>Arcadia: Tools</code>. Every file must be valid; later files override
+  only the names they define. All supplied files are tracked as dependencies.</p>
+  <pre><code>OnTemplateEngine("${CMAKE_CURRENT_SOURCE_DIR}/page.te"
+                   "${REPOSITORY_SOURCE_DIR}/.Website/page.html"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/common.env"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/page.env")</code></pre>
 
   <h3>Run the tests and build the documentation</h3>
   <pre><code>ctest --test-dir build -R TemplateEngine --output-on-failure
@@ -146,9 +162,9 @@ cmake --build build --target Arcadia.TemplateEngine.BuildDocs</code></pre>
     In template <em>source</em>, <code>@{name}</code> loads a variable and
     <code>@{procedure("argument")}</code> invokes a procedure.</dd>
     <dt>Environment</dt>
-    <dd>A collection of named values. An optional DDL map file supplies
+    <dd>A collection of named values. Zero or more DDL map files supply
     string-valued variables; built-in procedures come from the default
-    environment. User-defined names can shadow built-in names.</dd>
+    environment. Later files shadow earlier files; user-defined names can shadow built-in names.</dd>
     <dt>Include</dt>
     <dd>A directive that inserts the evaluated content of another template.
     Paths are interpreted relative to the Template Engine process working
@@ -157,7 +173,7 @@ cmake --build build --target Arcadia.TemplateEngine.BuildDocs</code></pre>
     <dd>The text file receiving the rendered output of an invocation.</dd>
     <dt>Dependency file</dt>
     <dd>The build dependency description identifying the target and all
-    directly and transitively read template files. It enables incremental
+    directly and transitively read template files and supplied environment files. It enables incremental
     rebuilds and must not be confused with rendered output.</dd>
   </dl>
   <p>The CLI processes one top-level source template per invocation. Included
@@ -197,12 +213,13 @@ cmake --build build --target Arcadia.TemplateEngine.BuildDocs</code></pre>
   completion of the invocation.</p>
 
   <h3>Environment and name resolution</h3>
-  <p>An optional environment file is parsed as an
+  <p>Each supplied environment file is parsed as an
   <a href="https://michaelheilmann.com/specifications/data-definition-language">Arcadia DDL</a>
   value of type <em>Map</em>. Every entry value must be a DDL string.
   An absent environment file yields no user variables; built-in procedures
-  remain available. Names in the supplied environment shadow names in its
-  enclosing default environment, including built-in procedures.</p>
+  remain available. Files are loaded in command-line order; names in later
+  files shadow names in earlier files, which in turn shadow the default
+  environment, including built-in procedures. Every supplied file must be valid.</p>
   <pre><code>{
   title : "Arcadia",
   description : "Template example",
@@ -235,7 +252,7 @@ cmake --build build --target Arcadia.TemplateEngine.BuildDocs</code></pre>
 
   <h3>Output, dependencies, and failure behavior</h3>
   <p>The required dependency file describes the generated target as dependent
-  on the source file and every transitively included file. It is designed for
+  on the source file, every supplied environment file, and every transitively included file. It is designed for
   CMake dependency tracking (including Ninja depfiles); included templates
   are inputs, not additional generated targets. A change to a nested include
   therefore requires regeneration of the final output.</p>
@@ -267,7 +284,7 @@ cmake --build build --target Arcadia.TemplateEngine.BuildDocs</code></pre>
       <tr><td><code>--source="path"</code></td><td>Required: UTF-8 input template.</td></tr>
       <tr><td><code>--target="path"</code></td><td>Required: rendered output file.</td></tr>
       <tr><td><code>--dependencies="path"</code></td><td>Required: output dependency file.</td></tr>
-      <tr><td><code>--environment="path"</code></td><td>Optional: DDL map supplying string variables.</td></tr>
+      <tr><td><code>--environment="path"</code></td><td>Optional, repeatable: DDL map supplying string variables. Later files take precedence.</td></tr>
       <tr><td><code>--help</code></td><td>Print CLI usage; currently exits with failure.</td></tr>
     </tbody>
   </table>
@@ -342,9 +359,10 @@ Environment_set
                    "${CMAKE_CURRENT_SOURCE_DIR}/website.env")
 EndTemplateEngine()</code></pre>
   <p><code>OnTemplateEngine</code> takes a source template, an output path,
-  and an environment-file path. These arguments must be absolute in this
+  and zero or more environment-file paths in lookup precedence order (last wins).
+  These arguments must be absolute in this
   CMake integration. Each generated page gets a dependency file containing
-  its transitive template includes; the template and environment sources
+  its transitive template includes and every supplied environment file; the template and environment sources
   trigger rebuilds through the custom command.</p>
 
   <h3>Build and test targets</h3>
