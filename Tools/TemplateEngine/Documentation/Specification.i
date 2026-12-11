@@ -28,12 +28,13 @@
   completion of the invocation.</p>
 
   <h3>Environment and name resolution</h3>
-  <p>An optional environment file is parsed as an
+  <p>Each supplied environment file is parsed as an
   <a href="@{siteAddress}/specifications/data-definition-language">Arcadia DDL</a>
   value of type <em>Map</em>. Every entry value must be a DDL string.
   An absent environment file yields no user variables; built-in procedures
-  remain available. Names in the supplied environment shadow names in its
-  enclosing default environment, including built-in procedures.</p>
+  remain available. Files are loaded in command-line order; names in later
+  files shadow names in earlier files, which in turn shadow the default
+  environment, including built-in procedures. Every supplied file must be valid.</p>
   <pre><code>{
   title : "Arcadia",
   description : "Template example",
@@ -66,7 +67,7 @@
 
   <h3>Output, dependencies, and failure behavior</h3>
   <p>The required dependency file describes the generated target as dependent
-  on the source file and every transitively included file. It is designed for
+  on the source file, every supplied environment file, and every transitively included file. It is designed for
   CMake dependency tracking (including Ninja depfiles); included templates
   are inputs, not additional generated targets. A change to a nested include
   therefore requires regeneration of the final output.</p>

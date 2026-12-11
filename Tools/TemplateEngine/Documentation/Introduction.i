@@ -27,7 +27,23 @@ cmake --build build --target Arcadia.TemplateEngine.CLI</code></pre>
   The destination directory must exist; an existing regular target file is
   overwritten. All paths in this example are relative to the process's
   working directory. To render a template without user-defined variables,
-  omit <code>--environment</code>.</p>
+  omit <code>--environment</code>. Repeat the option to layer multiple files;
+  the last file defining a name takes precedence.</p>
+
+  <h3>Layering environment files</h3>
+  <p>Separate shared project settings from page-specific settings. For example,
+  <code>common.env</code> can contain:</p>
+  <pre><code>{ project : "Arcadia", title : "Default title" }</code></pre>
+  <p>And <code>page.env</code> can contain:</p>
+  <pre><code>{ title : "Tools" }</code></pre>
+  <pre><code>Arcadia.TemplateEngine.CLI '--source="page.te"' '--target="page.html"' '--dependencies="page.d"' '--environment="common.env"' '--environment="page.env"'</code></pre>
+  <p>The template <code>@@{project}: @@{title}</code> renders as
+  <code>Arcadia: Tools</code>. Every file must be valid; later files override
+  only the names they define. All supplied files are tracked as dependencies.</p>
+  <pre><code>OnTemplateEngine("${CMAKE_CURRENT_SOURCE_DIR}/page.te"
+                   "${REPOSITORY_SOURCE_DIR}/.Website/page.html"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/common.env"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/page.env")</code></pre>
 
   <h3>Run the tests and build the documentation</h3>
   <pre><code>ctest --test-dir build -R TemplateEngine --output-on-failure

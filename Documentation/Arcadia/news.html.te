@@ -17,6 +17,7 @@
     <p>Entries from October 2026 through 2026-12-05 are retrospective development milestones compiled on 2026-12-05.</p>
 
     <div class="news">
+    @{include("./News/news-2026-12-11.i")}
     @{include("./News/news-2026-12-10.i")}
     @{include("./News/news-2026-12-05.i")}
     @{include("./News/news-2026-11-27.i")}
