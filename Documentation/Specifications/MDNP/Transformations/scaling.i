@@ -1,0 +1,4 @@
+<h3 id="scaling">6.2 Scaling</h3>
+<p>Let \(D=\operatorname{diag}(s_x,s_y,s_z)\) and \(T(p)=Dp\). A segment maps to the segment between \(Dp,Dq\). A line maps to a line with direction \(D(q-p)\) if nonzero, otherwise a point. A ray maps to the ray \((Do,Dd)\) if \(Dd\ne0\), otherwise a point. If a unit ray direction is desired, normalize \(Dd\) and rescale its parameter.</p>
+<p>An axis-aligned box maps to a box whose bounds in coordinate \(i\) are \(\min(s_i l_i,s_i h_i)\) and \(\max(s_i l_i,s_i h_i)\). Each coordinate interval maps independently, including when a scale factor is negative or zero.</p>
+<p>For uniform scaling \(D=sI\), a sphere or ball maps to one with center \(sc\) and radius \(|s|r\). For \(s\ne0\) this follows from \(\|sp-sc\|=|s|\|p-c\|\) and invertibility; for \(s=0\) the image is the singleton at the origin. General nonuniform scaling need not preserve spheres or balls.</p>

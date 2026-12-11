@@ -1,6 +1,6 @@
 <h2 id="list">1 Lists</h2>
 
-<h2>1.1 List</h2>
+<h3 id="list-definition">1.1 List</h3>
 <p>
 A list is an ordered list of mathematical objects.
 A list is written starting with an opening square bracket \([\), followd by the elements where two consecutive elments are separated by a comma \(,\), followed by a closing square bracket \(]\).
@@ -11,7 +11,7 @@ Elements of a list can be referenced in terms of their 1-based position. If \(a\
 The set of lists is denoted by \(\ListType\).
 </p>
 
-<h2>1.2 Identity of Lists</h2>
+<h3 id="list-identity">1.2 Identity of Lists</h3>
 <p>
 The general for for the identity of two lists \(a, b \in \ListType\) is defined by:
 </p>
@@ -19,7 +19,7 @@ The general for for the identity of two lists \(a, b \in \ListType\) is defined 
   a = b \Leftrightarrow \ListLength{a} = \ListLength{b} \wedge \forall 1 \leq i \leq \ListLength{a} : a_i = b_i
 \]
 
-<h2>1.3 Concatenation of Lists</h2>
+<h3 id="list-concatenation">1.3 Concatenation of Lists</h3>
 <p>
 The concatenation of two lists \(a,b \in \ListType\) is defined indictutively:
 </p>

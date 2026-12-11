@@ -42,7 +42,7 @@
     </url>
     <url>
         <loc>@{siteAddress}/Arcadia/news</loc>
-        <lastmod>2026-12-05</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>

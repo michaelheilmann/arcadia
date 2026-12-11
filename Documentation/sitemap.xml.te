@@ -4,7 +4,7 @@
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>@{siteAddress}/</loc>
-        <lastmod>2026-09-29</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.5</priority>
     </url>
@@ -24,6 +24,12 @@
         <loc>@{siteAddress}/specifications/data-definition-language</loc>
         <lastmod>2025-12-14</lastmod>
         <changefreq>daily</changefreq>
+        <priority>0.3</priority>
+    </url>
+    <url>
+        <loc>@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.3</priority>
     </url>
     @{include("./Arcadia/sitemap.xml.i")}

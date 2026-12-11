@@ -19,7 +19,7 @@ side \(\alpha \rightarrow \beta\).</p>
 it by \(\epsilon\). The form \(\alpha \rightarrow \epsilon\) is called             an
 \(\epsilon\)-production.</p>
 
-<h3>2.1 Direct derivation</h3>
+<h3 id="grammar-direct-derivation">2.1 Direct derivation</h3>
 <p>The operation of a context-free grammar is defined in terms of the relation of two strings.
 For any two strings \(u,v \in \left(V \cup \Sigma\right)^*\), we say \(v\) directly    derives
 from \(u\), written as \(u \Rightarrow v\) if there exists a production \((\alpha   \rightarrow
@@ -27,7 +27,7 @@ from \(u\), written as \(u \Rightarrow v\) if there exists a production \((\alph
 \(u = u_1 \alpha u_2\) and \(v = u_1 \beta u_2\). Thus, \(v\) is a result of applying the rule
 \(\alpha \rightarrow \beta\) to \(u\).</p>
 
-<h3>2.2 Indirect derivation</h2>
+<h3 id="grammar-indirect-derivation">2.2 Indirect derivation</h3>
 <p>For any two string \(u,v\in (V \cup \Sigma)^*\), we say \(v\) indirectly drives from \(u\)   if
 there is a positive integer \(k\) and string \(u_1, \ldots, u_k \in \left(V \cup \Sigma\right)^*\)
 such that \(u = u_1 \Rightarrow u_2 \Rightarrow \ldots \Rightarrow u_k = v\), that is,         the
@@ -46,7 +46,7 @@ L(G) = \left\{ w \in \Sigma^* : S \stackrel{*}{\Rightarrow} w \right\}
 \]
 </p>
 
-<h3>2.3 Notational convenience</h3>
+<h3 id="grammar-notation">2.3 Notational convenience</h3>
 <p>One may use a colon instead of the rightarrows such that \(\alpha \rightarrow \beta\) becomes \(\alpha\) <code>:</code> \(\beta\).</p>
 
 <p>Terminals which are Unicode code points may be written starting with a shebang <code>#</code> followed by a hexadecimal number denoting the code point.<p>
