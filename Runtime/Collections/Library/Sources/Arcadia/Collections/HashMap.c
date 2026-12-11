@@ -162,25 +162,21 @@ Arcadia_HashMap_ensureFreeCapacity
     Arcadia_SizeValue requiredFreeCapacity
   )
 {
-  Arcadia_SizeValue newAvailableFreeCapacity = self->capacity - self->size;
+  if (requiredFreeCapacity <= self->capacity - self->size) {
+    return;
+  }
+  if (requiredFreeCapacity > g_maximumCapacity - self->size) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
+    Arcadia_Thread_jump(thread);
+  }
   Arcadia_SizeValue oldCapacity = self->capacity;
   Arcadia_SizeValue newCapacity = oldCapacity;
-  while (requiredFreeCapacity > newAvailableFreeCapacity) {
-    oldCapacity = self->capacity;
-    newCapacity = oldCapacity;
-    if (oldCapacity > g_maximumCapacity / 2) {
-      // If oldCapacity > maximumCapacity / 2 holds then oldCapacity * 2 > maximumCapacity holds.
-      // Consequently, we cannot double the capacity. Try to saturate the capacity.
-      if (oldCapacity == g_maximumCapacity) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
-        Arcadia_Thread_jump(thread);
-      } else {
-        newCapacity = g_maximumCapacity;
-      }
+  while (requiredFreeCapacity > newCapacity - self->size) {
+    if (newCapacity > g_maximumCapacity / 2) {
+      newCapacity = g_maximumCapacity;
     } else {
-      newCapacity = oldCapacity * 2;
+      newCapacity *= 2;
     }
-    newAvailableFreeCapacity = newCapacity - self->size;
   }
   _Arcadia_HashMap_Node** oldBuckets = self->buckets;
   _Arcadia_HashMap_Node** newBuckets = Arcadia_Memory_allocateUnmanaged(thread, sizeof(_Arcadia_HashMap_Node*) * newCapacity);
@@ -300,6 +296,7 @@ Arcadia_HashMap_constructImpl
         selfNode->value = otherNode->value;
         selfNode->next = self->buckets[i];
         self->buckets[i] = selfNode;
+        self->size++;
       }
     }
   } else {
@@ -465,6 +462,8 @@ Arcadia_HashMap_setImpl
       }
     }
 
+    Arcadia_HashMap_ensureFreeCapacity(thread, self, Arcadia_SizeValue_Literal(1));
+    index = hash % self->capacity;
     _Arcadia_HashMap_Node* node = Arcadia_Memory_allocateUnmanaged(thread, sizeof(_Arcadia_HashMap_Node));
     node->value = value;
     node->key = key;

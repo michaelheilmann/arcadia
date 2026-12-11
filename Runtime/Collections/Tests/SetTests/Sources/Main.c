@@ -36,6 +36,51 @@ setTest1
   Arcadia_Set_add(thread, v, b, NULL);
 }
 
+static void
+growthTest
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_HashSet* set = Arcadia_HashSet_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)set);
+  Arcadia_Set* s = (Arcadia_Set*)set;
+  for (Arcadia_Integer32Value i = 0; i < 65; ++i) {
+    Arcadia_Value value = Arcadia_Value_makeInteger32Value(i * 9);
+    Arcadia_Value oldValue;
+    Arcadia_SizeValue capacity = set->capacity;
+    Arcadia_Set_add(thread, s, value, &oldValue);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_isVoidValue(&oldValue));
+    Arcadia_Tests_assertTrue(thread, set->size == (Arcadia_SizeValue)i + 1);
+    Arcadia_Tests_assertTrue(thread, set->capacity == (set->size > capacity ? capacity * 2 : capacity));
+    for (Arcadia_Integer32Value j = 0; j <= i; ++j) {
+      Arcadia_Tests_assertTrue(thread, Arcadia_Set_contains(thread, s, Arcadia_Value_makeInteger32Value(j * 9)));
+    }
+    capacity = set->capacity;
+    Arcadia_Set_add(thread, s, value, &oldValue);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_isInteger32Value(&oldValue));
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_getInteger32Value(&oldValue) == i * 9);
+    Arcadia_Tests_assertTrue(thread, set->capacity == capacity && set->size == (Arcadia_SizeValue)i + 1);
+  }
+  Arcadia_Value oldValue;
+  Arcadia_Value value = Arcadia_Value_makeInteger32Value(9);
+  Arcadia_Set_remove(thread, s, value, &oldValue);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isInteger32Value(&oldValue));
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getInteger32Value(&oldValue) == 9);
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Set_contains(thread, s, value));
+  Arcadia_Tests_assertTrue(thread, set->size == 64);
+  Arcadia_ValueStack_popValues(thread, 1);
+}
+
+static int
+runGrowth
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&growthTest) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 static int
 runTests
   (
@@ -56,6 +101,7 @@ main
   )
 {
   static const Arcadia_Testing_Case cases[] = {
+    { "Growth", &runGrowth },
     { "SetTests", &runTests },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
