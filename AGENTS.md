@@ -85,7 +85,7 @@
 - Regeneration writes byte-identical files when neither the `.pdl` inputs nor the generator changed, so `git status` should stay clean after a no-op run.
 - PDLC generates class/procedure headers directly as `.h`, alongside interface/enumeration headers. Their sources use `.c.g`; selected verified implementations are compiled in production. Plain `native class` imports externally owned declarations (for example Window) without overwriting them. `native implementation "Path/To/Header.h" class ...` instead regenerates the mapped declaration header while retaining native executable bodies. There is no header-copying/publishing step. See `PDLC/AGENTS.md` for output ownership and `Engine/AGENTS.md` for the implementation-migration workflow.
 - Documentation is built through custom template engine macros in `CMake/tools-template-engine.cmake`; outputs are under `.Website` and should not be treated as primary source.
-- For documentation structure, naming, or content changes, read `AGENTS/Documentation.md` first.
+- For documentation structure, naming, content, HTML/CSS templates, or visual changes anywhere in the repository (including individual modules), read `AGENTS/Documentation.md` first.
 - Useful docs: `README.md`, `building-under-windows-11-visual-studio-community-2022.md`, `building-under-linux.md`, `Documentation/Arcadia/roadmap.html.te`, and `Documentation/Specifications/*`.
 - Roadmap pages are useful but may be stale; active entries mention PDLC parser iteration, Ring2 immutable set/map work, and CI/CD tests.
 
