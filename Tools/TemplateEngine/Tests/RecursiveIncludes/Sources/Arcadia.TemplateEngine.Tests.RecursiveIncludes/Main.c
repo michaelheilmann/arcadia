@@ -36,7 +36,6 @@ test_1_1
   context->sourceFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-1/1.t"));
   context->targetFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-1/1.txt"));
   context->dependenciesFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-1/1.txt.dependencies"));
-  context->environmentFilePath = NULL;
 
   context->stack = (Arcadia_Stack*)Arcadia_ArrayStack_create(thread);
   context->targetBuffer = Arcadia_ByteArrayBuilder_create(thread);
@@ -68,7 +67,6 @@ test_1_2_1
   context->sourceFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-1/1.t"));
   context->targetFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-1/1.txt"));
   context->dependenciesFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-1/1.txt.dependencies"));
-  context->environmentFilePath = NULL;
 
   context->stack = (Arcadia_Stack*)Arcadia_ArrayStack_create(thread);
   context->targetBuffer = Arcadia_ByteArrayBuilder_create(thread);
@@ -99,7 +97,6 @@ test_1_2_3_1
   context->sourceFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-3-1/1.t"));
   context->targetFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-3-1/1.txt"));
   context->dependenciesFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-3-1/1.txt.dependencies"));
-  context->environmentFilePath = NULL;
 
   context->stack = (Arcadia_Stack*)Arcadia_ArrayStack_create(thread);
   context->targetBuffer = Arcadia_ByteArrayBuilder_create(thread);
@@ -131,7 +128,6 @@ test_1_2_3_2
   context->sourceFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-3-2/1.t"));
   context->targetFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-3-2/1.txt"));
   context->dependenciesFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"1-2-3-2/1.txt.dependencies"));
-  context->environmentFilePath = NULL;
 
   context->stack = (Arcadia_Stack*)Arcadia_ArrayStack_create(thread);
   context->targetBuffer = Arcadia_ByteArrayBuilder_create(thread);

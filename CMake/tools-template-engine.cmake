@@ -17,7 +17,7 @@
 # Invoke the template engine with the following arguments.
 # - `--source="${sourceFile}"`
 # - `--target="${targetFile}"`
-# - `--environment="${environmentFile}"`
+# - Zero or more `--environment="<path>"` arguments, in order.
 #
 # Furthermore
 # - `${target}` is a target to which `${targetFile}` is added as a dependency to.
@@ -82,7 +82,7 @@ macro(EndTemplateEngine)
     foreach (i RANGE ${l})
       list(GET ${target}.templateEngine.sources ${i} sourceFile)
       list(GET ${target}.templateEngine.targets ${i} targetFile)
-      list(GET ${target}.templateEngine.environments ${i} environmentFile)
+      set(environmentFiles "${${target}.templateEngine.environments.${i}}")
 
       cmake_path(IS_ABSOLUTE sourceFile isAbsolute)
       if (NOT isAbsolute)
@@ -94,10 +94,14 @@ macro(EndTemplateEngine)
         message(FATAL_ERROR "target file path is not absolute")
       endif()
 
-      cmake_path(IS_ABSOLUTE environmentFile isAbsolute)
-      if (NOT isAbsolute)
-        message(FATAL_ERROR "environment file path is not absolute")
-      endif()
+      set(environmentArguments "")
+      foreach(environmentFile IN LISTS environmentFiles)
+        cmake_path(IS_ABSOLUTE environmentFile isAbsolute)
+        if(NOT isAbsolute)
+          message(FATAL_ERROR "environment file path is not absolute")
+        endif()
+        list(APPEND environmentArguments "--environment=\"${environmentFile}\"")
+      endforeach()
 
       # Compute the path of the dependencies file from the source file.
       set(dependenciesFile "${sourceFile}")
@@ -113,12 +117,12 @@ macro(EndTemplateEngine)
 
       # One custom command per output preserves independent incremental rebuilds.
       add_custom_command(OUTPUT ${targetFile}
-                         COMMAND $<TARGET_FILE:${MyProjectName}.TemplateEngine.CLI> --source="${sourceFile}" --target="${targetFile}" --environment="${environmentFile}" --dependencies="${dependenciesFile}"
+                         COMMAND $<TARGET_FILE:${MyProjectName}.TemplateEngine.CLI> --source="${sourceFile}" --target="${targetFile}" ${environmentArguments} --dependencies="${dependenciesFile}"
                          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
                          VERBATIM
                          DEPFILE "${dependenciesFile}"
-                         COMMENT "${sourceFile} / ${environmentFile} => ${targetFile} / ${dependenciesFile}"
-                         DEPENDS ${MyProjectName}.TemplateEngine.CLI ${sourceFile} ${environmentFile})
+                         COMMENT "${sourceFile} / ${environmentFiles} => ${targetFile} / ${dependenciesFile}"
+                         DEPENDS ${MyProjectName}.TemplateEngine.CLI ${sourceFile} ${environmentFiles})
       set_source_files_properties(${targetFile} PROPERTIES GENERATED 1)
       list(APPEND templateEngineOutputs "${targetFile}")
     endforeach()
@@ -148,17 +152,18 @@ macro(EndTemplateEngine)
 
 endmacro()
 
-macro(OnTemplateEngine sourceFile targetFile environmentFile)
+macro(OnTemplateEngine sourceFile targetFile)
 
-  if(NOT ${ARGC} EQUAL 3)
+  if(${ARGC} LESS 2)
     message(FATAL_ERROR "OnTemplateEngine: invalid number of arguments")
   endif()
 
   list(GET g_templateEngineTargets -1 target)
 
 
-  list(APPEND ${target}.templateEngine.sources ${sourceFile})
-  list(APPEND ${target}.templateEngine.targets ${targetFile})
-  list(APPEND ${target}.templateEngine.environments ${environmentFile})
+  list(LENGTH ${target}.templateEngine.sources environmentIndex)
+  list(APPEND ${target}.templateEngine.sources "${sourceFile}")
+  list(APPEND ${target}.templateEngine.targets "${targetFile}")
+  set(${target}.templateEngine.environments.${environmentIndex} "${ARGN}")
 
 endmacro()

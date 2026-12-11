@@ -44,8 +44,8 @@ struct Context {
   Arcadia_FilePath* sourceFilePath;
   /// The target file path.
   Arcadia_FilePath* targetFilePath;
-  /// The environment file path.
-  Arcadia_FilePath* environmentFilePath;
+  /// The environment file paths, in command-line order.
+  Arcadia_List* environmentFilePaths;
 
   Arcadia_FilePath* dependenciesFilePath;
   Arcadia_FilePath* logFilePath;

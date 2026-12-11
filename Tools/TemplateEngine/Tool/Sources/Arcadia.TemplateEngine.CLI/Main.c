@@ -47,7 +47,7 @@ help
   Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"  Path must be enclosed by double quotes      \n");
 
   Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"--environment=<path to environment file>      \n");
-  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"  optional. The path to the environment file. \n");
+  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"  optional, repeatable; later files take precedence. \n");
   Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"  Path must be enclosed by double quotes      \n");
 
 
@@ -119,7 +119,6 @@ main1
   Arcadia_BooleanValue showHelp = Arcadia_BooleanValue_False;
   Arcadia_Value sourceFileValue = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void),
                 targetFileValue = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void),
-                environmentFileValue = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void),
                 dependenciesFileValue = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void),
                 logFileValue = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
 
@@ -129,6 +128,11 @@ main1
   }
   Arcadia_List* arguments = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_List_getType(thread));
   Arcadia_ValueStack_popValues(thread, 2);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)arguments);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)context);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)log);
+  Arcadia_List* environmentFileValues = (Arcadia_List*)Arcadia_ArrayList_create(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)environmentFileValues);
 
   for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)arguments); i < n; ++i) {
     Arcadia_String* argumentString = (Arcadia_String*)Arcadia_List_getObjectReferenceValueAt(thread, arguments, i);
@@ -151,7 +155,7 @@ main1
       if (!argument->value) {
         Arcadia_CommandLine_raiseNoValueError(thread, argument->name, log);
       }
-      Arcadia_Value_setObjectReferenceValue(&environmentFileValue, argument->value);
+      Arcadia_List_insertBackObjectReferenceValue(thread, environmentFileValues, argument->value);
     } else if (Arcadia_String_isEqualTo_pn(thread, argument->name, u8"dependencies", sizeof(u8"dependencies") - 1)) {
       if (!argument->value) {
         Arcadia_CommandLine_raiseNoValueError(thread, argument->name, log);
@@ -181,7 +185,6 @@ main1
 
   Arcadia_FilePath* sourceFilePath = NULL,
                   * targetFilePath = NULL,
-                  * environmentFilePath = NULL,
                   * dependenciesFilePath = NULL;
 
   // `source` is required
@@ -220,42 +223,34 @@ main1
     Arcadia_Thread_popJumpTarget(thread);
     Arcadia_CommandLine_fileNotFoundError(thread, (Arcadia_String*)Arcadia_ArgumentsValidation_getObjectReferenceValue(thread, &dependenciesFileValue, _Arcadia_String_getType(thread)));
   }
-  // `environment` is optional.
-  if (!Arcadia_Value_isVoidValue(&environmentFileValue)) {
-    Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
-    if (Arcadia_JumpTarget_save(&jumpTarget)) {
-      environmentFilePath = Arcadia_FilePath_parseNative(thread, Arcadia_ArgumentsValidation_getObjectReferenceValue(thread, &environmentFileValue, _Arcadia_String_getType(thread)));
-      Arcadia_Thread_popJumpTarget(thread);
-    } else {
-      Arcadia_Thread_popJumpTarget(thread);
-      Arcadia_CommandLine_fileNotFoundError(thread, (Arcadia_String*)Arcadia_ArgumentsValidation_getObjectReferenceValue(thread, &environmentFileValue, _Arcadia_String_getType(thread)));
-    }
-  }
+  context->targetFilePath = targetFilePath;
+  context->sourceFilePath = sourceFilePath;
+  context->dependenciesFilePath = dependenciesFilePath;
 
   Arcadia_FileSystem* fileSystem = Arcadia_FileSystem_getOrCreate(thread);
-  Environment* environment = NULL;
-  if (environmentFilePath) {
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)fileSystem);
+  for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)environmentFileValues); i < n; ++i) {
+    Arcadia_String* path = (Arcadia_String*)Arcadia_List_getObjectReferenceValueAt(thread, environmentFileValues, i);
     Arcadia_String* environmentString = NULL;
     Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
     if (Arcadia_JumpTarget_save(&jumpTarget)) {
+      Arcadia_FilePath* environmentFilePath = Arcadia_FilePath_parseNative(thread, path);
+      Arcadia_List_insertBackObjectReferenceValue(thread, context->environmentFilePaths, (Arcadia_Object*)environmentFilePath);
       environmentString = Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(Arcadia_FileSystem_getFileContents(thread, fileSystem, environmentFilePath)));
       Arcadia_Thread_popJumpTarget(thread);
     } else {
       Arcadia_Thread_popJumpTarget(thread);
-      Arcadia_CommandLine_fileNotFoundError(thread, (Arcadia_String*)Arcadia_ArgumentsValidation_getObjectReferenceValue(thread, &environmentFileValue, _Arcadia_String_getType(thread)));
-      Arcadia_Thread_jump(thread);
+      Arcadia_CommandLine_fileNotFoundError(thread, path);
     }
-    environment = Environment_loadString(thread, environmentString);
-  } else {
-    environment = Environment_create(thread, NULL);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)environmentString);
+    Environment* environment = Environment_loadString(thread, environmentString);
+    environment->enclosing = context->environment;
+    context->environment = environment;
+    Arcadia_ValueStack_popValues(thread, 1);
   }
-  context->targetFilePath = targetFilePath;
-  context->sourceFilePath = sourceFilePath;
-  context->environmentFilePath = environmentFilePath;
-  context->dependenciesFilePath = dependenciesFilePath;
-
-  environment->enclosing = context->environment;
-  context->environment = environment;
+  if (Arcadia_Collection_isEmpty(thread, (Arcadia_Collection*)environmentFileValues)) {
+    context->environment = Environment_create(thread, context->environment);
+  }
 
   Arcadia_BooleanValue failed = Arcadia_BooleanValue_False;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
@@ -270,6 +265,7 @@ main1
   }
   Arcadia_Languages_Diagnostics_emit(thread, context->diagnostics);
   failed |= Arcadia_Languages_Diagnostics_hasErrors(thread, context->diagnostics);
+  Arcadia_ValueStack_popValues(thread, 5);
   if (failed) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);

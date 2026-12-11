@@ -27,7 +27,7 @@
 - Build documentation with the repository's template engine unless local documentation already uses another checked-in mechanism.
 - Treat `Tools/TemplateEngine` as the source of the Arcadia Template Engine. It provides the `${MyProjectName}.TemplateEngine` library and the `${MyProjectName}.TemplateEngine.CLI` executable.
 - Wire generated documentation through `CMake/tools-template-engine.cmake` with `BeginTemplateEngine`, `OnTemplateEngine`, and `EndTemplateEngine`.
-- Pass a `.te` template file, an output path under `.Website`, and an environment file such as `website.env` to `OnTemplateEngine`.
+- Pass a `.te` template file, an output path under `.Website`, and zero or more environment files such as `website.env` to `OnTemplateEngine`.
 - Use template includes such as `@{include("header.i")}` to compose pages from checked-in fragments. Template include paths must be absolute or relative to the Arcadia Template Engine process working directory; they are not relative to the file containing the include.
 - Keep included fragments beside the document they support unless they are intentionally shared, but make their include paths valid for the template engine working directory used by CMake.
 - Put generated documentation outputs under `.Website`; do not edit generated output as primary source.
