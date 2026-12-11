@@ -2,6 +2,8 @@
 
 This folder contains the source for Arcadia's generated static website and project specifications. Most files are template-engine inputs rather than final output. Generated pages are written under `.Website` by CMake template-engine targets.
 
+Follow the repository-wide [documentation guidelines](../AGENTS/Documentation.md), including the shared HTML and CSS template architecture. This file supplements those rules with directory-specific guidance.
+
 ## Build Model
 
 - `Documentation/CMakeLists.txt` owns all documentation subdirectory wiring. There is currently no `Documentation/Specifications/CMakeLists.txt`.
@@ -70,5 +72,5 @@ This folder contains the source for Arcadia's generated static website and proje
 - When adding a static binary asset that must appear under `.Website`, add explicit CMake copy/generation wiring; do not assume entire source directories are copied.
 - Keep generated website output under `.Website` only when repository convention expects the published site to stay in sync; keep unrelated transient build artifacts out of source control.
 - Several static pages have hard-coded sitemap `lastmod` dates and canonical URLs. Update these manually when changing published content.
-- The template sources contain raw HTML and inline styles in places; preserve the existing local style unless doing a broader cleanup.
+- Preserve existing rendering during unrelated content edits. For new or changed styling, follow the repository-wide shared template and CSS architecture; do not extend legacy inline styles or local overrides merely for consistency with existing duplication. Consolidate them in the appropriate shared owner during scoped visual refactors.
 - Preserve the AGPL-3.0-or-later header style in new CMake files.
