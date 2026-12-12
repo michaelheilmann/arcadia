@@ -1,6 +1,6 @@
   </div>
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
 	    <li><a href="@{siteAddress}/Arcadia/Math/#Arcadia_Math_Matrix*x**">Arcadia_Math_Matrix*x**</a></li>
         <li><a href="@{siteAddress}/Arcadia/Math/#Arcadia_Math_Matrix*x**_setIdentity">Arcadia_Math_Matrix*x**_setIdentity</a></li>

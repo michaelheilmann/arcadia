@@ -268,3 +268,44 @@ body.my-error-page-1 {
     }
   }
 }
+
+/* Preserve the specification-owned shell and keep document source order. */
+@@media (max-width: 64rem) {
+  :where(html:not(:has(> head > link[rel="canonical"][href*="/specifications/"]))) body.my-content-page-1:where(:not(.specification)) {
+    & > header {
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: baseline;
+      overflow-wrap: anywhere;
+    }
+    & > main {
+      flex-direction: column;
+      box-sizing: border-box;
+      padding-inline: 1rem;
+      gap: 1rem;
+    }
+    & > main > div.left-column,
+    & > main > div.center-column,
+    & > main > div.right-column {
+      width: auto;
+      min-width: 0;
+      flex-grow: 0;
+    }
+    & > main > .left-column:empty,
+    & > main > .right-column:empty,
+    & > main > .right-column:has(> nav:only-child > ul:only-child:not(:has(li))) {
+      display: none;
+    }
+    & > footer {
+      flex-direction: column;
+      gap: 1rem;
+      & > div.left-column,
+      & > div.center-column,
+      & > div.right-column {
+        min-width: 0;
+        padding-inline: 1rem;
+        align-items: flex-start;
+      }
+    }
+  }
+}

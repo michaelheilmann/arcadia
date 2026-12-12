@@ -43,3 +43,68 @@ body.my-content-page-1 div.right-column nav a {
 
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+
+/* Keep a fallback contents link when scripting is unavailable. */
+body.my-content-page-1 > header > .contents-jump {
+  display: none;
+}
+
+@@media (max-width: 64rem) {
+  :where(html:not(:has(> head > link[rel="canonical"][href*="/specifications/"]))) body.my-content-page-1:where(:not(.specification)) {
+    & > header > .contents-jump {
+      display: inline;
+      text-decoration: underline;
+    }
+    & > header > .contents-jump[hidden] {
+      display: none;
+    }
+    & > main > .contents-panel {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      border: 1px solid currentColor;
+      padding: 0.75rem;
+    }
+    & > main > .contents-panel > summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    & > main > .contents-panel > nav {
+      margin-top: 1rem;
+    }
+    & > main > .contents-panel > nav a {
+      text-decoration: none;
+    }
+    & > main > .contents-panel > nav a:hover {
+      text-decoration: underline;
+    }
+    & > main > .center-column,
+    & > main > .right-column {
+      overflow-wrap: anywhere;
+    }
+    & > main > .center-column pre {
+      box-sizing: border-box;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-wrap: normal;
+    }
+    & > main > .center-column :is(img, video) {
+      max-width: 100%;
+      height: auto;
+    }
+    & > main > .center-column mjx-container[display="true"] {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overflow-wrap: normal;
+    }
+    & > main > .center-column table {
+      max-width: 100%;
+    }
+    & > main > .right-column nav {
+      border-top: 1px solid;
+    }
+    & > main > .right-column nav a:hover {
+      text-decoration: underline;
+    }
+  }
+}

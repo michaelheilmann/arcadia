@@ -56,6 +56,62 @@
     <div>
     <a href="https://michaelheilmann.com/">Home</a>
     </div>
+    <a class="contents-jump" href="#page-contents">On this page</a>
+<script>
+  // Move the existing navigation, rather than duplicate its links or IDs.
+  // Without scripting, the original sidebar and jump link remain usable.
+  document.addEventListener("DOMContentLoaded", function () {
+    const nav = document.getElementById("page-contents");
+    const jump = document.querySelector("body > header > .contents-jump");
+    if (!nav || !jump) {
+      return;
+    }
+    const sidebar = nav.parentElement;
+    const main = sidebar.parentElement;
+    const center = main.querySelector(":scope > .center-column");
+    if (!center) {
+      return;
+    }
+    const narrow = window.matchMedia("(max-width: 64rem)");
+    const panel = document.createElement("details");
+    panel.className = "contents-panel";
+    const summary = document.createElement("summary");
+    summary.textContent = "On this page";
+    panel.append(summary);
+
+    function updateContentsLayout() {
+      const active = document.activeElement;
+      if (narrow.matches) {
+        if (panel.parentElement !== main) {
+          panel.open = nav.contains(active);
+          main.insertBefore(panel, center);
+          panel.append(nav);
+          if (nav.contains(active)) {
+            active.focus({preventScroll: true});
+          } else if (active === jump) {
+            summary.focus({preventScroll: true});
+          }
+        }
+        jump.hidden = true;
+      } else {
+        if (panel.parentElement === main) {
+          sidebar.append(nav);
+          panel.remove();
+          if (nav.contains(active)) {
+            active.focus({preventScroll: true});
+          } else if (active === summary) {
+            nav.focus({preventScroll: true});
+          }
+        }
+        jump.hidden = false;
+      }
+    }
+
+    narrow.addEventListener("change", updateContentsLayout);
+    updateContentsLayout();
+  });
+</script>
+
   </header>
 <main>
   <div class="left-column"></div>
@@ -2161,7 +2217,7 @@ suppression. Do not connect draft changes to the slider.</p>
 
   </div>
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
         <li><a href="#Arcadia_Engine_UI_TextInputNode">[MIL] Arcadia.Engine.UI.TextInputNode</a></li>
         <li><a href="#Arcadia_Engine_UI_TextEditState">[MIL] Arcadia.Engine.UI.TextEditState</a></li>

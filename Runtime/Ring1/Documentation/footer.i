@@ -1,5 +1,5 @@
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
         <li>Foundational types</li>
 

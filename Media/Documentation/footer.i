@@ -1,6 +1,6 @@
   </div>
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
         <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer">Arcadia_Media_PixelBuffer</a></li>
         <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_create">Arcadia_Media_PixelBuffer_create</a></li>
