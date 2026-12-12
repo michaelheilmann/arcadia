@@ -13,7 +13,12 @@ body.my-subindex-page-1 header a {
 }
 
 
-body.my-index-page-1 footer p, a {
+body.my-index-page-1 header a,
+body.my-index-page-1 div.entries a,
+body.my-index-page-1 footer p,
+body.my-index-page-1 footer a,
+body.my-content-page-1 footer a,
+body.my-error-page-1 footer a {
   text-decoration: none;
   font-size: var(--default-font-size);
 }
