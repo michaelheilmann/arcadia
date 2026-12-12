@@ -20,6 +20,7 @@
 #include "Arcadia/Ring1/_defineScalarType.h"
 #include "Arcadia/Ring1/Include.h"
 #include "Arcadia/Ring1/Numerics/FixedIntegerEquality.h"
+#include "Arcadia/Ring1/Numerics/RealValueSemantics.h"
 
 static void
 add
@@ -208,6 +209,10 @@ isEqualTo
   BINARY_OPERATION();
   if (Arcadia_Value_isInteger32Value(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getInteger32Value(&x) == Arcadia_Value_getInteger32Value(&y));
+  } else if (Arcadia_Value_isReal32Value(&y)) {
+    Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_real32EqualInteger(thread, Arcadia_Value_getReal32Value(&y), &x));
+  } else if (Arcadia_Value_isReal64Value(&y)) {
+    Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_real64EqualInteger(thread, Arcadia_Value_getReal64Value(&y), &x));
   } else {
     Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_fixedIntegerEqualSigned(Arcadia_Value_getInteger32Value(&x), &y));
   }
@@ -361,6 +366,10 @@ isNotEqualTo
   BINARY_OPERATION();
   if (Arcadia_Value_isInteger32Value(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getInteger32Value(&x) != Arcadia_Value_getInteger32Value(&y));
+  } else if (Arcadia_Value_isReal32Value(&y)) {
+    Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_real32EqualInteger(thread, Arcadia_Value_getReal32Value(&y), &x));
+  } else if (Arcadia_Value_isReal64Value(&y)) {
+    Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_real64EqualInteger(thread, Arcadia_Value_getReal64Value(&y), &x));
   } else {
     Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_fixedIntegerEqualSigned(Arcadia_Value_getInteger32Value(&x), &y));
   }

@@ -173,6 +173,107 @@ runRealValueSemantics
   return Arcadia_Tests_safeExecute(&testRealValueSemantics) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+testIntegerRealEquality
+  (
+    Arcadia_Thread* thread
+  )
+{
+  // All nine integer types against both real types, in both operand directions.
+  Arcadia_Value integers[] = {
+    Arcadia_Value_makeInteger8Value(42),
+    Arcadia_Value_makeInteger16Value(42),
+    Arcadia_Value_makeInteger32Value(42),
+    Arcadia_Value_makeInteger64Value(42),
+    Arcadia_Value_makeNatural8Value(42),
+    Arcadia_Value_makeNatural16Value(42),
+    Arcadia_Value_makeNatural32Value(42),
+    Arcadia_Value_makeNatural64Value(42),
+    Arcadia_Value_makeSizeValue(42),
+  };
+  Arcadia_Value reals[] = {
+    Arcadia_Value_makeReal32Value(42.0f),
+    Arcadia_Value_makeReal64Value(42.0),
+    Arcadia_Value_makeReal32Value(42.5f),
+    Arcadia_Value_makeReal64Value(42.5),
+    real32FromBits(UINT32_C(0xff800001)),
+    real64FromBits(UINT64_C(0x7ff0000000000001)),
+    real32FromBits(UINT32_C(0x7f800000)),
+    real64FromBits(UINT64_C(0xfff0000000000000)),
+    real32FromBits(UINT32_C(0x00000001)),
+    real64FromBits(UINT64_C(0x0000000000000001)),
+  };
+  for (size_t i = 0; i < sizeof(integers) / sizeof(integers[0]); ++i) {
+    for (size_t j = 0; j < sizeof(reals) / sizeof(reals[0]); ++j) {
+      checkRealPair(thread, &integers[i], &reals[j], j < 2);
+      checkRealPair(thread, &reals[j], &integers[i], j < 2);
+    }
+  }
+  struct {
+    Arcadia_Value integer;
+    Arcadia_Value real;
+    Arcadia_BooleanValue equal;
+  } boundaries[] = {
+    { Arcadia_Value_makeInteger8Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeInteger8Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeInteger16Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeInteger16Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeInteger32Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeInteger32Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeInteger64Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeInteger64Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeNatural8Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeNatural8Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeNatural16Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeNatural16Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeNatural32Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeNatural32Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeNatural64Value(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeNatural64Value(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeSizeValue(0), real32FromBits(UINT32_C(0x80000000)), true },
+    { Arcadia_Value_makeSizeValue(0), real64FromBits(UINT64_C(0x8000000000000000)), true },
+    { Arcadia_Value_makeInteger32Value(16777216), Arcadia_Value_makeReal32Value(16777216.0f), true },
+    { Arcadia_Value_makeInteger32Value(16777217), Arcadia_Value_makeReal32Value(16777216.0f), false },
+    { Arcadia_Value_makeNatural32Value(UINT32_MAX), Arcadia_Value_makeReal64Value(4294967295.0), true },
+    { Arcadia_Value_makeNatural32Value(UINT32_MAX), Arcadia_Value_makeReal32Value(4294967296.0f), false },
+    { Arcadia_Value_makeInteger64Value(INT64_C(9007199254740992)), Arcadia_Value_makeReal64Value(9007199254740992.0), true },
+    { Arcadia_Value_makeInteger64Value(INT64_C(9007199254740993)), Arcadia_Value_makeReal64Value(9007199254740992.0), false },
+    { Arcadia_Value_makeInteger64Value(INT64_MIN), Arcadia_Value_makeReal64Value(-9223372036854775808.0), true },
+    { Arcadia_Value_makeInteger64Value(INT64_MIN), Arcadia_Value_makeReal32Value(-9223372036854775808.0f), true },
+    { Arcadia_Value_makeInteger64Value(INT64_MAX), Arcadia_Value_makeReal64Value(9223372036854775808.0), false },
+    { Arcadia_Value_makeNatural64Value(UINT64_C(1) << 63), Arcadia_Value_makeReal64Value(9223372036854775808.0), true },
+    { Arcadia_Value_makeNatural64Value(UINT64_C(1) << 63), Arcadia_Value_makeReal64Value(-9223372036854775808.0), false },
+    { Arcadia_Value_makeNatural64Value(UINT64_MAX), Arcadia_Value_makeReal64Value(18446744073709551616.0), false },
+    { Arcadia_Value_makeNatural64Value(UINT64_MAX - UINT64_C(2047)), real64FromBits(UINT64_C(0x43efffffffffffff)), true },
+    { Arcadia_Value_makeNatural64Value(UINT64_MAX), real64FromBits(UINT64_C(0x43efffffffffffff)), false },
+    { Arcadia_Value_makeInteger64Value(-42), Arcadia_Value_makeReal32Value(-42.0f), true },
+    { Arcadia_Value_makeInteger64Value(-42), Arcadia_Value_makeReal64Value(-42.5), false },
+    { Arcadia_Value_makeNatural64Value(42), Arcadia_Value_makeReal64Value(-42.0), false },
+    { Arcadia_Value_makeNatural64Value(0), Arcadia_Value_makeReal64Value(18446744073709551616.0), false },
+    { Arcadia_Value_makeSizeValue(SIZE_MAX), Arcadia_Value_makeReal64Value(18446744073709551616.0), false },
+#if SIZE_MAX == UINT32_MAX
+    { Arcadia_Value_makeSizeValue(SIZE_MAX), Arcadia_Value_makeReal64Value(4294967295.0), true },
+    { Arcadia_Value_makeSizeValue(SIZE_MAX), Arcadia_Value_makeReal64Value(4294967296.0), false },
+#else
+    { Arcadia_Value_makeSizeValue((Arcadia_SizeValue)(UINT64_MAX - UINT64_C(2047))), real64FromBits(UINT64_C(0x43efffffffffffff)), true },
+    { Arcadia_Value_makeSizeValue(SIZE_MAX), real64FromBits(UINT64_C(0x43efffffffffffff)), false },
+#endif
+  };
+  for (size_t i = 0; i < sizeof(boundaries) / sizeof(boundaries[0]); ++i) {
+    checkRealPair(thread, &boundaries[i].integer, &boundaries[i].real, boundaries[i].equal);
+    checkRealPair(thread, &boundaries[i].real, &boundaries[i].integer, boundaries[i].equal);
+  }
+}
+
+static int
+runIntegerRealEquality
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testIntegerRealEquality) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -184,6 +285,7 @@ main
     { "Real32", &runReal32 },
     { "Real64", &runReal64 },
     { "RealValueSemantics", &runRealValueSemantics },
+    { "IntegerRealEquality", &runIntegerRealEquality },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }
