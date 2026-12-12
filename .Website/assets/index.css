@@ -508,9 +508,6 @@ body.my-index-page-1 div.topic {
   margin-top: 16px;
   margin-bottom: 16px;
   width: calc(100%/3);
-}
-
-body.my-index-page-1 div.topic {
   padding-top: 1rem;
   padding-bottom: 1rem;
   justify-content: flex-start;
