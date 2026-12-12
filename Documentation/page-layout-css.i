@@ -73,7 +73,7 @@ body.my-content-page-1 {
   }
 }
 
-body.my-error-page-1 ul li, body.my-content-page-1 ol li {
+body.my-content-page-1 ol li {
   margin-left: 1rem;
 }
 
@@ -137,26 +137,6 @@ body.my-index-page-1 {
       width: 52vw;
     }
   }
-  & footer {
-    flex-grow: 0;
-    display: flex;
-    flex-direction: row;
-    padding-bottom: 2rem;
-    & div.left-column {
-      flex-grow:0;
-      padding-left: 2rem;
-      padding-right: 2rem;
-    }
-    & div.center-column {
-      flex-grow: 1;
-    }
-    & div.right-column {
-      flex-grow: 0;
-      display: flex;
-      flex-direction: column;
-      padding-right: 2rem;
-    }
-  }
 }
 
 /* 2026 <subindex page> */
@@ -196,6 +176,11 @@ body.my-error-page-1 {
       width: 24vw;
     }
   }
+}
+
+body.my-index-page-1,
+body.my-content-page-1,
+body.my-error-page-1 {
   & footer {
     flex-grow: 0;
     display: flex;
