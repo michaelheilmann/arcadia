@@ -64,3 +64,17 @@ body.my-index-page-1 ul.news-latest {
     flex-grow: 1;
   }
 }
+
+@@media (max-width: 64rem) {
+  body.my-index-page-1 div.news-band {
+    padding-inline: 1rem;
+    overflow-wrap: anywhere;
+  }
+  body.my-index-page-1 ul.news-latest > li {
+    flex-direction: column;
+    gap: 0.25rem;
+    & > a {
+      flex-basis: auto;
+    }
+  }
+}

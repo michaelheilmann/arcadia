@@ -227,3 +227,44 @@ body.my-error-page-1 {
     }
   }
 }
+
+/* Stack landing-page regions in document order on narrow viewports. */
+@@media (max-width: 64rem) {
+  body.my-index-page-1 {
+    & > header,
+    & > main {
+      flex-direction: column;
+    }
+    & > header > .center-column:empty {
+      display: none;
+    }
+    & > header > .right-column {
+      padding: 0 1rem 1rem;
+      & nav {
+        margin: 0;
+      }
+    }
+    & > header > div,
+    & > main > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    & > main > div.left-column,
+    & > main > div.center-column,
+    & > main > div.right-column {
+      width: auto;
+      flex-grow: 0;
+    }
+    & > footer {
+      flex-direction: column;
+      gap: 1rem;
+      & > div.left-column,
+      & > div.center-column,
+      & > div.right-column {
+        min-width: 0;
+        padding-inline: 1rem;
+        align-items: flex-start;
+      }
+    }
+  }
+}
