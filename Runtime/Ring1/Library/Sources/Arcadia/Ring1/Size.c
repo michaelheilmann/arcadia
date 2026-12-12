@@ -19,6 +19,7 @@
 
 #include "Arcadia/Ring1/_defineScalarType.h"
 #include "Arcadia/Ring1/Include.h"
+#include "Arcadia/Ring1/Numerics/FixedIntegerEquality.h"
 
 static void
 add
@@ -236,23 +237,8 @@ isEqualTo
   BINARY_OPERATION();
   if (Arcadia_Value_isSizeValue(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) == Arcadia_Value_getSizeValue(&y));
-  } else if (Arcadia_Value_isNatural8Value(&y)) {
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum >= Arcadia_Natural8Value_Maximum, "environment not (yet) supported");
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) == (Arcadia_SizeValue)Arcadia_Value_getNatural8Value(&y));
-  } else if (Arcadia_Value_isNatural16Value(&y)) {
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum >= Arcadia_Natural16Value_Maximum, "environment not (yet) supported");
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) == (Arcadia_SizeValue)Arcadia_Value_getNatural16Value(&y));
-  } else if (Arcadia_Value_isNatural32Value(&y)) {
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum >= Arcadia_Natural32Value_Maximum, "environment not (yet) supported");
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) == (Arcadia_SizeValue)Arcadia_Value_getNatural32Value(&y));
-  } else if (Arcadia_Value_isNatural64Value(&y)) {
-  #if Arcadia_SizeValue_Maximum < Arcadia_Natural64Value_Maximum
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Natural64Value)Arcadia_Value_getSizeValue(&x) == Arcadia_Value_getNatural64Value(&y));
-  #else
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) == (Arcadia_SizeValue)Arcadia_Value_getNatural64Value(&y));
-  #endif
   } else {
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
+    Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_fixedIntegerEqualUnsigned(Arcadia_Value_getSizeValue(&x), &y));
   }
 }
 
@@ -450,23 +436,8 @@ isNotEqualTo
   BINARY_OPERATION();
   if (Arcadia_Value_isSizeValue(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) != Arcadia_Value_getSizeValue(&y));
-  } else if (Arcadia_Value_isNatural8Value(&y)) {
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum >= Arcadia_Natural8Value_Maximum, "environment not (yet) supported");
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) != (Arcadia_SizeValue)Arcadia_Value_getNatural8Value(&y));
-  } else if (Arcadia_Value_isNatural16Value(&y)) {
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum >= Arcadia_Natural16Value_Maximum, "environment not (yet) supported");
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) != (Arcadia_SizeValue)Arcadia_Value_getNatural16Value(&y));
-  } else if (Arcadia_Value_isNatural32Value(&y)) {
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum >= Arcadia_Natural32Value_Maximum, "environment not (yet) supported");
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) != (Arcadia_SizeValue)Arcadia_Value_getNatural32Value(&y));
-  } else if (Arcadia_Value_isNatural64Value(&y)) {
-  #if Arcadia_SizeValue_Maximum < Arcadia_Natural64Value_Maximum
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Natural64Value)Arcadia_Value_getSizeValue(&x) != Arcadia_Value_getNatural64Value(&y));
-  #else
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getSizeValue(&x) != (Arcadia_SizeValue)Arcadia_Value_getNatural64Value(&y));
-  #endif
   } else {
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_True);
+    Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_fixedIntegerEqualUnsigned(Arcadia_Value_getSizeValue(&x), &y));
   }
 }
 
