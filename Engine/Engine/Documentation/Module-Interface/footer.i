@@ -1,6 +1,6 @@
   </div>
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
         <li><a href="#Arcadia_Engine_UI_TextInputNode">[MIL] Arcadia.Engine.UI.TextInputNode</a></li>
         <li><a href="#Arcadia_Engine_UI_TextEditState">[MIL] Arcadia.Engine.UI.TextEditState</a></li>

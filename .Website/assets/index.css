@@ -409,6 +409,47 @@ body.my-error-page-1 {
   }
 }
 
+/* Preserve the specification-owned shell and keep document source order. */
+@media (max-width: 64rem) {
+  :where(html:not(:has(> head > link[rel="canonical"][href*="/specifications/"]))) body.my-content-page-1:where(:not(.specification)) {
+    & > header {
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: baseline;
+      overflow-wrap: anywhere;
+    }
+    & > main {
+      flex-direction: column;
+      box-sizing: border-box;
+      padding-inline: 1rem;
+      gap: 1rem;
+    }
+    & > main > div.left-column,
+    & > main > div.center-column,
+    & > main > div.right-column {
+      width: auto;
+      min-width: 0;
+      flex-grow: 0;
+    }
+    & > main > .left-column:empty,
+    & > main > .right-column:empty,
+    & > main > .right-column:has(> nav:only-child > ul:only-child:not(:has(li))) {
+      display: none;
+    }
+    & > footer {
+      flex-direction: column;
+      gap: 1rem;
+      & > div.left-column,
+      & > div.center-column,
+      & > div.right-column {
+        min-width: 0;
+        padding-inline: 1rem;
+        align-items: flex-start;
+      }
+    }
+  }
+}
+
 body.my-index-page-1,
 body.my-error-page-1,
 body.my-content-page-1 {
@@ -454,6 +495,72 @@ body.my-content-page-1 div.right-column nav a {
 
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+
+/* Keep a fallback contents link when scripting is unavailable. */
+body.my-content-page-1 > header > .contents-jump {
+  display: none;
+}
+
+@media (max-width: 64rem) {
+  :where(html:not(:has(> head > link[rel="canonical"][href*="/specifications/"]))) body.my-content-page-1:where(:not(.specification)) {
+    & > header > .contents-jump {
+      display: inline;
+      text-decoration: underline;
+    }
+    & > header > .contents-jump[hidden] {
+      display: none;
+    }
+    & > main > .contents-panel {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      border: 1px solid currentColor;
+      padding: 0.75rem;
+    }
+    & > main > .contents-panel > summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    & > main > .contents-panel > nav {
+      margin-top: 1rem;
+    }
+    & > main > .contents-panel > nav a {
+      text-decoration: none;
+    }
+    & > main > .contents-panel > nav a:hover {
+      text-decoration: underline;
+    }
+    & > main > .center-column,
+    & > main > .right-column {
+      overflow-wrap: anywhere;
+    }
+    & > main > .center-column pre {
+      box-sizing: border-box;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-wrap: normal;
+    }
+    & > main > .center-column :is(img, video) {
+      max-width: 100%;
+      height: auto;
+    }
+    & > main > .center-column mjx-container[display="true"] {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overflow-wrap: normal;
+    }
+    & > main > .center-column table {
+      max-width: 100%;
+    }
+    & > main > .right-column nav {
+      border-top: 1px solid;
+    }
+    & > main > .right-column nav a:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
 /* The following are used for index and subindex pages. */
 
 body.my-subindex-page-1 header {
@@ -653,6 +760,12 @@ body.my-index-page-1 ul.news-latest {
     & > a {
       flex-basis: auto;
     }
+  }
+}
+
+@media (max-width: 64rem) {
+  body.my-content-page-1 div.news-item {
+    flex-direction: column;
   }
 }
 

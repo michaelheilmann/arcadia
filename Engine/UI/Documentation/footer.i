@@ -1,6 +1,6 @@
   </div>
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
         <li><a href="#editable-inputs">Editable text and numeric inputs</a></li>
         <li><a href="@{siteAddress}/Arcadia/Engine/Module-Interface/#Arcadia_Engine_UI_TextInputNode">[MIL] Arcadia.Engine.UI.TextInputNode</a></li>

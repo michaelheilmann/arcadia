@@ -1,5 +1,5 @@
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
         @{include("ArrayList/include.index")}
         @{include("Collection/include.index")}
