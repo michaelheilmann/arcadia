@@ -21,9 +21,6 @@
  * For themting, we use "scoped CSS variables".
  */
 html.my-theme-1 {
-  --html-text-color: var(--black);
-  --html-background-color: var(--white);
-
   --header-link-color: var(--bright-blue);
   --header-text-color: var(--white);
   --header-background-color: var(--black);

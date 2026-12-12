@@ -1,12 +1,5 @@
 /* The following are used for index and subindex pages. */
 
-body.my-index-page-1 div.entries {
-  display:flex;
-  flex-direction:column;
-}
-
-
-
 body.my-subindex-page-1 header {
   background-color: var(--header-background-color);
   display: flex;
@@ -32,11 +25,6 @@ body.my-index-page-1 div.entries {
 
 div.banner {
   font-size: var(--h3-font-size);
-}
-
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-div.banner {
   flex-grow: 0;
   display: flex;
   flex-direction: column;
@@ -56,4 +44,3 @@ body.my-subindex-page-1 header div.navigation.breadcrumbs {
   padding-top: 2rem;
   padding-left: 2rem;
 }
-
