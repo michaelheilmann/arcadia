@@ -368,6 +368,47 @@ body.my-error-page-1 {
   }
 }
 
+/* Stack landing-page regions in document order on narrow viewports. */
+@media (max-width: 64rem) {
+  body.my-index-page-1 {
+    & > header,
+    & > main {
+      flex-direction: column;
+    }
+    & > header > .center-column:empty {
+      display: none;
+    }
+    & > header > .right-column {
+      padding: 0 1rem 1rem;
+      & nav {
+        margin: 0;
+      }
+    }
+    & > header > div,
+    & > main > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    & > main > div.left-column,
+    & > main > div.center-column,
+    & > main > div.right-column {
+      width: auto;
+      flex-grow: 0;
+    }
+    & > footer {
+      flex-direction: column;
+      gap: 1rem;
+      & > div.left-column,
+      & > div.center-column,
+      & > div.right-column {
+        min-width: 0;
+        padding-inline: 1rem;
+        align-items: flex-start;
+      }
+    }
+  }
+}
+
 body.my-index-page-1,
 body.my-error-page-1,
 body.my-content-page-1 {
@@ -453,7 +494,10 @@ div.banner {
 
 
 body.my-index-page-1 header div.right-column ul {
-  list-style: none;;
+  list-style: none;
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
 }
 
 body.my-index-page-1 header div.right-column ul li {
@@ -463,6 +507,20 @@ body.my-index-page-1 header div.right-column ul li {
 body.my-subindex-page-1 header div.navigation.breadcrumbs {
   padding-top: 2rem;
   padding-left: 2rem;
+}
+
+@media (max-width: 64rem) {
+  body.my-index-page-1 {
+    & > header > .banner {
+      padding: 1rem;
+    }
+    & > header > .right-column ul {
+      flex-wrap: wrap;
+    }
+  }
+  body.my-subindex-page-1 header div.navigation.breadcrumbs {
+    padding: 1rem 1rem 0;
+  }
 }
 
 /* Copyright (c) 2024-2025 Michael Heilmann. All rights reserved. */
@@ -501,6 +559,19 @@ body.my-index-page-1 div.topic {
   padding-top: 1rem;
   padding-bottom: 1rem;
   justify-content: flex-start;
+}
+
+@media (max-width: 64rem) {
+  body.my-index-page-1 > main > div.topic {
+    box-sizing: border-box;
+    width: auto;
+    margin: 0;
+    padding: 1rem;
+  }
+  body.my-index-page-1 > main > div.topic:not(:first-child) {
+    border-left: 0;
+    border-top: 1px solid;
+  }
 }
 
 
@@ -568,6 +639,20 @@ body.my-index-page-1 ul.news-latest {
 
   & > li > span {
     flex-grow: 1;
+  }
+}
+
+@media (max-width: 64rem) {
+  body.my-index-page-1 div.news-band {
+    padding-inline: 1rem;
+    overflow-wrap: anywhere;
+  }
+  body.my-index-page-1 ul.news-latest > li {
+    flex-direction: column;
+    gap: 0.25rem;
+    & > a {
+      flex-basis: auto;
+    }
   }
 }
 
