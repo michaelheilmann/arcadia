@@ -35,3 +35,16 @@ body.my-index-page-1 div.topic {
   padding-bottom: 1rem;
   justify-content: flex-start;
 }
+
+@@media (max-width: 64rem) {
+  body.my-index-page-1 > main > div.topic {
+    box-sizing: border-box;
+    width: auto;
+    margin: 0;
+    padding: 1rem;
+  }
+  body.my-index-page-1 > main > div.topic:not(:first-child) {
+    border-left: 0;
+    border-top: 1px solid;
+  }
+}

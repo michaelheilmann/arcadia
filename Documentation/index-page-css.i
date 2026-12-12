@@ -38,7 +38,10 @@ div.banner {
 
 
 body.my-index-page-1 header div.right-column ul {
-  list-style: none;;
+  list-style: none;
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
 }
 
 body.my-index-page-1 header div.right-column ul li {
@@ -48,4 +51,18 @@ body.my-index-page-1 header div.right-column ul li {
 body.my-subindex-page-1 header div.navigation.breadcrumbs {
   padding-top: 2rem;
   padding-left: 2rem;
+}
+
+@@media (max-width: 64rem) {
+  body.my-index-page-1 {
+    & > header > .banner {
+      padding: 1rem;
+    }
+    & > header > .right-column ul {
+      flex-wrap: wrap;
+    }
+  }
+  body.my-subindex-page-1 header div.navigation.breadcrumbs {
+    padding: 1rem 1rem 0;
+  }
 }
