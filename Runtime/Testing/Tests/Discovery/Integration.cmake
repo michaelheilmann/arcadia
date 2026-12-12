@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 4.5.1)
 if("${CONFIGURATION}" STREQUAL "")
   set(CONFIGURATION Debug)
 endif()
@@ -56,6 +56,23 @@ if(MULTI_CONFIG)
 endif()
 foreach(configuration IN LISTS configurations)
   run("${CMAKE_COMMAND}" --build "${build}" --config "${configuration}")
+  foreach(iteration RANGE 1 3)
+    run("${CTEST_COMMAND}" --test-dir "${build}" -C "${configuration}" -N)
+    run("${CTEST_COMMAND}" --test-dir "${build}" -C "${configuration}" --show-only=json-v1)
+  endforeach()
+  if(EXISTS "${build}/Testing/Isolated/${configuration}")
+    message(FATAL_ERROR "Listing created isolated workspaces")
+  endif()
+  run("${CTEST_COMMAND}" --test-dir "${build}" -C "${configuration}" -R "^Fixture.First$" --repeat until-fail:3 --output-on-failure)
+  file(GLOB workspaces "${build}/Testing/Isolated/${configuration}/w-*")
+  if(workspaces)
+    message(FATAL_ERROR "Successful repeated executions retained workspaces")
+  endif()
+  string(REGEX MATCHALL "Arcadia.Workspace.Setup.Fixture.First" setupRuns "${output}")
+  list(LENGTH setupRuns setupCount)
+  if(setupCount LESS 3)
+    message(FATAL_ERROR "Expected setup on each repetition: ${output}")
+  endif()
   run("${CTEST_COMMAND}" --test-dir "${build}" -C "${configuration}" --output-on-failure)
   if(NOT "${output}" MATCHES "100% tests passed" OR NOT "${output}" MATCHES "Skipped")
     message(FATAL_ERROR "Case execution/skip semantics were not preserved: ${output}")
@@ -63,6 +80,10 @@ foreach(configuration IN LISTS configurations)
   # The writer fixture is isolated by case/configuration/invocation. A second
   # parallel, randomized run must not see the previous output.txt files.
   run("${CTEST_COMMAND}" --test-dir "${build}" -C "${configuration}" -j 4 --schedule-random --output-on-failure)
+  file(GLOB workspaces "${build}/Testing/Isolated/${configuration}/w-*")
+  if(workspaces)
+    message(FATAL_ERROR "Successful or skipped executions retained workspaces")
+  endif()
 endforeach()
 # Exercise the real shared asset helper on a cold tree. Ninja rejects an ordinary
 # dependency on a missing destination directory even when the file copy creates

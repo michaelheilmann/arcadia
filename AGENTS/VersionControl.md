@@ -13,6 +13,16 @@
 - Before handover, rebase the working branch onto the latest `develop`, then verify that exactly one task commit remains ahead of `develop`.
 - Push the working branch so that the result is recoverable from GitHub, and document its branch, commit, and verification results in the corresponding Arcadia ALM issue.
 
+## Commit Message Requirements
+
+- Commit subjects must begin with `[#<issue-number>] ` followed by a concise, imperative description.
+- The subject must reflect the complete scope of the committed changes, not merely the original task description.
+- Substantial task commits must include a descriptive body summarizing significant changes, architectural decisions, and regression coverage.
+- When consolidating multiple changes or issues into one task commit, rewrite the commit message to reflect the entire resulting diff.
+- Before handover, review the final commit message against the actual committed changes.
+- Ensure that the commit message, pull request title and description, and primary ALM issue consistently describe the implemented scope.
+- Do not claim successful verification unless it has actually been performed.
+
 ## Pull Requests And Merges: Maintainer Only
 
 - AI agents must not create or submit pull requests (also called merge requests), including drafts.

@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 4.5.1)
 project(ArcadiaTemplateDepfileFixture LANGUAGES NONE)
 cmake_path(IS_PREFIX REPOSITORY_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}" NORMALIZE inCheckout)
 if(inCheckout)
@@ -28,8 +28,9 @@ set_property(TARGET Arcadia.TemplateEngine.CLI PROPERTY IMPORTED_LOCATION "${CLI
 set(inputs "${CMAKE_CURRENT_SOURCE_DIR}/Inputs")
 file(WRITE "${inputs}/main file.t" "@{include(\"Inputs/middle file.t\")}")
 file(WRITE "${inputs}/middle file.t" "@{include(\"Inputs/leaf file.t\")}")
-file(WRITE "${inputs}/leaf file.t" "leaf-v1\n")
-file(WRITE "${inputs}/environment.env" "{}\n")
+file(WRITE "${inputs}/leaf file.t" "leaf-v1\n@{shared}:@{override}:@{local}\n")
+file(WRITE "${inputs}/common environment.env" "{ shared : \"common\", override : \"old\" }\n")
+file(WRITE "${inputs}/local environment.env" "{ override : \"new\", local : \"local\" }\n")
 BeginTemplateEngine(Render "")
-OnTemplateEngine("${inputs}/main file.t" "${CMAKE_CURRENT_BINARY_DIR}/rendered.txt" "${inputs}/environment.env")
+OnTemplateEngine("${inputs}/main file.t" "${CMAKE_CURRENT_BINARY_DIR}/rendered.txt" "${inputs}/common environment.env" "${inputs}/local environment.env")
 EndTemplateEngine()

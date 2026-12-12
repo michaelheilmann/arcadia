@@ -5,7 +5,7 @@
 - Arcadia is a C/C++ CMake monorepo for a portable game creation and preservation environment.
 - The repo includes runtime libraries, language/compiler tooling, media and IO modules, engine abstractions/implementations, generated documentation, tests, and command-line tools.
 - Project goals from `README.md`: create games, provide games created with the environment, and preserve both long-term.
-- Trust executable files over prose when they disagree: `CMakeLists.txt`, `CMakePresets.json`, `CMake/all.cmake`, and `appveyor-*.yml`.
+- Trust executable files over prose when they disagree: `CMakeLists.txt`, `CMakePresets.json`, `CMake/all.cmake`, and `.github/workflows/*.yml`.
 - This file is the main agent-instruction file in the repo; also read topic-specific instructions under `AGENTS/` when they apply.
 - Invariant: `PDLC`, `PDLC.CLI`, `Runtime/ARMS`, `Runtime/Ring1`, `Runtime/Collections`, and `Runtime/FileSystem` production implementations remain hand-written C for now. Do not port these components to PDL or generate their production headers/bodies with PDLC. Do not include the compiler/CLI themselves as production regeneration modules. Opaque PDL imports of existing native APIs (such as Collections' native type declarations), PDL test fixtures, and generated-code tests remain allowed; these must not transfer implementation ownership to PDLC. Broad requests to "keep porting" do not override this restriction; changing it requires explicit maintainer approval. Existing self-generation artifacts are not an exception or permission to continue that work.
 - For C/C++ source code style, read `AGENTS/CxxSourceCodeStyle.md` and `AGENTS/CodingStandards.md`.
@@ -23,18 +23,18 @@
 
 ## Build And Test
 
-- Requires CMake 3.29+. Never configure a CMake binary/build tree in the source tree; build trees and downloaded dependencies must live outside the checkout. `CMake/all.cmake` rejects in-source builds. The intentional generated website output at source-root `.Website` is the sole exception, not permission for other build artifacts; see [AGENTS/Documentation.md](AGENTS/Documentation.md) and [Documentation/AGENTS.md](Documentation/AGENTS.md).
+- Requires CMake 4.5.1+. Never configure a CMake binary/build tree in the source tree; build trees and downloaded dependencies must live outside the checkout. `CMake/all.cmake` rejects in-source builds. The intentional generated website output at source-root `.Website` is the sole exception, not permission for other build artifacts; see [AGENTS/Documentation.md](AGENTS/Documentation.md) and [Documentation/AGENTS.md](Documentation/AGENTS.md).
 - All non-validation build trees live in a dedicated build root outside the checkout, one tree per architecture. Generic commands below use `<external-build-dir>`; substitute your own external directory. This workstation uses `C:/develop/Arcadia/Build/x64`, an example rather than a universal required path.
 - Windows presets exist only for Visual Studio 2022: `cmake --preset x64`, then `cmake --build --preset x64-debug` or another preset from `CMakePresets.json`.
 - For local Windows preset builds: `cmake -S . -B <external-build-dir> --preset x64`, then install dependencies only if missing (next rule), then `cmake --build <external-build-dir> --config Debug --target <target>` (target optional). Runnable workstation example: `cmake -S . -B C:/develop/Arcadia/Build/x64 --preset x64`, then `cmake --build C:/develop/Arcadia/Build/x64 --config Debug --target Arcadia.PDLC.CLI` once dependencies are present.
 - The expensive dependency download target `Arcadia.InstallDependencies` should be run only once per build tree, after the first configure/generate, and only when `<build>/.Dependencies` is missing.
   Check `<external-build-dir>/.Dependencies`; only if absent, run `cmake --build <external-build-dir> --target "Arcadia.InstallDependencies"`. Do not rerun it for normal rebuilds or CMake regeneration when dependencies exist.
 - For disposable validation builds, use an out-of-source directory under the platform's temporary directory. This workstation's Windows example is `C:/Users/Anwender/AppData/Local/Temp/opencode/arcadia-x64`; never place generated build files in the source tree.
-- Linux CI does not use presets: it explicitly configures an external Debug Ninja tree with OpenGL4/OpenAL enabled, builds with `cmake --build <build>`, and runs CTest with `--test-dir <build>`. See `appveyor-linux.yml` for the pinned minimum CMake requirement and separate runtime sanitizer tree.
+- Linux CI does not use presets: it explicitly configures an external Debug or Release Ninja tree with OpenGL4/OpenAL enabled, builds with `cmake --build <build>`, and runs CTest with `--test-dir <build>`. See `.github/workflows/linux-gcc.yml` for the minimum CMake requirement and separate Debug runtime sanitizer tree.
 - Run all tests from the build directory with `ctest`; for multi-config generators include `-C Debug` or the built configuration.
 - Run one focused test by CTest name, for example `ctest -C Debug -R Arcadia.Ring2.Tests.StringTests`.
 - `Documentation/Testing.md` covers discovery, labels/timeouts, code-77 skips, private fixture debugging, CI JUnit paths and the focused Linux sanitizer gate. Use executable `--list` or CTest JSON for the current inventory, not historical test counts.
-- Windows CI currently selects the generator with `cmake -G ${env:CMAKE_GENERATOR_NAME}` in `appveyor-windows.yml`; use the documented local preset commands above rather than assuming the CI invocation is a local build recipe.
+- Windows CI selects Visual Studio 2022 and the x64 or Win32 matrix architecture in `.github/workflows/windows-msvc.yml`; use the documented local preset commands above rather than assuming the CI invocation is a local build recipe.
 
 ## CMake Conventions
 
@@ -42,7 +42,7 @@
 - New libraries/tests should follow the local pattern: `set(this ${MyProjectName}.Area.Name)`, `BeginProduct(${this} library|test|executable)`, `OnSourceFile`, `OnHeaderFile`, `OnModuleDependency`, `EndProduct`.
 - `OnSourceFile` recognizes committed `.c.g` files as C. Register them normally; the `GENERATED` argument still means build-tree output location, not merely that a committed file was produced by PDLC. Temporary native migration references belong to their tests rather than HEADER_FILE_ONLY production entries. After a completed migration's gates pass, retire Native/Generated providers and keep one ordinary linked-library regression test; see the Engine migration workflow.
 - Source paths, generated configuration headers, header guards, and explicit source/header registration conventions are covered in `AGENTS/CxxSourceCodeStyle.md`.
-- `BeginProduct(... test)` automatically registers CTest cases for direct Testing consumers using test-time `--list` discovery; other tests and explicit `${this}.TestDiscovery FALSE` fallbacks retain one suite registration. Configure WorkingDirectory/TestArguments/TestEnvironment/TestProperties before EndProduct. Serial is the default; only audited TestParallelSafe suites opt in. TestIsolated writer cases get pristine per-case/configuration/session build-tree workspaces, including redirected temporary paths; CTest listing also stages these directories. See Runtime/Testing/Isolation.md. Ring1 LiteralTests uses the standard macros and is enabled by its parent like other maintained suites.
+- `BeginProduct(... test)` automatically registers CTest cases for direct Testing consumers using test-time `--list` discovery; other tests and explicit `${this}.TestDiscovery FALSE` fallbacks retain one suite registration. Configure WorkingDirectory/TestArguments/TestEnvironment/TestProperties before EndProduct. Serial is the default; only audited TestParallelSafe suites opt in. TestIsolated writer cases get pristine per-case/configuration/execution build-tree workspaces, including redirected temporary paths; CTest listing does not stage these directories. See Runtime/Testing/Isolation.md. Ring1 LiteralTests uses the standard macros and is enabled by its parent like other maintained suites.
 
 ## Source Code Style
 
@@ -85,7 +85,7 @@
 - Regeneration writes byte-identical files when neither the `.pdl` inputs nor the generator changed, so `git status` should stay clean after a no-op run.
 - PDLC generates class/procedure headers directly as `.h`, alongside interface/enumeration headers. Their sources use `.c.g`; selected verified implementations are compiled in production. Plain `native class` imports externally owned declarations (for example Window) without overwriting them. `native implementation "Path/To/Header.h" class ...` instead regenerates the mapped declaration header while retaining native executable bodies. There is no header-copying/publishing step. See `PDLC/AGENTS.md` for output ownership and `Engine/AGENTS.md` for the implementation-migration workflow.
 - Documentation is built through custom template engine macros in `CMake/tools-template-engine.cmake`; outputs are under `.Website` and should not be treated as primary source.
-- For documentation structure, naming, or content changes, read `AGENTS/Documentation.md` first.
+- For documentation structure, naming, content, HTML/CSS templates, or visual changes anywhere in the repository (including individual modules), read `AGENTS/Documentation.md` first.
 - Useful docs: `README.md`, `building-under-windows-11-visual-studio-community-2022.md`, `building-under-linux.md`, `Documentation/Arcadia/roadmap.html.te`, and `Documentation/Specifications/*`.
 - Roadmap pages are useful but may be stale; active entries mention PDLC parser iteration, Ring2 immutable set/map work, and CI/CD tests.
 

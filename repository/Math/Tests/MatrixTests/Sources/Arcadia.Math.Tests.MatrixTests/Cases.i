@@ -223,11 +223,84 @@ Test(rotationYLegacy)
 }
 
 static void
+Test(projections)
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue stackSize = Arcadia_ValueStack_getSize(thread);
+  Matrix* matrix = M(create)(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)matrix);
+  const Scalar ortho[] = { 0.5, 0, 0, -0.5, 0, 0.25, 0, -0.5, 0, 0, -0.5, -0.5, 0, 0, 0, 1 };
+  const Scalar perspective[] = { 0.5, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1.5, -2.5, 0, 0, -1, 0 };
+  G(setOrthographicProjection)(thread, matrix, -1, 3, -2, 6, -1, 3);
+  for (Arcadia_SizeValue i = 0; i < 4; ++i) {
+    for (Arcadia_SizeValue j = 0; j < 4; ++j) {
+      Test(assertNear)(thread, matrix->elements[i][j], ortho[i * 4 + j]);
+    }
+  }
+  G(setOrthographicProjection)(thread, matrix, 3, -1, -2, 6, 3, -1);
+  Test(assertNear)(thread, matrix->elements[0][0], -0.5);
+  Test(assertNear)(thread, matrix->elements[2][2], 0.5);
+  G(setPerspectiveProjection)(thread, matrix, 90, 2, 1, 5);
+  for (Arcadia_SizeValue i = 0; i < 4; ++i) {
+    for (Arcadia_SizeValue j = 0; j < 4; ++j) {
+      Test(assertNear)(thread, matrix->elements[i][j], perspective[i * 4 + j]);
+    }
+  }
+  const Scalar badOrtho[][6] = {
+    { 0, 0, 0, 1, -1, 1 }, { 0, 1, 0, 0, -1, 1 }, { 0, 1, 0, 1, 1, 1 },
+    { NAN, 1, 0, 1, -1, 1 }, { 0, INFINITY, 0, 1, -1, 1 },
+    { 0, 1, NAN, 1, -1, 1 }, { 0, 1, 0, INFINITY, -1, 1 },
+    { 0, 1, 0, 1, NAN, 1 }, { 0, 1, 0, 1, -1, INFINITY },
+  };
+  const Scalar badPerspective[][4] = {
+    { 0, 1, 1, 5 }, { -1, 1, 1, 5 }, { 180, 1, 1, 5 }, { 181, 1, 1, 5 },
+    { 90, 0, 1, 5 }, { 90, -1, 1, 5 }, { 90, 1, 0, 5 }, { 90, 1, -1, 5 },
+    { 90, 1, 5, 5 }, { 90, 1, 5, 1 }, { 90, 1, 1, -1 },
+    { NAN, 1, 1, 5 }, { 90, INFINITY, 1, 5 }, { 90, 1, NAN, 5 }, { 90, 1, 1, INFINITY },
+  };
+  for (Arcadia_SizeValue kind = 0; kind < 2; ++kind) {
+    Arcadia_SizeValue count = kind == 0 ? sizeof(badOrtho) / sizeof(badOrtho[0]) : sizeof(badPerspective) / sizeof(badPerspective[0]);
+    for (Arcadia_SizeValue i = 0; i < count; ++i) {
+      M(setIdentity)(thread, matrix);
+      Arcadia_JumpTarget jumpTarget;
+      volatile Arcadia_BooleanValue raised = Arcadia_BooleanValue_False;
+      Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+      if (Arcadia_JumpTarget_save(&jumpTarget)) {
+        if (kind == 0) {
+          const Scalar* p = badOrtho[i];
+          G(setOrthographicProjection)(thread, matrix, p[0], p[1], p[2], p[3], p[4], p[5]);
+        } else {
+          const Scalar* p = badPerspective[i];
+          G(setPerspectiveProjection)(thread, matrix, p[0], p[1], p[2], p[3]);
+        }
+        Arcadia_Thread_popJumpTarget(thread);
+      } else {
+        Arcadia_Thread_popJumpTarget(thread);
+        Arcadia_Tests_assertTrue(thread, Arcadia_Thread_getStatus(thread) == Arcadia_Status_ArgumentValueInvalid);
+        Arcadia_Thread_setStatus(thread, 0);
+        raised = Arcadia_BooleanValue_True;
+      }
+      Arcadia_Tests_assertTrue(thread, raised);
+      Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == stackSize + 1);
+      for (Arcadia_SizeValue row = 0; row < 4; ++row) {
+        for (Arcadia_SizeValue column = 0; column < 4; ++column) {
+          Arcadia_Tests_assertTrue(thread, matrix->elements[row][column] == (row == column ? 1 : 0));
+        }
+      }
+    }
+  }
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - stackSize);
+}
+
+static void
 Test(run)
   (
     Arcadia_Thread* thread
   )
 {
+  Test(projections)(thread);
   Arcadia_SizeValue stackSize = Arcadia_ValueStack_getSize(thread);
   Matrix* a = M(create)(thread);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)a);

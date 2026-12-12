@@ -1,6 +1,6 @@
     <url>
         <loc>@{siteAddress}/Arcadia/</loc>
-        <lastmod>2026-01-01</lastmod>
+        <lastmod>2026-12-11</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
@@ -42,7 +42,7 @@
     </url>
     <url>
         <loc>@{siteAddress}/Arcadia/news</loc>
-        <lastmod>2026-01-01</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
@@ -55,6 +55,12 @@
     <url>
         <loc>@{siteAddress}/Arcadia/roadmap-archive</loc>
         <lastmod>2026-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.3</priority>
+    </url>
+    <url>
+        <loc>@{siteAddress}/Arcadia/CAS/</loc>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>

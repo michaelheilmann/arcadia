@@ -4,7 +4,7 @@
 
   <my-signature><code>
   void<br>
-  Arcadia_Math_Matrix<my-mv>NumberOfColumns</my-mv>x<my-mv>NumberOfRows</my-mv><my-mv>ElementTypeSuffix</my-mv>_setOrthographicProjection<br>
+  Arcadia_Math_Matrix<my-mv>NumberOfColumns</my-mv>x<my-mv>NumberOfRows</my-mv><my-mv>ElementTypeSuffix</my-mv>_setPerspectiveProjection<br>
   &nbsp;&nbsp;(<br>
   &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
   &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Math_Matrix<my-mv>NumberOfColumns</my-mv>x<my-mv>NumberOfRows</my-mv><my-mv>ElementTypeSuffix</my-mv>* self,<br>
@@ -29,6 +29,8 @@
 	\end{matrix}
   \]
   where \(f = \cot\left(\frac{\textit{fieldOfView}}{2}\right)\).</p>
+  <p>All parameters must be finite. Invalid parameters or nonfinite or degenerate computed coefficients raise
+  <code>Arcadia_Status_ArgumentValueInvalid</code> without modifying the destination matrix.</p>
   <p>The resulting matrix sets up the axes as follows:</p>
   <ul>
 	<li>the positive z-axis points out of the canvas (negative z-axis points into the canvas)</li>
@@ -61,7 +63,7 @@
     <div>
       <div><my-mv>ElementType</my-mv> fieldOfView</div>
       <div>
-      The field of view angle, in degrees, in the y-direction. Must be positive.
+      The field of view angle, in degrees, in the y-direction. Must be greater than zero and less than 180 degrees.
       In other terms: the angle between a plane passing through the camera position as well as the top of your canvas and another plane passing through the camera position and the bottom of the canvas.
       The bigger this angle is the more you can see of the world - but at the same time, the object you can see become smaller.
       </div>

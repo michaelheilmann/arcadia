@@ -191,10 +191,11 @@ body.my-content-page-1.specification {
 
   </style>
 
-  <link rel='canonical' href='https://michaelheilmann.com/specifications/context-free-grammars/index.html'>
+  <link rel='canonical' href='https://michaelheilmann.com/specifications/mathematical-definitions-notations-and-proofs/index.html'>
   <title>Mathematical Definitions and Notations</title>
 </head>
-<body class="my-content-page-1">
+<body class="my-content-page-1 specification">
+  <a class="specification-skip" href="#mdnp-introduction">Skip to specification</a>
   <header>
   <div style="display:none">
 \[
@@ -211,8 +212,81 @@ body.my-content-page-1.specification {
   </header>
   <main>
     <div class="left-column"></div>
+    <div class="right-column">
+      <details class="specification-contents" open>
+        <summary>On this page</summary>
+        <nav aria-label="Specification contents">
+          <ul>
+  <li><a href="#mdnp-introduction">Overview</a></li>
+  <li><a href="#list">1 Lists</a>
+    <ul>
+      <li><a href="#list-definition">1.1 List</a></li>
+      <li><a href="#list-identity">1.2 Identity of Lists</a></li>
+      <li><a href="#list-concatenation">1.3 Concatenation of Lists</a></li>
+    </ul>
+  </li>
+  <li><a href="#context-free-grammars">2 Context-Free Grammars</a>
+    <ul>
+      <li><a href="#grammar-direct-derivation">2.1 Direct derivation</a></li>
+      <li><a href="#grammar-indirect-derivation">2.2 Indirect derivation</a></li>
+      <li><a href="#grammar-notation">2.3 Notational convenience</a></li>
+    </ul>
+  </li>
+  <li><a href="#computer-arithmetic">3 Computer Arithmetic</a>
+    <ul>
+      <li><a href="#arithmetic-natural-number">3.1 Natural Number</a></li>
+      <li><a href="#arithmetic-natural-operations">3.2 Addition, Subtraction, and Multiplication</a></li>
+      <li><a href="#arithmetic-natural-division">3.3 Division</a></li>
+      <li><a href="#arithmetic-integer-numbers">3.4 Integer Numbers</a></li>
+      <li><a href="#arithmetic-integer-operations">3.5 Addition and Multiplication</a></li>
+      <li><a href="#arithmetic-integer-division">3.6 Division</a></li>
+    </ul>
+  </li>
+  <li><a href="#linear-algebra">4 Linear Algebra</a>
+    <ul>
+      <li><a href="#vectors">4.1 Vectors and inner products</a></li>
+      <li><a href="#cross-product">4.2 Cross product</a></li>
+      <li><a href="#cross-product-matrix">4.3 Cross-product matrix</a></li>
+      <li><a href="#second-power-of-cross-product-matrix">4.4 Square of the cross-product matrix</a></li>
+      <li><a href="#vector-projection-and-rejection">4.5 Vector projection and rejection</a></li>
+    </ul>
+  </li>
+  <li><a href="#euclidean-geometry">5 Geometry</a>
+    <ul>
+      <li><a href="#line">5.1 Line</a></li>
+      <li><a href="#line-segment">5.2 Line segment</a></li>
+      <li><a href="#ray">5.3 Ray</a></li>
+      <li><a href="#sphere">5.4 Sphere and closed ball</a></li>
+      <li><a href="#axis-aligned-box">5.5 Axis-aligned box</a></li>
+      <li><a href="#point-point">5.6 Point-point intersection</a></li>
+      <li><a href="#point-sphere">5.7 Point-ball and point-sphere intersection</a></li>
+    </ul>
+  </li>
+  <li><a href="#geometric-transformations">6 Transformations</a>
+    <ul>
+      <li><a href="#translation">6.1 Translation</a></li>
+      <li><a href="#scaling">6.2 Scaling</a></li>
+      <li><a href="#axis-angle">6.3 Axis-angle representation</a></li>
+      <li><a href="#rotation-around-an-arbitrary-axis">6.4 Rodrigues&#39; rotation formula</a></li>
+      <li><a href="#axis-angle-to-matrix">6.5 Axis-angle rotation matrix</a></li>
+    </ul>
+  </li>
+  <li><a href="#quaternions">7 Quaternions</a>
+    <ul>
+      <li><a href="#quaternion">7.1 Quaternion algebra</a></li>
+      <li><a href="#sandwich-product">7.2 Sandwich product</a></li>
+      <li><a href="#axis-angle-to-quaternion">7.3 Axis-angle to quaternion</a></li>
+      <li><a href="#quaternion-to-axis-angle">7.4 Quaternion to axis-angle</a></li>
+      <li><a href="#quaternion-to-matrix">7.5 Quaternion rotation matrix</a></li>
+    </ul>
+  </li>
+</ul>
+
+        </nav>
+      </details>
+    </div>
     <div class="center-column">
-    <h1>Mathematical Definitions and Notations</h1>
+    <h1 id="mdnp-introduction">Mathematical Definitions and Notations</h1>
     <p>
     In the realm of <em>Michael Heilmann's Arcadia</em>,
     understanding the mathematical definitions and notations is crucial for grasping the underlying concepts.
@@ -220,7 +294,7 @@ body.my-content-page-1.specification {
     </p>
     <h2 id="list">1 Lists</h2>
 
-<h2>1.1 List</h2>
+<h3 id="list-definition">1.1 List</h3>
 <p>
 A list is an ordered list of mathematical objects.
 A list is written starting with an opening square bracket \([\), followd by the elements where two consecutive elments are separated by a comma \(,\), followed by a closing square bracket \(]\).
@@ -231,7 +305,7 @@ Elements of a list can be referenced in terms of their 1-based position. If \(a\
 The set of lists is denoted by \(\ListType\).
 </p>
 
-<h2>1.2 Identity of Lists</h2>
+<h3 id="list-identity">1.2 Identity of Lists</h3>
 <p>
 The general for for the identity of two lists \(a, b \in \ListType\) is defined by:
 </p>
@@ -239,7 +313,7 @@ The general for for the identity of two lists \(a, b \in \ListType\) is defined 
   a = b \Leftrightarrow \ListLength{a} = \ListLength{b} \wedge \forall 1 \leq i \leq \ListLength{a} : a_i = b_i
 \]
 
-<h2>1.3 Concatenation of Lists</h2>
+<h3 id="list-concatenation">1.3 Concatenation of Lists</h3>
 <p>
 The concatenation of two lists \(a,b \in \ListType\) is defined indictutively:
 </p>
@@ -281,7 +355,7 @@ side \(\alpha \rightarrow \beta\).</p>
 it by \(\epsilon\). The form \(\alpha \rightarrow \epsilon\) is called             an
 \(\epsilon\)-production.</p>
 
-<h3>2.1 Direct derivation</h3>
+<h3 id="grammar-direct-derivation">2.1 Direct derivation</h3>
 <p>The operation of a context-free grammar is defined in terms of the relation of two strings.
 For any two strings \(u,v \in \left(V \cup \Sigma\right)^*\), we say \(v\) directly    derives
 from \(u\), written as \(u \Rightarrow v\) if there exists a production \((\alpha   \rightarrow
@@ -289,7 +363,7 @@ from \(u\), written as \(u \Rightarrow v\) if there exists a production \((\alph
 \(u = u_1 \alpha u_2\) and \(v = u_1 \beta u_2\). Thus, \(v\) is a result of applying the rule
 \(\alpha \rightarrow \beta\) to \(u\).</p>
 
-<h3>2.2 Indirect derivation</h2>
+<h3 id="grammar-indirect-derivation">2.2 Indirect derivation</h3>
 <p>For any two string \(u,v\in (V \cup \Sigma)^*\), we say \(v\) indirectly drives from \(u\)   if
 there is a positive integer \(k\) and string \(u_1, \ldots, u_k \in \left(V \cup \Sigma\right)^*\)
 such that \(u = u_1 \Rightarrow u_2 \Rightarrow \ldots \Rightarrow u_k = v\), that is,         the
@@ -308,7 +382,7 @@ L(G) = \left\{ w \in \Sigma^* : S \stackrel{*}{\Rightarrow} w \right\}
 \]
 </p>
 
-<h3>2.3 Notational convenience</h3>
+<h3 id="grammar-notation">2.3 Notational convenience</h3>
 <p>One may use a colon instead of the rightarrows such that \(\alpha \rightarrow \beta\) becomes \(\alpha\) <code>:</code> \(\beta\).</p>
 
 <p>Terminals which are Unicode code points may be written starting with a shebang <code>#</code> followed by a hexadecimal number denoting the code point.<p>
@@ -363,7 +437,7 @@ It consists of an optional sign followed by a digit followed by zero or more dig
 
     <h2 id="computer-arithmetic">3 Computer Arithmetic</h2>
 
-<h3>Natural Number</h3>
+<h3 id="arithmetic-natural-number">3.1 Natural Number</h3>
 <p>Natural numbers can be represented by a sequence of bits \(x_{n-1} \ldots x_{0}, n > 0\).
 To obtain the natural number it represents compute \(\sum_{i=0}^{n-1} x_{i} 2^{i}\).
 For example, the number \(5\) can be represented by \(101\) that is \(1 \cdot 2^2 + 0 \cdot 2^1 + 1 \cdot 2^0 = 5\).
@@ -371,7 +445,7 @@ We can prepend zeroes to a binary string without changing the value it represent
 For example 101, 0101, 00101, ... all represent the value 5 by the above formula.
 </p>
 
-<h3>Addition, Subtraction, and Multiplication</h3>
+<h3 id="arithmetic-natural-operations">3.2 Addition, Subtraction, and Multiplication</h3>
 <ul>
   <li>Let \(x\) and \(y\) be natural number binary strings representing natural numbers \(a\) and \(b\).</li>
   <li>Let the width of \(x\) be \(n\) and the width of \(y\) be \(m\), respectively, where \(n, m &gt; 0\).</li>
@@ -391,7 +465,7 @@ For example 101, 0101, 00101, ... all represent the value 5 by the above formula
   </li>
 </ul>
 
-<h3>Division</h3>
+<h3 id="arithmetic-natural-division">3.3 Division</h3>
 <ul>
   <li>Let \(x\) and \(y\) be binary strings representing natural numbers \(a\) and \(b\).</li>
   <li>Let the width of \(x\) be \(n\) and the width of \(y\) be \(m\), respectively, where \(n, m &gt; 0\).</li>
@@ -411,12 +485,12 @@ For example 101, 0101, 00101, ... all represent the value 5 by the above formula
   </li>
 </ul>
 
-<h3>Integer Numbers</h3>
+<h3 id="arithmetic-integer-numbers">3.4 Integer Numbers</h3>
 <p>Integer numbers can represented by sequences of bits \(x_{n-1} \ldots x_{0}, n > 1\).
 To obtain the integer number it represents compute \(- x_{n-1} 2^{n-1} + \sum_{i=0}^{n-2} x_i 2^i\).
 </p>
 
-<h3>Addition and Multiplication</h3>
+<h3 id="arithmetic-integer-operations">3.5 Addition and Multiplication</h3>
 <ul>
   <li>
   Let \(x\) and \(y\) be integer number binary strings representing integer numbers \(a\) and \(b\).
@@ -443,7 +517,7 @@ To obtain the integer number it represents compute \(- x_{n-1} 2^{n-1} + \sum_{i
   </li>
 </ul>
 
-<h3>Division</h3>
+<h3 id="arithmetic-integer-division">3.6 Division</h3>
 <ul>
   <li>Let \(x\) and \(y\) be integer number binary strings representing integer numbers \(a\) and \(b\).</li>
   <li>Perform sign-extension of \(x\) and \(y\) to obtain \(x'\) and \(y'\), respectively.</li>
@@ -463,18 +537,170 @@ To obtain the integer number it represents compute \(- x_{n-1} 2^{n-1} + \sum_{i
   <li>The result of the operation is \(z\) the representation of \(c\) by \(k\) bits.</li>
 </ul>
 
-  </div>
-  <div class="right-column">
-    <nav>
-    </nav>
+    <h2 id="linear-algebra">4 Linear Algebra</h2>
+<h3 id="vectors">4.1 Vectors and inner products</h3>
+<p>Work in a positively oriented orthonormal Cartesian basis of \(\mathbb R^3\). Vectors are columns. For vectors \(u,v\), define \(u\cdot v=\sum_{i=1}^{3}u_i v_i\), and \(\|v\|=\sqrt{v\cdot v}\). A unit vector has norm one. The transpose is denoted by \(v^T\), so \(u\cdot v=u^T v\). The identity matrix of order three is \(I\).</p>
+
+<h3 id="cross-product">4.2 Cross product</h3>
+<p>For \(u,v\in\mathbb R^3\), the cross product is</p>
+\[
+u\times v=\begin{pmatrix}u_yv_z-u_zv_y\\u_zv_x-u_xv_z\\u_xv_y-u_yv_x\end{pmatrix}.
+\]
+<p>It is bilinear, antisymmetric, and orthogonal to both factors, as follows by expanding the components. In particular, \(e_x\times e_y=e_z\), where \(e_x,e_y,e_z\) are the coordinate unit vectors.</p>
+
+<h3 id="cross-product-matrix">4.3 Cross-product matrix</h3>
+<p>For \(u\in\mathbb R^3\), define the skew-symmetric matrix</p>
+\[
+[u]_\times=\begin{pmatrix}0&amp;-u_z&amp;u_y\\u_z&amp;0&amp;-u_x\\-u_y&amp;u_x&amp;0\end{pmatrix}.
+\]
+<p><b>Proposition.</b> \([u]_\times v=u\times v\) for every \(v\in\mathbb R^3\).</p>
+<p><b>Proof.</b> Multiplying each row by \(v\) gives the three components in the <a href="#cross-product">cross product definition</a>. Also \([u]_\times^T=-[u]_\times\).</p>
+
+<h3 id="second-power-of-cross-product-matrix">4.4 Square of the cross-product matrix</h3>
+<p><b>Proposition.</b> For every \(u\in\mathbb R^3\),</p>
+\[
+[u]_\times^2=uu^T-(u\cdot u)I.
+\]
+<p><b>Proof.</b> Multiplication of the <a href="#cross-product-matrix">cross-product matrix</a> by itself gives diagonal entries \(u_i^2-\|u\|^2\) and off-diagonal entries \(u_i u_j\). These are precisely the entries on the right. Applying both sides to \(v\) yields \(u\times(u\times v)=u(u\cdot v)-v\|u\|^2\). For unit \(u\), the square is \(uu^T-I\).</p>
+
+<h3 id="vector-projection-and-rejection">4.5 Vector projection and rejection</h3>
+<p>Given \(v\in\mathbb R^3\) and \(u\ne0\), its orthogonal projection onto the span of \(u\) is \(Pv\), and its rejection is \((I-P)v\), where</p>
+\[
+P=\frac{uu^T}{u\cdot u}.
+\]
+<p><b>Proof.</b> \(Pv\) is a scalar multiple of \(u\), and \(u\cdot(v-Pv)=0\). This decomposition is unique, because a vector both parallel and perpendicular to a nonzero \(u\) is zero. For unit \(u\), the <a href="#second-power-of-cross-product-matrix">square identity</a> gives \(P=I+[u]_\times^2\) and \(I-P=-[u]_\times^2\). Projection onto the span of a zero direction is not defined by the displayed formula.</p>
+
+
+    <h2 id="euclidean-geometry">5 Geometry</h2>
+<h3 id="line">5.1 Line</h3>
+<p>For distinct points \(p,q\in\mathbb R^3\), the line through them is \(\{p+t(q-p):t\in\mathbb R\}\). The parameter values zero and one give \(p\) and \(q\), respectively. Equal points do not determine a unique line.</p>
+
+<h3 id="line-segment">5.2 Line segment</h3>
+<p>For points \(p,q\in\mathbb R^3\), the closed segment between them is \(\{(1-t)p+tq:0\le t\le1\}\). Both endpoints belong to the segment. When \(p=q\), the segment is the singleton \(\{p\}\).</p>
+
+<h3 id="ray">5.3 Ray</h3>
+<p>A ray of origin \(o\in\mathbb R^3\) and nonzero direction \(d\in\mathbb R^3\) is \(\{o+td:t\ge0\}\). Multiplying \(d\) by a positive scalar leaves the set unchanged; a negative scalar reverses its direction. For unit \(d\), \(t\) equals the distance from the origin of the ray.</p>
+
+<h3 id="sphere">5.4 Sphere and closed ball</h3>
+<p>For center \(c\in\mathbb R^3\) and radius \(r\ge0\), distinguish the spherical surface \(S(c,r)=\{p:\|p-c\|=r\}\) from the closed ball \(B(c,r)=\{p:\|p-c\|\le r\}\), where \(p\in\mathbb R^3\). Both reduce to \(\{c\}\) when \(r=0\). The interior of a positive-radius ball consists of points with distance strictly smaller than \(r\).</p>
+
+<h3 id="axis-aligned-box">5.5 Axis-aligned box</h3>
+<p>Let \(l,h\in\mathbb R^3\) satisfy \(l_i\le h_i\) for each coordinate \(i\). The closed axis-aligned box is \(\{p\in\mathbb R^3:l_i\le p_i\le h_i,\ i=1,2,3\}\). Equality of one or more bounds is permitted and produces a lower-dimensional box.</p>
+
+<h3 id="point-point">5.6 Point-point intersection</h3>
+<p>Two points \(p,q\) intersect as singleton sets exactly when \(p=q\), equivalently when \(\|p-q\|^2=0\). This is an exact-real criterion, not a floating-point tolerance policy.</p>
+
+<h3 id="point-sphere">5.7 Point-ball and point-sphere intersection</h3>
+<p>For point \(p\) and the <a href="#sphere">ball and sphere</a> of center \(c\) and radius \(r\ge0\), set \(D=(p-c)\cdot(p-c)\). Membership in the ball is equivalent to \(D\le r^2\); membership in its spherical surface is equivalent to \(D=r^2\). For a positive radius, \(D&lt;r^2\) indicates the interior. Squaring preserves these comparisons because the distance and radius are nonnegative.</p>
+
+
+    <h2 id="geometric-transformations">6 Transformations</h2>
+<h3 id="translation">6.1 Translation</h3>
+<p>The translation by \(b\in\mathbb R^3\) is \(T(p)=p+b\). It preserves differences, distances and directions. A line or segment with endpoints \(p,q\) has translated endpoints \(p+b,q+b\). A ray \((o,d)\) becomes \((o+b,d)\). A box \((l,h)\) becomes \((l+b,h+b)\), and a sphere or ball \((c,r)\) becomes \((c+b,r)\).</p>
+<p><b>Proof.</b> Substitute \(T(p)\) into each defining set in <a href="#euclidean-geometry">Euclidean geometry</a>; the inverse translation by \(-b\) establishes equality of the image and the stated set.</p>
+
+<h3 id="scaling">6.2 Scaling</h3>
+<p>Let \(D=\operatorname{diag}(s_x,s_y,s_z)\) and \(T(p)=Dp\). A segment maps to the segment between \(Dp,Dq\). A line maps to a line with direction \(D(q-p)\) if nonzero, otherwise a point. A ray maps to the ray \((Do,Dd)\) if \(Dd\ne0\), otherwise a point. If a unit ray direction is desired, normalize \(Dd\) and rescale its parameter.</p>
+<p>An axis-aligned box maps to a box whose bounds in coordinate \(i\) are \(\min(s_i l_i,s_i h_i)\) and \(\max(s_i l_i,s_i h_i)\). Each coordinate interval maps independently, including when a scale factor is negative or zero.</p>
+<p>For uniform scaling \(D=sI\), a sphere or ball maps to one with center \(sc\) and radius \(|s|r\). For \(s\ne0\) this follows from \(\|sp-sc\|=|s|\|p-c\|\) and invertibility; for \(s=0\) the image is the singleton at the origin. General nonuniform scaling need not preserve spheres or balls.</p>
+
+<h3 id="axis-angle">6.3 Axis-angle representation</h3>
+<p>An axis-angle pair \((u,\theta)\) specifies an active rotation about the line through the origin with unit direction \(u\), by signed angle \(\theta\) in radians. Positive angles follow the right-hand rule in the orientation of <a href="#linear-algebra">Linear algebra</a>. Angles differing by multiples of \(2\pi\) give the same rotation, and \((-u,-\theta)\) gives the same rotation as \((u,\theta)\). The identity has no unique axis.</p>
+
+<h3 id="rotation-around-an-arbitrary-axis">6.4 Rodrigues&#39; rotation formula</h3>
+<p>For the <a href="#axis-angle">axis-angle pair</a> \((u,\theta)\), the rotated vector is</p>
+\[
+R v=v\cos\theta+(u\times v)\sin\theta+u(u\cdot v)(1-\cos\theta).
+\]
+<p><b>Proof.</b> Decompose \(v=v_\parallel+v_\perp\) using <a href="#vector-projection-and-rejection">orthogonal projection</a>. The parallel component is fixed. For nonzero \(v_\perp\), the vectors \(v_\perp\) and \(u\times v_\perp\) are perpendicular, have equal lengths, and determine the positively oriented rotation plane. Thus the rotated perpendicular component is \(v_\perp\cos\theta+(u\times v_\perp)\sin\theta\). The same expression is zero if \(v_\perp=0\). Substitute \(v_\parallel=u(u\cdot v)\) and \(u\times v_\parallel=0\) to obtain the formula. For an axis through a point \(a\), the corresponding point transformation is \(p\mapsto a+R(p-a)\).</p>
+
+<h3 id="axis-angle-to-matrix">6.5 Axis-angle rotation matrix</h3>
+<p>Writing \(K=[u]_\times\), the <a href="#rotation-around-an-arbitrary-axis">rotation formula</a> and the <a href="#second-power-of-cross-product-matrix">square identity</a> give</p>
+\[
+R=\cos\theta I+\sin\theta K+(1-\cos\theta)uu^T
+ = I+\sin\theta K+(1-\cos\theta)K^2.
+\]
+<p>Set \(c=\cos\theta,\ s=\sin\theta,\ t=1-c\). Expanding the first matrix expression gives</p>
+\[
+R=\begin{pmatrix}
+c+tu_x^2&amp;tu_xu_y-su_z&amp;tu_xu_z+su_y\\
+tu_yu_x+su_z&amp;c+tu_y^2&amp;tu_yu_z-su_x\\
+tu_zu_x-su_y&amp;tu_zu_y+su_x&amp;c+tu_z^2
+\end{pmatrix}.
+\]
+<p>The decomposition into a fixed axis and a planar rotation proves that \(R^TR=I\) and \(\det R=1\). For \(u=e_z\) and \(\theta=\pi/2\), \(Re_x=e_y\).</p>
+
+
+    <h2 id="quaternions">7 Quaternions</h2>
+<h3 id="quaternion">7.1 Quaternion algebra</h3>
+<p>A quaternion is a pair \(q=(w,v)\) with scalar part \(w\in\mathbb R\) and vector part \(v\in\mathbb R^3\). Addition and real scalar multiplication act componentwise. The Hamilton product is</p>
+\[
+(a,u)(b,v)=(ab-u\cdot v,\;av+bu+u\times v).
+\]
+<p>Multiplication is associative but not commutative. For example, \((0,e_x)(0,e_y)=(0,e_z)\), whereas reversing the factors gives \((0,-e_z)\). The multiplicative identity is \(1=(1,0)\), as substitution in either factor shows.</p>
+<p>Conjugation is \(\bar q=(w,-v)\); the squared norm is \(\|q\|^2=w^2+v\cdot v\). The Euclidean inner product of \((a,u)\) and \((b,v)\) is \(ab+u\cdot v\). A unit quaternion has norm one, and need not equal the multiplicative identity. A vector \(p\) is identified with the pure quaternion \((0,p)\).</p>
+<p><b>Proposition.</b> For \(q\ne0\), \(q^{-1}=\bar q/\|q\|^2\).</p>
+<p><b>Proof.</b> Both \(q\bar q\) and \(\bar q q\) equal \((w^2+v\cdot v,0)\) by the product formula. Division by the positive squared norm gives the identity.</p>
+
+<h3 id="sandwich-product">7.2 Sandwich product</h3>
+<p>For a unit <a href="#quaternion">quaternion</a> \(q=(w,v)\) and pure quaternion \(P=(0,p)\), the product \(qPq^{-1}\) equals \((0,p')\), where</p>
+\[
+p'=(w^2-v\cdot v)p+2v(v\cdot p)+2w(v\times p).
+\]
+<p><b>Proof.</b> First \(qP=(-v\cdot p,wp+v\times p)\). Multiply this by \((w,-v)\). Its scalar part vanishes by orthogonality of \(v\times p\) to \(v\). Its vector part is</p>
+\[
+(v\cdot p)v+w^2p+2w(v\times p)-v\times(v\times p).
+\]
+<p>Use the <a href="#second-power-of-cross-product-matrix">square identity</a> to obtain the claimed result. Replacing \(q\) by \(-q\) leaves the result unchanged. Any nonzero quaternion can act by conjugation as well, since normalization cancels between the two outer factors.</p>
+
+<h3 id="axis-angle-to-quaternion">7.3 Axis-angle to quaternion</h3>
+<p>The unit quaternion for the <a href="#axis-angle">axis-angle pair</a> \((u,\theta)\) is \(q=(\cos(\theta/2),u\sin(\theta/2))\). Its squared norm is one by the trigonometric identity and \(\|u\|=1\).</p>
+<p><b>Proof of rotation equivalence.</b> Substituting these components in the <a href="#sandwich-product">sandwich product</a> gives coefficients \(\cos\theta\), \(1-\cos\theta\) and \(\sin\theta\), respectively, by the double-angle identities. The result is exactly <a href="#rotation-around-an-arbitrary-axis">Rodrigues' formula</a>. Thus conjugation rotates the embedded vector in the stated convention.</p>
+
+<h3 id="quaternion-to-axis-angle">7.4 Quaternion to axis-angle</h3>
+<p>Given a unit quaternion \(q=(w,v)\), choose its sign so that \(w\ge0\). If \(v=0\), the represented rotation is the identity; choose any unit axis and angle zero. Otherwise set</p>
+\[
+u=\frac{v}{\|v\|},\qquad \theta=2\operatorname{atan2}(\|v\|,w)\in(0,\pi].
+\]
+<p>Here \(\operatorname{atan2}(y,x)\) denotes the polar angle of \((x,y)\); the displayed arguments are nonnegative and not both zero. Since \(w^2+\|v\|^2=1\), the cosine and sine of the half-angle are \(w\) and \(\|v\|\). Substitution into the <a href="#axis-angle-to-quaternion">forward conversion</a> recovers the chosen quaternion. At \(\theta=\pi\), both signs of the axis represent the same rotation; no unique axis sign is implied. A nonzero nonunit quaternion may first be normalized; the zero quaternion cannot represent a rotation by conjugation.</p>
+
+<h3 id="quaternion-to-matrix">7.5 Quaternion rotation matrix</h3>
+<p>For unit \(q=(w,v)\), let \(v=(x,y,z)^T\). The <a href="#sandwich-product">sandwich product</a> is a linear map in the embedded vector, with matrix</p>
+\[
+R=(w^2-v\cdot v)I+2vv^T+2w[v]_\times.
+\]
+<p>Expanding and using \(w^2+x^2+y^2+z^2=1\) gives</p>
+\[
+R=\begin{pmatrix}
+1-2(y^2+z^2)&amp;2(xy-wz)&amp;2(xz+wy)\\
+2(xy+wz)&amp;1-2(x^2+z^2)&amp;2(yz-wx)\\
+2(xz-wy)&amp;2(yz+wx)&amp;1-2(x^2+y^2)
+\end{pmatrix}.
+\]
+<p>The derivation requires no division by the vector part, so it includes both identity quaternions \(q=(\pm1,0)\), for which \(R=I\). By the axis-angle equivalence, the matrix is orthogonal with determinant one.</p>
+
+
   </div>
   </main>
+  <!-- Progressive enhancement: without JavaScript, native contents stay expanded. -->
+<script>
+(() => {
+  const compact = window.matchMedia('(max-width: 70rem)');
+  const contents = document.querySelectorAll('details.specification-contents');
+  const update = () => {
+    for (const element of contents) element.open = !compact.matches;
+  };
+  update();
+  compact.addEventListener('change', update);
+})();
+</script>
+
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 2 December 2026.</div>
+      <div>Last modified on 12 December 2026.</div>
     </div>
   </footer>
 </body>

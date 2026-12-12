@@ -16,7 +16,7 @@ components; testing work does not authorize production PDL migrations.
 
 ## Build And Run
 
-Use CMake 3.29 or newer and an external build directory, never the checkout.
+Use CMake 4.5.1 or newer and an external build directory, never the checkout.
 Windows / Visual Studio 2022, from the repository root:
 
 ```powershell
@@ -72,11 +72,11 @@ retired selector aliases are not reintroduced as duplicate workloads.
 
 ## Fixtures, Isolation And Debugging
 
-Writing cases use pristine source fixture copies in unique external build-tree
-workspaces partitioned by case/configuration/CTest session. TMP/TEMP/TMPDIR point
-there too. They are retained for inspection, including failed/interrupted runs.
-`ctest -N`/JSON listing also stages private directories. `ctest --repeat` reuses the
-current session workspace; separate invocations verify pristine staging anew.
+Writing cases use CTest setup and cleanup fixtures in short, configuration-specific
+workspaces under Testing/Isolated in the build root. TMP/TEMP/TMPDIR point there.
+Listing stages nothing; each repetition starts fresh. Completed workspaces are
+removed by default. Set ARCADIA_KEEP_TEST_WORKSPACES=1 before invoking CTest to
+retain completed workspaces for debugging. Cleanup reports the retained path.
 
 Direct executable invocation uses caller cwd and does **not** allocate a private
 workspace. For a writer, use CTest or a fresh private fixture copy. Do not run
@@ -176,14 +176,19 @@ fixtures; they remain serial and do not opt into executable case discovery.
 
 ## CI, JUnit And Sanitizers
 
-Both AppVeyor configurations pass an explicit build directory to CTest and write
-an absolute `test-results-<job-id>.xml`. Windows passes its matrix configuration;
-Linux is a Debug Ninja single-config build. `on_finish` uploads that exact file,
-including after test failure; it warns rather than guessing a relative report if
-no file was produced. Uploads require AppVeyor/network access and are not a local
-test result. Source/build paths do not depend on shell working-directory persistence.
+Both GitHub Actions workflows pass an explicit external build directory to CTest
+and write an absolute `test-results.xml` path. Windows uses Visual Studio 2022
+with x64 and Win32 Debug/Release jobs; Linux uses GCC/Ninja Debug/Release jobs.
+The artifact upload step runs even after test failure and uploads the exact
+report if it exists. Uploads require GitHub Actions/network access and are not
+a local test result. Source/build paths do not depend on shell working-directory
+persistence.
 
-Linux CI additionally configures the dependency-free runtime slice at
+Windows jobs also validate and upload Template Engine CLI ZIP packages after
+successful tests. Only successful pushes to `main` can create a GitHub draft
+release, after all four Windows packages have been collected and validated.
+
+Linux Debug CI additionally configures the dependency-free runtime slice at
 `Runtime/Testing/Tests/Sanitizers`: real ARMS/Ring1/Testing libraries, Ring1 suites
 and testing infrastructure under GCC/Clang ASan+UBSan, with leak detection and
 non-recovering errors. Its separate sanitizer-results report is uploaded too.

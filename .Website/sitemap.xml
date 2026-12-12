@@ -4,7 +4,7 @@
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://michaelheilmann.com/</loc>
-        <lastmod>2026-09-29</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.5</priority>
     </url>
@@ -26,9 +26,15 @@
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
+    <url>
+        <loc>https://michaelheilmann.com/specifications/mathematical-definitions-notations-and-proofs</loc>
+        <lastmod>2026-12-10</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.3</priority>
+    </url>
         <url>
         <loc>https://michaelheilmann.com/Arcadia/</loc>
-        <lastmod>2026-01-01</lastmod>
+        <lastmod>2026-12-11</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
@@ -70,7 +76,7 @@
     </url>
     <url>
         <loc>https://michaelheilmann.com/Arcadia/news</loc>
-        <lastmod>2026-01-01</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
@@ -83,6 +89,12 @@
     <url>
         <loc>https://michaelheilmann.com/Arcadia/roadmap-archive</loc>
         <lastmod>2026-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.3</priority>
+    </url>
+    <url>
+        <loc>https://michaelheilmann.com/Arcadia/CAS/</loc>
+        <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>

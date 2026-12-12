@@ -90,6 +90,61 @@ testInterfaceTypes
         &Helper_typeDestructing
       );
 
+  Arcadia_Name* operationName = Arcadia_Names_getOrCreateName(thread, u8"operation", sizeof(u8"operation") - 1);
+  Arcadia_MethodSpecification operation = {
+    .name = operationName,
+    .returnType = _Arcadia_SizeValue_getType(thread),
+    .isVirtual = Arcadia_BooleanValue_True
+  };
+  Arcadia_TypeDescriptor_publishMembers(thread, interfaceA, NULL, 0, &operation, 1);
+  Arcadia_TypeDescriptor_publishMembers(thread, interfaceB, NULL, 0, NULL, 0);
+  Arcadia_TypeDescriptor_publishMembers(thread, interfaceC, NULL, 0, NULL, 0);
+  Arcadia_MethodDescriptor const* declaration = Arcadia_TypeDescriptor_getDeclaredMethod(thread, interfaceA, operationName);
+  Arcadia_Tests_assertTrue(thread, declaration != NULL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getDeclaredMethod(thread, interfaceC, operationName) == NULL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getMethod(thread, interfaceC, operationName) == declaration);
+
+  Arcadia_TypeDescriptorValue interfaceDExtends[] = { interfaceA };
+  Arcadia_TypeDescriptorValue interfaceD = Arcadia_registerInterfaceType
+    (
+      thread, Arcadia_Names_getOrCreateName(thread, u8"Arcadia.Tests.InterfaceTypeTests.D", sizeof(u8"Arcadia.Tests.InterfaceTypeTests.D") - 1),
+      sizeof(Arcadia_InterfaceDispatch), 1, interfaceDExtends, &Helper_typeDestructing
+    );
+  Arcadia_TypeDescriptor_publishMembers(thread, interfaceD, NULL, 0, NULL, 0);
+  Arcadia_TypeDescriptorValue diamondExtends[] = { interfaceB, interfaceD };
+  Arcadia_TypeDescriptorValue diamond = Arcadia_registerInterfaceType
+    (
+      thread, Arcadia_Names_getOrCreateName(thread, u8"Arcadia.Tests.InterfaceTypeTests.Diamond", sizeof(u8"Arcadia.Tests.InterfaceTypeTests.Diamond") - 1),
+      sizeof(Arcadia_InterfaceDispatch), 2, diamondExtends, &Helper_typeDestructing
+    );
+  Arcadia_TypeDescriptor_publishMembers(thread, diamond, NULL, 0, NULL, 0);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getMethod(thread, diamond, operationName) == declaration);
+
+  Arcadia_TypeDescriptorValue independent = Arcadia_registerInterfaceType
+    (
+      thread, Arcadia_Names_getOrCreateName(thread, u8"Arcadia.Tests.InterfaceTypeTests.Independent", sizeof(u8"Arcadia.Tests.InterfaceTypeTests.Independent") - 1),
+      sizeof(Arcadia_InterfaceDispatch), 0, NULL, &Helper_typeDestructing
+    );
+  Arcadia_TypeDescriptor_publishMembers(thread, independent, NULL, 0, &operation, 1);
+  Arcadia_TypeDescriptorValue ambiguousExtends[] = { interfaceB, independent };
+  Arcadia_TypeDescriptorValue ambiguous = Arcadia_registerInterfaceType
+    (
+      thread, Arcadia_Names_getOrCreateName(thread, u8"Arcadia.Tests.InterfaceTypeTests.Ambiguous", sizeof(u8"Arcadia.Tests.InterfaceTypeTests.Ambiguous") - 1),
+      sizeof(Arcadia_InterfaceDispatch), 2, ambiguousExtends, &Helper_typeDestructing
+    );
+  Arcadia_TypeDescriptor_publishMembers(thread, ambiguous, NULL, 0, NULL, 0);
+  Arcadia_JumpTarget metadataJump;
+  Arcadia_Thread_pushJumpTarget(thread, &metadataJump);
+  if (Arcadia_JumpTarget_save(&metadataJump)) {
+    Arcadia_TypeDescriptor_getMethod(thread, ambiguous, operationName);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, false);
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Thread_getStatus(thread) == Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+  }
+
   Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_isInterfaceKind(thread, interfaceA));
   Arcadia_Tests_assertTrue(thread, !Arcadia_TypeDescriptor_isObjectKind(thread, interfaceA));
 

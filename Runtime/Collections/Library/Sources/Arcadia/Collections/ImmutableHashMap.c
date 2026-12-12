@@ -32,14 +32,6 @@ struct _Arcadia_ImmutableHashMap_Node {
 };
 
 static void
-Arcadia_ImmutableHashMap_ensureFreeCapacity
-  (
-    Arcadia_Thread* thread,
-    Arcadia_ImmutableHashMap* self,
-    Arcadia_SizeValue requiredFreeCapacity
-  );
-
-static void
 Arcadia_ImmutableHashMap_ensureInitialized
   (
     Arcadia_Thread* thread
@@ -153,53 +145,6 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
 Arcadia_defineObjectType(u8"Arcadia.ImmutableHashMap", Arcadia_ImmutableHashMap,
                          u8"Arcadia.Map", Arcadia_Map,
                          &_typeOperations);
-
-static void
-Arcadia_ImmutableHashMap_ensureFreeCapacity
-  (
-    Arcadia_Thread* thread,
-    Arcadia_ImmutableHashMap* self,
-    Arcadia_SizeValue requiredFreeCapacity
-  )
-{
-  Arcadia_SizeValue newAvailableFreeCapacity = self->capacity - self->size;
-  Arcadia_SizeValue oldCapacity = self->capacity;
-  Arcadia_SizeValue newCapacity = oldCapacity;
-  while (requiredFreeCapacity > newAvailableFreeCapacity) {
-    oldCapacity = self->capacity;
-    newCapacity = oldCapacity;
-    if (oldCapacity > g_maximumCapacity / 2) {
-      // If oldCapacity > maximumCapacity / 2 holds then oldCapacity * 2 > maximumCapacity holds.
-      // Consequently, we cannot double the capacity. Try to saturate the capacity.
-      if (oldCapacity == g_maximumCapacity) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
-        Arcadia_Thread_jump(thread);
-      } else {
-        newCapacity = g_maximumCapacity;
-      }
-    } else {
-      newCapacity = oldCapacity * 2;
-    }
-    newAvailableFreeCapacity = newCapacity - self->size;
-  }
-  _Arcadia_ImmutableHashMap_Node** oldBuckets = self->buckets;
-  _Arcadia_ImmutableHashMap_Node** newBuckets = Arcadia_Memory_allocateUnmanaged(thread, sizeof(_Arcadia_ImmutableHashMap_Node*) * newCapacity);
-  for (Arcadia_SizeValue i = 0, n = newCapacity; i < n; ++i) {
-    newBuckets[i] = NULL;
-  }
-  for (Arcadia_SizeValue i = 0, n = oldCapacity; i < n; ++i) {
-    while (oldBuckets[i]) {
-      _Arcadia_ImmutableHashMap_Node* node = oldBuckets[i];
-      oldBuckets[i] = oldBuckets[i]->next;
-      Arcadia_SizeValue j = node->hash % newCapacity;
-      node->next = newBuckets[j];
-      newBuckets[j] = node;
-    }
-  }
-  Arcadia_Memory_deallocateUnmanaged(thread, oldBuckets);
-  self->buckets = newBuckets;
-  self->capacity = newCapacity;
-}
 
 static void
 Arcadia_ImmutableHashMap_ensureInitialized

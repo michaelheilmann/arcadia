@@ -18,6 +18,8 @@
 - Keep these document types distinct. Do not bury normative specification text inside tutorial prose, and do not turn the module interface into a quick-start guide.
 - Treat introductions, concepts and terms, and specifications as optional. Treat the module interface as required when the module has a public interface.
 - Keep documentation near the module it describes unless the repository already provides a shared documentation location for that document type.
+- Put implementation-independent, book-like mathematical material in `Documentation/Specifications/MDNP`. This includes mathematical definitions, notation, concepts, lemmas, theorems, proofs, and derivations.
+- Module documentation should reference the corresponding MDNP sections instead of duplicating mathematical foundations. Keep module-specific conventions, public interface contracts, implementation details, and implementation-specific numerical behavior in the owning module documentation or specification.
 
 ## Template Engine Build
 
@@ -25,12 +27,25 @@
 - Build documentation with the repository's template engine unless local documentation already uses another checked-in mechanism.
 - Treat `Tools/TemplateEngine` as the source of the Arcadia Template Engine. It provides the `${MyProjectName}.TemplateEngine` library and the `${MyProjectName}.TemplateEngine.CLI` executable.
 - Wire generated documentation through `CMake/tools-template-engine.cmake` with `BeginTemplateEngine`, `OnTemplateEngine`, and `EndTemplateEngine`.
-- Pass a `.te` template file, an output path under `.Website`, and an environment file such as `website.env` to `OnTemplateEngine`.
+- Pass a `.te` template file, an output path under `.Website`, and zero or more environment files such as `website.env` to `OnTemplateEngine`.
 - Use template includes such as `@{include("header.i")}` to compose pages from checked-in fragments. Template include paths must be absolute or relative to the Arcadia Template Engine process working directory; they are not relative to the file containing the include.
 - Keep included fragments beside the document they support unless they are intentionally shared, but make their include paths valid for the template engine working directory used by CMake.
 - Put generated documentation outputs under `.Website`; do not edit generated output as primary source.
 - Rely on the template engine dependency file support for included fragments. If an included file is not tracked after a build, inspect the template include path rather than adding generated files manually.
 - Each template depfile must describe the generated page as depending on every transitively included template. Input-to-input rules are not separate generated outputs and Ninja rejects them with "inputs may not also have inputs". Keep the real CLI/CMake Depfile regression's cold build, depfile reload, escaped-path and deepest-include incremental checks; rendering correct text alone does not validate dependency metadata.
+
+## Documentation Template And Styling Architecture
+
+- These rules apply repository-wide to generated website documentation, including pages under `Documentation/` and documentation maintained within individual modules. Scoped guidance may refine these rules for specialized content but must not duplicate or undermine them.
+- Treat HTML and CSS templates (`.html.te`, `.css.te`) and their reusable include fragments as authoritative sources. Use the Arcadia Template Engine and existing CMake integration; do not edit generated HTML or CSS as primary source.
+- Maximize HTML and CSS code sharing across pages, document types, and modules. Inspect existing shared infrastructure before adding markup, selectors, stylesheets, or templates. Reuse shared fragments and parameterize them where supported by the template engine. Place reusable functionality in its appropriate shared owner, not in the first module that needs it.
+- Avoid unnecessary duplication in both template sources and generated output. Keep shared template dependencies explicit, acyclic, and deterministically ordered.
+- Maintain a coherent, systematically organized CSS architecture. Distinguish design tokens, foundational styles, layout primitives, reusable components, and genuinely specialized styles; each stylesheet and fragment must have a clear responsibility. Group related rules and use predictable ordering, semantic selector names, and low specificity.
+- Define shared visual properties centrally; use template-level composition and CSS custom properties as appropriate to generation-time and browser-runtime requirements. Do not duplicate token values in instruction files.
+- Prefer shared stylesheets and components over inline styles, arbitrary page/module-specific selectors, or override chains. Allow specialized styling only when justified by the content or technical requirements; document its rationale and ownership in the task issue. Existing local styling is not a precedent for adding duplication. Remove redundant, obsolete, and superseded rules when refactoring.
+- Maintain a common visual identity across the website: share typography, colors, spacing, navigation, headers, footers, tables, code presentation, and layout components where applicable. Implement responsive behavior and accessibility in shared infrastructure whenever possible. Preserve specialized presentation needed for formal grammars, mathematics, and module interfaces.
+- Prefer native HTML and CSS and existing template engine capabilities; do not introduce unnecessary external frameworks or preprocessing dependencies.
+- Review changes for opportunities to reuse or consolidate existing HTML and CSS. Verify affected shared consumers, including module documentation, using the existing website generation infrastructure. Check desktop, tablet, and mobile layouts, keyboard navigation, accessibility, links, canonical URLs, stable anchors, mathematical notation, code examples, and existing offline readability as applicable. Record actual checks and limitations; preserve existing scoped visual-review requirements.
 
 ## Documentation Diagrams And Static Assets
 

@@ -1,0 +1,103 @@
+name: Linux GCC
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+    env:
+      CC: gcc
+      CXX: g++
+
+    steps:
+      - name: Initialize build directory
+        run: |
+          echo "BUILD_DIR=$RUNNER_TEMP/arcadia-build" >> "$GITHUB_ENV"
+
+      - name: Check out Arcadia
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential ninja-build libopenal-dev libflac-dev \
+            fonts-dejavu-core libfreetype-dev libpng-dev libgl-dev libx11-dev libxrandr-dev
+
+      - name: Install CMake 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=cmake-4.5.1-linux-x86_64.tar.gz
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output "$archive" "https://github.com/Kitware/CMake/releases/download/v4.5.1/$archive"
+          echo "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d  $archive" | sha256sum --check
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/cmake-4.5.1-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CMake tool versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tool in cmake ctest cpack; do
+            output="$("$tool" --version)"
+            printf '%s\n' "$output"
+            test "${output%%$'\n'*}" = "$tool version 4.5.1"
+          done
+
+      - name: Configure GCC / Ninja
+        run: |
+          cmake -S . -B "$BUILD_DIR" -G Ninja \
+            -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} \
+            -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+            -DArcadia.Engine.Visuals.Implementation.OpenGL4.Enabled=TRUE \
+            -DArcadia.Engine.Audials.Implementation.OpenAL.Enabled=TRUE
+
+      - name: Build
+        run: cmake --build "$BUILD_DIR" --parallel 2
+
+      - name: Test
+        run: |
+          ctest --test-dir "$BUILD_DIR" --output-on-failure \
+            --output-junit "$BUILD_DIR/test-results.xml"
+
+      - name: Configure sanitizer tests
+        if: matrix.configuration == 'Debug'
+        run: |
+          cmake -S Runtime/Testing/Tests/Sanitizers -B "$BUILD_DIR/sanitizers" \
+            -G Ninja -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build sanitizer tests
+        if: matrix.configuration == 'Debug'
+        run: cmake --build "$BUILD_DIR/sanitizers" --parallel 2
+
+      - name: Run sanitizer tests
+        if: matrix.configuration == 'Debug'
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          ctest --test-dir "$BUILD_DIR/sanitizers" --output-on-failure \
+            --output-junit "$BUILD_DIR/sanitizer-results.xml"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-gcc-${{ matrix.configuration }}-test-results
+          path: |
+            ${{ runner.temp }}/arcadia-build/test-results.xml
+            ${{ runner.temp }}/arcadia-build/sanitizer-results.xml
+          if-no-files-found: ignore

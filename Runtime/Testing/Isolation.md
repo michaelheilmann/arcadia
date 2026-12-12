@@ -35,34 +35,27 @@ set(${this}.TestFixtureDirectory "${CMAKE_CURRENT_SOURCE_DIR}/Assets")
 set(${this}.TestFixtureDestination Assets) # default "."; omit fixtures for output-only tests
 ```
 
-`CMake/TestIsolation.cmake` allocates a fresh directory under:
+CTest registers execution-only isolation metadata without staging fixtures. The
+native runner allocates a fresh directory immediately before the selected callback:
 
 ```text
-<suite-binary-dir>/Testing/Isolated/<configuration>/<SHA256(suite.case)>/run-<unique-id>
+<build-dir>/Testing/Isolated/<configuration>/w-<12-hex-digits>
 ```
 
-Allocation is protected by a short-lived file lock. Concurrent CTest processes,
-different cases and Debug/Release cannot reuse the same workspace. Only allocation
-is locked, not execution. Fixtures are copied from the explicitly configured pristine
-source directory, preserving nested directories and intentional file blockers. The
-executable runs directly in that directory; there is no subprocess wrapper to alter
-arguments, process exit codes, signals, or GLSL's skip code. TMP, TEMP and TMPDIR are
-also redirected there for isolated cases.
+Discovery chooses a short candidate in memory; listing does not create directories.
+CTest setup reserves the candidate under an allocation lock, checks for existing
+directories and ownership markers, and copies pristine inputs. A collision fails
+setup without changing the existing workspace. Native tests run directly with
+the registered working directory and TMP/TEMP/TMPDIR pointing into that workspace.
+Setup and cleanup use FIXTURE_REPEAT_MODE AROUND_EACH_REPEAT (CMake 4.5.1).
+Cleanup checks the independent ownership marker before deleting anything.
 
-**Listing stages fixtures.** CTest loads all case registrations before applying
-filters, so `ctest -N` and JSON listing also allocate these directories. Executable
-`--list` remains side-effect-free. This deliberate tradeoff preserves direct native
-execution and skip semantics without setup/cleanup test registrations or shared
-mutable fixture caches. Workspaces are retained for failure inspection and are
-uniquely scoped even when a test exits early or is killed. The external build tree
-owns them; they may be pruned when no CTest process is using it. No checked-in input
-or arbitrary user path is deleted.
-
-One workspace is allocated per case per CTest **listing/session**. `ctest --repeat`
-reuses that case's workspace within the session; use separate CTest invocations to
-recheck fresh-directory creation. Each separate invocation stages pristine inputs
-again. Inspect the executed test's directory in `Testing/Temporary/LastTest.log`;
-a later `ctest -N` creates a new workspace rather than showing the previous run's.
+Normal cleanup removes completed workspaces regardless of test outcome.
+Set ARCADIA_KEEP_TEST_WORKSPACES=1 in the CTest environment to retain completed
+workspaces under saved-* names with case metadata. Retention is opt-in because
+CTest cleanup does not receive the dependent test result. Interrupted sessions
+can leave workspaces behind. Remove abandoned, retained and legacy workspaces
+only when the build tree is quiescent; automatic pruning is not implemented.
 
 Direct executable invocation remains available, including no-argument whole-suite
 execution. It uses the caller's working directory: run serially from the normal

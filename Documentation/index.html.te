@@ -85,20 +85,16 @@
     <h2>News</h2>
     <ul class="news-latest">
       <li>
-        <a href="@{siteAddress}/Arcadia/news">2026-09-29</a>
-        <span>The PDL specification and the consolidated PDLC compiler, the ADL
-        documentation, Arcadia.Engine.Text, and Ring 1 interface types.</span>
+        <a href="@{siteAddress}/Arcadia/news">2026-12-10</a>
+        <span>Expanded mathematical reference: linear algebra, geometry, transformations and quaternions.</span>
       </li>
       <li>
-        <a href="@{siteAddress}/Arcadia/news">2026-03-30</a>
-        <span>A consistent pattern in Ring 1 and Ring 2 for reading bytes and
-        decoding them to code points.</span>
+        <a href="@{siteAddress}/Arcadia/news">2026-12-05</a>
+        <span>Unicode text input, editable widgets, font handling, networking tests and Anima options.</span>
       </li>
       <li>
-        <a href="@{siteAddress}/Arcadia/news">2026-03-07</a>
-        <span>Engine.Visuals and Engine.Audials merge into Arcadia Engine,
-        buffers consolidate into Arcadia Media, and ADL gains declarative
-        asset descriptions.</span>
+        <a href="@{siteAddress}/Arcadia/news">2026-11-27</a>
+        <span>Arbitrary-precision decimals, stronger asset validation and Unicode string editing.</span>
       </li>
     </ul>
   </div>

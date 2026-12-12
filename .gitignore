@@ -3,3 +3,6 @@
 
 # Michael Heilmann's Arcadia Template Engine dependency files.
 *.te.dependencies
+
+# Temporary patch files.
+*.patch

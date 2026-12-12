@@ -6,8 +6,8 @@
   - Debian: `sudo apt-get install build-essential`
 - *gcc* version 11.4.0 or better
   - Debian: `sudo apt-get install gcc`
-- *cmake* version 3.29 or better
-  - Debian: `sudo apt-get install cmake` or compile and install from source code.
+- *cmake* version 4.5.1 or better
+  - Debian: install the distribution package only if it provides CMake 4.5.1 or newer; otherwise install an official [Kitware CMake release](https://cmake.org/download/) or compile and install from source code.
 - *libpng* version 1.6 or better
   - Debian:`sudo apt-get install libpng-dev`
 - Optional: *gdb* version 12.1 or better

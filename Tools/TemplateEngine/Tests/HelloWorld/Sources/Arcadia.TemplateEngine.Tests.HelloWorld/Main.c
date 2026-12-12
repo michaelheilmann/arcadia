@@ -37,7 +37,6 @@ helloWorldTest
   context->sourceFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"HelloWorld.t"));
   context->targetFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"HelloWorld.txt"));
   context->dependenciesFilePath = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"HelloWorld.txt.dependencies"));
-  context->environmentFilePath = NULL;
 
   context->stack = (Arcadia_Stack*)Arcadia_ArrayStack_create(thread);
   context->targetBuffer = Arcadia_ByteArrayBuilder_create(thread);

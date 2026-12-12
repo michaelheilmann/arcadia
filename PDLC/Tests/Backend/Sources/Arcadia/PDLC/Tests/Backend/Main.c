@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Arcadia/Testing/Include.h"
+#include <stddef.h>
 
 #define TEST_PRIVATE (1)
 
@@ -208,6 +209,26 @@ testNullable
   Test_OptionalContext* context = (Test_OptionalContext*)derived;
   Arcadia_ValueStack_pushObjectReferenceValue(thread, context);
   Arcadia_SizeValue rooted = Arcadia_ValueStack_getSize(thread);
+  Arcadia_TypeDescriptorValue contextType = _Test_OptionalContext_getType(thread);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, contextType));
+  Arcadia_Name* optionalName = Arcadia_Names_getOrCreateName(thread, u8"optional", sizeof(u8"optional") - 1);
+  Arcadia_FieldDescriptor const* optionalField = Arcadia_TypeDescriptor_getField(thread, contextType, optionalName);
+  Arcadia_Tests_assertTrue(thread, optionalField != NULL);
+  Arcadia_FieldDescriptor_setValue(thread, optionalField, (Arcadia_Object*)context, absent);
+  Arcadia_Value optionalValue = Arcadia_FieldDescriptor_getValue(thread, optionalField, (Arcadia_Object*)context);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isVoidValue(&optionalValue));
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == rooted);
+  Arcadia_Name* storeAnyName = Arcadia_Names_getOrCreateName
+    (
+      thread, u8"storeAny", sizeof(u8"storeAny") - 1
+    );
+  Arcadia_MethodDescriptor const* storeAny =
+    Arcadia_TypeDescriptor_getDeclaredMethod(thread, contextType, storeAnyName);
+  Arcadia_Tests_assertTrue(thread, storeAny != NULL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_MethodDescriptor_getParameterType(storeAny, 0) == _Arcadia_Value_getType(thread));
+  Arcadia_Tests_assertTrue(thread, Arcadia_MethodDescriptor_getReturnType(storeAny) == NULL);
+  Arcadia_Value stored = Arcadia_MethodDescriptor_invoke(thread, storeAny, (Arcadia_Object*)context, 1, &absent);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isVoidValue(&stored));
   Arcadia_Tests_assertTrue(thread, Test_OptionalContext_getContext(thread, context) == NULL);
   Arcadia_Tests_assertTrue(thread, Test_OptionalContext_getOptional(thread, context) == NULL);
   // The setter roots its incoming reference before collection; the field then keeps it live.
@@ -283,6 +304,14 @@ test
   Arcadia_Tests_assertTrue(thread, Arcadia_Value_getObjectReferenceValue(&relayed) == (Arcadia_Object*)child);
   Test_DerivedBox* box = Test_DerivedBox_create(thread, relayed);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, box);
+  nativeCollect(thread);
+  Arcadia_Name* valueName = Arcadia_Names_getOrCreateName(thread, u8"value", sizeof(u8"value") - 1);
+  Arcadia_FieldDescriptor const* valueField = Arcadia_TypeDescriptor_getField(thread, _Test_DerivedBox_getType(thread), valueName);
+  Arcadia_Tests_assertTrue(thread, valueField != NULL);
+  Arcadia_FieldDescriptor_setValue(thread, valueField, (Arcadia_Object*)box, Arcadia_Value_makeNatural64Value(42));
+  Arcadia_Value boxed = Arcadia_FieldDescriptor_getValue(thread, valueField, (Arcadia_Object*)box);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isNatural64Value(&boxed) && Arcadia_Value_getNatural64Value(&boxed) == 42);
+  Arcadia_FieldDescriptor_setValue(thread, valueField, (Arcadia_Object*)box, relayed);
   nativeCollect(thread);
   Arcadia_Value stored = Test_ValueBox_readValue(thread, (Test_ValueBox*)box);
   Arcadia_Tests_assertTrue(thread, Arcadia_Value_getObjectReferenceValue(&stored) == (Arcadia_Object*)child);
@@ -404,6 +433,17 @@ nativeSizeEcho
   return value;
 }
 
+Arcadia_SizeValue
+nativeSizeReadOnly
+  (
+    Arcadia_Thread* thread,
+    Test_Sized* self,
+    const Test_Sized* value
+  )
+{
+  return value->length;
+}
+
 static void
 testSizes
   (
@@ -421,7 +461,110 @@ testSizes
   Test_Sized_setLength(thread, self, 0);
   Arcadia_Tests_assertTrue(thread, Test_Sized_getLength(thread, self) == 0);
   Arcadia_Tests_assertTrue(thread, Test_Sized_echo(thread, self, 0) == 0);
+  Arcadia_TypeDescriptorValue sizedType = _Test_Sized_getType(thread);
+  Arcadia_Tests_assertTrue
+    (
+      thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, sizedType)
+    );
+  Arcadia_Name* readOtherName = Arcadia_Names_getOrCreateName
+    (
+      thread, u8"readOther", sizeof(u8"readOther") - 1
+    );
+  Arcadia_MethodDescriptor const* readOtherMethod =
+    Arcadia_TypeDescriptor_getDeclaredMethod(thread, sizedType, readOtherName);
+  Arcadia_Tests_assertTrue(thread, readOtherMethod != NULL);
+  Arcadia_Tests_assertTrue
+    (
+      thread, Arcadia_MethodDescriptor_getParameterType(readOtherMethod, 0) == sizedType
+    );
+  Arcadia_Tests_assertTrue
+    (
+      thread, Arcadia_MethodDescriptor_getParameterQualifiers(thread, readOtherMethod, 0) ==
+      Arcadia_ParameterQualifier_ReadOnly
+    );
+  Arcadia_Tests_assertEqualSize(thread, 0, Test_Sized_readOther(thread, self, self));
+  Arcadia_Name* lengthName = Arcadia_Names_getOrCreateName
+    (
+      thread, u8"length", sizeof(u8"length") - 1
+    );
+  Arcadia_Name* methodName = Arcadia_Names_getOrCreateName
+    (
+      thread, u8"getLength", sizeof(u8"getLength") - 1
+    );
+  Arcadia_FieldDescriptor const* lengthField =
+    Arcadia_TypeDescriptor_getDeclaredField(thread, sizedType, lengthName);
+  Arcadia_MethodDescriptor const* lengthMethod =
+    Arcadia_TypeDescriptor_getDeclaredMethod(thread, sizedType, methodName);
+  Arcadia_Tests_assertTrue(thread, lengthField != NULL && lengthMethod != NULL);
+  Arcadia_Tests_assertTrue
+    (
+      thread, Arcadia_FieldDescriptor_getValueType(lengthField) == _Arcadia_SizeValue_getType(thread)
+    );
+  Arcadia_Tests_assertEqualSize
+    (
+      thread, offsetof(Test_Sized, length), Arcadia_FieldDescriptor_getOffset(lengthField)
+    );
+  Arcadia_Tests_assertEqualSize
+    (
+      thread, sizeof(Arcadia_SizeValue), Arcadia_FieldDescriptor_getStorageSize(lengthField)
+    );
+  Arcadia_Tests_assertEqualSize
+    (
+      thread, 0, Arcadia_MethodDescriptor_getNumberOfParameters(lengthMethod)
+    );
+  Arcadia_Tests_assertEqualSize
+    (
+      thread, 0,
+      Arcadia_MethodDescriptor_invokeSizeValue0(thread, lengthMethod, (Arcadia_Object*)self)
+    );
+  Arcadia_FieldDescriptor_setSizeValue(thread, lengthField, (Arcadia_Object*)self, 41);
+  Arcadia_Tests_assertEqualSize
+    (
+      thread, 41,
+      Arcadia_MethodDescriptor_invokeSizeValue0(thread, lengthMethod, (Arcadia_Object*)self)
+    );
+  Arcadia_Tests_assertTrue(thread, Test_Sized_getLength(thread, self) == 41);
+  Arcadia_Name* echoName = Arcadia_Names_getOrCreateName
+    (
+      thread, u8"echo", sizeof(u8"echo") - 1
+    );
+  Arcadia_MethodDescriptor const* echoMethod =
+    Arcadia_TypeDescriptor_getDeclaredMethod(thread, sizedType, echoName);
+  Arcadia_Tests_assertTrue(thread, echoMethod != NULL);
+  Arcadia_Tests_assertEqualSize
+    (
+      thread, 1, Arcadia_MethodDescriptor_getNumberOfParameters(echoMethod)
+    );
+  Arcadia_Tests_assertTrue
+    (
+      thread, Arcadia_MethodDescriptor_getParameterType(echoMethod, 0) ==
+      _Arcadia_SizeValue_getType(thread)
+    );
+  Arcadia_Tests_assertEqualSize
+    (
+      thread, 41,
+      Arcadia_MethodDescriptor_invokeSizeValue1(thread, echoMethod, (Arcadia_Object*)self, 41)
+    );
+  Arcadia_Value argument = Arcadia_Value_makeSizeValue(41);
+  Arcadia_Value result = Arcadia_MethodDescriptor_invoke(thread, echoMethod, (Arcadia_Object*)self, 1, &argument);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isSizeValue(&result));
+  Arcadia_Tests_assertEqualSize(thread, 41, Arcadia_Value_getSizeValue(&result));
   Arcadia_JumpTarget jump;
+  for (size_t i = 0; i < 2; ++i) {
+    Arcadia_Thread_pushJumpTarget(thread, &jump);
+    if (Arcadia_JumpTarget_save(&jump)) {
+      Arcadia_Value wrong = Arcadia_Value_makeNatural64Value(41);
+      Arcadia_MethodDescriptor_invoke(thread, echoMethod, (Arcadia_Object*)self, i, &wrong);
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
+    } else {
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Tests_assertTrue(thread, Arcadia_Thread_getStatus(thread) ==
+        (i ? Arcadia_Status_ArgumentTypeInvalid : Arcadia_Status_NumberOfArgumentsInvalid));
+      Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base + 1);
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+    }
+  }
   Arcadia_Thread_pushJumpTarget(thread, &jump);
   if (Arcadia_JumpTarget_save(&jump)) {
     Test_sizeFromAny(thread, Arcadia_Value_makeNatural64Value(0));
@@ -639,6 +782,13 @@ testNativeEnumerationValues
     Arcadia_Tests_assertTrue(thread, Test_NativeEnumBox_echo(thread, self, values[i]) == values[i]);
     Arcadia_Value typed = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Test_External_Kind_getType(thread), values[i]));
     Arcadia_Tests_assertTrue(thread, Test_nativeEnumFromAny(thread, typed) == values[i]);
+    Arcadia_Name* choiceName = Arcadia_Names_getOrCreateName(thread, u8"choice", sizeof(u8"choice") - 1);
+    Arcadia_FieldDescriptor const* choice = Arcadia_TypeDescriptor_getField(thread, _Test_NativeEnumBox_getType(thread), choiceName);
+    Arcadia_Tests_assertTrue(thread, choice != NULL);
+    Arcadia_FieldDescriptor_setValue(thread, choice, (Arcadia_Object*)self, typed);
+    Arcadia_Value reflected = Arcadia_FieldDescriptor_getValue(thread, choice, (Arcadia_Object*)self);
+    Arcadia_Tests_assertTrue(thread, Test_nativeEnumFromAny(thread, reflected) == values[i]);
+    Arcadia_Tests_assertTrue(thread, self->choice == values[i]);
     Test_NativeEnumBox* allocated = Test_nativeEnumConstruct(thread, typed);
     Arcadia_ValueStack_pushObjectReferenceValue(thread, allocated);
     Test_NativeEnumChild* child = Test_NativeEnumChild_create(thread, typed);
@@ -746,6 +896,15 @@ testInterfaces
   Test_CounterImpl* counter = Test_CounterImpl_create(thread);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, counter);
   Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)counter, _Test_Counter_getType(thread)));
+  Arcadia_TypeDescriptorValue interfaceType = _Test_Counter_getType(thread);
+  Arcadia_TypeDescriptorValue implementationType = _Test_CounterImpl_getType(thread);
+  Arcadia_Value counterValue = Arcadia_Value_makeObjectReferenceValue((Arcadia_Object*)counter);
+  Arcadia_Value absent = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_isAssignableFrom(thread, interfaceType, implementationType));
+  Arcadia_Tests_assertTrue(thread, !Arcadia_TypeDescriptor_isAssignableFrom(thread, implementationType, interfaceType));
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isAssignableTo(thread, &counterValue, interfaceType));
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isAssignableTo(thread, &absent, interfaceType));
+  Arcadia_Tests_assertTrue(thread, !Arcadia_Value_isAssignableTo(thread, &counterValue, _Test_Resettable_getType(thread)));
   Test_Counter_write(thread, (Arcadia_Object*)counter, 73);
   Arcadia_Tests_assertTrue(thread, Test_Counter_read(thread, (Arcadia_Object*)counter) == 73);
   Arcadia_Tests_assertTrue(thread, Test_CounterImpl_read(thread, counter) == 73);
@@ -754,6 +913,58 @@ testInterfaces
   Test_CounterOverride* override = Test_CounterOverride_create(thread);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, override);
   Arcadia_Tests_assertTrue(thread, Test_Counter_read(thread, (Arcadia_Object*)override) == 99);
+  Arcadia_TypeDescriptorValue counterType = _Test_CounterImpl_getType(thread);
+  Arcadia_TypeDescriptorValue overrideType = _Test_CounterOverride_getType(thread);
+  Arcadia_Name* readName = Arcadia_Names_getOrCreateName
+    (
+      thread, u8"read", sizeof(u8"read") - 1
+    );
+  Arcadia_MethodDescriptor const* baseRead =
+    Arcadia_TypeDescriptor_getDeclaredMethod(thread, counterType, readName);
+  Arcadia_MethodDescriptor const* overrideRead =
+    Arcadia_TypeDescriptor_getDeclaredMethod(thread, overrideType, readName);
+  Arcadia_Tests_assertTrue(thread, baseRead != NULL && overrideRead != NULL);
+  Arcadia_Tests_assertTrue(thread, baseRead != overrideRead);
+  Arcadia_MethodDescriptor const* interfaceRead = Arcadia_TypeDescriptor_getDeclaredMethod(thread, interfaceType, readName);
+  Arcadia_Tests_assertTrue(thread, interfaceRead != NULL && interfaceRead != baseRead && interfaceRead != overrideRead);
+  Arcadia_Tests_assertTrue(thread, Arcadia_MethodDescriptor_getDeclaringType(interfaceRead) == interfaceType);
+  Arcadia_Value interfaceResult = Arcadia_MethodDescriptor_invoke(thread, interfaceRead, (Arcadia_Object*)override, 0, NULL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isNatural64Value(&interfaceResult) && Arcadia_Value_getNatural64Value(&interfaceResult) == 99);
+  Arcadia_Name* writeName = Arcadia_Names_getOrCreateName(thread, u8"write", sizeof(u8"write") - 1);
+  Arcadia_MethodDescriptor const* interfaceWrite = Arcadia_TypeDescriptor_getMethod(thread, interfaceType, writeName);
+  Arcadia_Tests_assertTrue(thread, interfaceWrite != NULL);
+  Arcadia_Value argument = Arcadia_Value_makeNatural64Value(84);
+  interfaceResult = Arcadia_MethodDescriptor_invoke(thread, interfaceWrite, (Arcadia_Object*)override, 1, &argument);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isVoidValue(&interfaceResult));
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base + 1);
+  Arcadia_Value invalidArgument = Arcadia_Value_makeBooleanValue(false);
+  Arcadia_JumpTarget interfaceJump;
+  Arcadia_Thread_pushJumpTarget(thread, &interfaceJump);
+  if (Arcadia_JumpTarget_save(&interfaceJump)) {
+    Arcadia_MethodDescriptor_invoke(thread, interfaceWrite, (Arcadia_Object*)override, 1, &invalidArgument);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_TestFailed);
+    Arcadia_Thread_jump(thread);
+  } else {
+    Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, status == Arcadia_Status_ArgumentTypeInvalid);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+    Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base + 1);
+  }
+  Arcadia_Value reflected = Arcadia_MethodDescriptor_invoke(thread, baseRead, (Arcadia_Object*)override, 0, NULL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isNatural64Value(&reflected));
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_getNatural64Value(&reflected) == 99);
+  Arcadia_Tests_assertTrue(thread, Arcadia_MethodDescriptor_getDeclaringType(baseRead) == counterType);
+  Arcadia_Tests_assertTrue(thread, Arcadia_MethodDescriptor_getDeclaringType(overrideRead) == overrideType);
+  Arcadia_Tests_assertTrue
+    (
+      thread, Arcadia_TypeDescriptor_getMethod(thread, overrideType, readName) == overrideRead
+    );
+  Arcadia_Tests_assertTrue
+    (
+      thread, Arcadia_MethodDescriptor_getReturnType(overrideRead) == _Arcadia_Natural64Value_getType(thread)
+    );
   Arcadia_ValueStack_popValues(thread, 1);
   Test_ConcreteCounter* concrete = Test_ConcreteCounter_create(thread);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, concrete);
@@ -777,7 +988,11 @@ testInterfaces
   Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)derived, _Test_Resettable_getType(thread)));
   Test_Counter_write(thread, (Arcadia_Object*)derived, 91);
   Arcadia_Tests_assertTrue(thread, Test_Counter_read(thread, (Arcadia_Object*)derived) == 91);
-  Test_Resettable_reset(thread, (Arcadia_Object*)derived);
+  Arcadia_Name* resetName = Arcadia_Names_getOrCreateName(thread, u8"reset", sizeof(u8"reset") - 1);
+  Arcadia_MethodDescriptor const* reset = Arcadia_TypeDescriptor_getMethod(thread, _Test_Resettable_getType(thread), resetName);
+  Arcadia_Tests_assertTrue(thread, reset != NULL);
+  interfaceResult = Arcadia_MethodDescriptor_invoke(thread, reset, (Arcadia_Object*)derived, 0, NULL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isVoidValue(&interfaceResult));
   Arcadia_Tests_assertTrue(thread, Test_Counter_read(thread, (Arcadia_Object*)derived) == 0);
   Arcadia_ValueStack_popValues(thread, 1);
   Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base);

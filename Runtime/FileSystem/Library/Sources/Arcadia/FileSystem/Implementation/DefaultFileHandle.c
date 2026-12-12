@@ -24,6 +24,8 @@
 
 #define Flags_OpenWrite (2)
 
+#define Flags_OwnsHandle (4)
+
 static void
 Arcadia_DefaultFileHandle_constructImpl
   (
@@ -194,7 +196,7 @@ Arcadia_DefaultFileHandle_constructImpl
   self->fd = INVALID_HANDLE_VALUE;
 #elif Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Linux || \
       Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Cygwin
-  self->fd = 0;
+  self->fd = -1;
 #else
   #error("environment not (yet) supported")
 #endif
@@ -235,9 +237,7 @@ Arcadia_DefaultFileHandle_destruct
 #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
 
   if (self->fd != INVALID_HANDLE_VALUE) {
-    if (self->fd != ((Arcadia_DefaultFileSystem*)self->fileSystem)->stdin &&
-        self->fd != ((Arcadia_DefaultFileSystem*)self->fileSystem)->stderr &&
-        self->fd != ((Arcadia_DefaultFileSystem*)self->fileSystem)->stdout) {
+    if (self->flags & Flags_OwnsHandle) {
       CloseHandle(self->fd);
     }
     self->fd = INVALID_HANDLE_VALUE;
@@ -246,11 +246,11 @@ Arcadia_DefaultFileHandle_destruct
 #elif Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Linux || \
       Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Cygwin
 
-  if (self->fd) {
-    if (self->fd != STDIN_FILENO && self->fd != STDERR_FILENO && self->fd != STDOUT_FILENO) {
+  if (-1 != self->fd) {
+    if (self->flags & Flags_OwnsHandle) {
       close(self->fd);
     }
-    self->fd = 0;
+    self->fd = -1;
   }
 
 #else
@@ -283,9 +283,7 @@ Arcadia_DefaultFileHandle_closeImpl
 #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
 
   if (self->fd != INVALID_HANDLE_VALUE) {
-    if (self->fd != ((Arcadia_DefaultFileSystem*)self->fileSystem)->stdin &&
-      self->fd != ((Arcadia_DefaultFileSystem*)self->fileSystem)->stderr &&
-      self->fd != ((Arcadia_DefaultFileSystem*)self->fileSystem)->stdout) {
+    if (self->flags & Flags_OwnsHandle) {
       CloseHandle(self->fd);
     }
     self->fd = INVALID_HANDLE_VALUE;
@@ -294,11 +292,11 @@ Arcadia_DefaultFileHandle_closeImpl
 #elif Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Linux || \
       Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Cygwin
 
-  if (self->fd) {
-    if (self->fd != STDIN_FILENO && self->fd != STDERR_FILENO && self->fd != STDOUT_FILENO) {
+  if (-1 != self->fd) {
+    if (self->flags & Flags_OwnsHandle) {
       close(self->fd);
     }
-    self->fd = 0;
+    self->fd = -1;
   }
 
 #else
@@ -335,7 +333,7 @@ Arcadia_DefaultFileHandle_isOpenedImpl
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
-  return 0 != (Flags_OpenWrite & self->flags);
+  return 0 != ((Flags_OpenRead | Flags_OpenWrite) & self->flags);
 }
 
 static Arcadia_BooleanValue
@@ -505,7 +503,7 @@ Arcadia_DefaultFileHandle_openImpl
   } else {
     self->fd = open(Arcadia_String_getBytes(thread, nativePath), flags);
   }
-  if (0 == self->fd) {
+  if (-1 == self->fd) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
     Arcadia_Thread_jump(thread);
   }
@@ -516,6 +514,7 @@ Arcadia_DefaultFileHandle_openImpl
 
 #endif
 
+  self->flags |= Flags_OwnsHandle;
   if (Arcadia_FileAccessMode_Read == (fileAccessMode & Arcadia_FileAccessMode_Read)) {
     self->flags |= Flags_OpenRead;
   }

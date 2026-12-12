@@ -20,7 +20,8 @@
 #include "Arcadia/Math/Implementation/Vector3Real32.h"
 #include "Arcadia/Math/Implementation/Matrix4Real32.h"
 
-#include "Arcadia/Math/Implementation/crossProduct.h"
+#include <math.h>
+#include <float.h>
 
 static void
 Arcadia_Math_QuaternionReal32_constructImpl
@@ -195,6 +196,45 @@ Arcadia_Math_QuaternionReal32_multiply
   self->elements[2] = z;
 }
 
+static void
+invalidRotation
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+  Arcadia_Thread_jump(thread);
+}
+
+static void
+unitComponents
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Math_QuaternionReal32* self,
+    Arcadia_Real64Value* q
+  )
+{
+  if (!self) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value squaredLength = 0.;
+  // Every finite Real32 component can be squared safely in Real64.
+  for (Arcadia_SizeValue i = 0; i < 4; ++i) {
+    q[i] = self->elements[i];
+    if (!isfinite(q[i])) {
+      invalidRotation(thread);
+    }
+    squaredLength += q[i] * q[i];
+  }
+  if (squaredLength == 0.) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value length = sqrt(squaredLength);
+  for (Arcadia_SizeValue i = 0; i < 4; ++i) {
+    q[i] /= length;
+  }
+}
+
 void
 Arcadia_Math_QuaternionReal32_setFromAxisAngle
   (
@@ -204,18 +244,24 @@ Arcadia_Math_QuaternionReal32_setFromAxisAngle
     Arcadia_Real32Value angle
   )
 {
-  angle = Arcadia_Math_degreesToRadiansReal32Value(thread, angle) / 2.f;
-  Arcadia_Real32Value s = Arcadia_sinReal32Value(thread, angle);
-  Arcadia_Real32Value c = Arcadia_cosReal32Value(thread, angle);
-  Arcadia_Real32Value l = Arcadia_Math_Vector3Real32_getLength(thread, axis);
-  if (0.f == l) {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-    Arcadia_Thread_jump(thread);
+  if (!self || !axis || !isfinite(angle)) {
+    invalidRotation(thread);
   }
-  self->elements[0] = (axis->elements[0] / l) * s;
-  self->elements[1] = (axis->elements[1] / l) * s;
-  self->elements[2] = (axis->elements[2] / l) * s;
-  self->elements[3] = c;
+  Arcadia_Real64Value x = axis->elements[0], y = axis->elements[1], z = axis->elements[2];
+  if (!isfinite(x) || !isfinite(y) || !isfinite(z)) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value length = sqrt(x * x + y * y + z * z);
+  if (length == 0.) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value reducedAngle = remainder((Arcadia_Real64Value)angle, 360.);
+  Arcadia_Real64Value halfAngle = reducedAngle * (Arcadia_Math_PI_Real64Value / 360.);
+  Arcadia_Real64Value s = sin(halfAngle);
+  self->elements[0] = (Arcadia_Real32Value)(x / length * s);
+  self->elements[1] = (Arcadia_Real32Value)(y / length * s);
+  self->elements[2] = (Arcadia_Real32Value)(z / length * s);
+  self->elements[3] = fabs(reducedAngle) == 180. ? 0.f : (Arcadia_Real32Value)cos(halfAngle);
 }
 
 void
@@ -227,7 +273,29 @@ Arcadia_Math_QuaternionReal32_toAxisAngle
     Arcadia_Real32Value* angle
   )
 {
-
+  if (!axis || !angle) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value q[4];
+  unitComponents(thread, self, q);
+  // At exactly 180 degrees, choose the sign by the first nonzero axis component.
+  if (q[3] < 0. || (q[3] == 0. && (q[0] < 0. || (q[0] == 0. && (q[1] < 0. || (q[1] == 0. && q[2] < 0.)))))) {
+    for (Arcadia_SizeValue i = 0; i < 4; ++i) {
+      q[i] = -q[i];
+    }
+  }
+  Arcadia_Real64Value length = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]);
+  if (length == 0.) {
+    axis->elements[0] = 1.f;
+    axis->elements[1] = 0.f;
+    axis->elements[2] = 0.f;
+    *angle = 0.f;
+  } else {
+    for (Arcadia_SizeValue i = 0; i < 3; ++i) {
+      axis->elements[i] = (Arcadia_Real32Value)(q[i] / length);
+    }
+    *angle = (Arcadia_Real32Value)(atan2(length, fabs(q[3])) * (360. / Arcadia_Math_PI_Real64Value));
+  }
 }
 
 void
@@ -295,11 +363,12 @@ Arcadia_Math_QuaternionReal32_toRotationMatrix
     Arcadia_Math_Matrix4Real32* target
   )
 {
-  // If the quaternion was not normalized, then we would need to scale the matrix by 1 / (x^2 + y^2 + z^2 + w^2).
-  Arcadia_Real32Value x = self->elements[0],
-                      y = self->elements[1],
-                      z = self->elements[2],
-                      w = self->elements[3];
+  if (!target) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value q[4];
+  unitComponents(thread, self, q);
+  Arcadia_Real64Value x = q[0], y = q[1], z = q[2], w = q[3];
   Arcadia_Real32Value const values[] = {
     1.f - 2.f*(y*y + z*z),  2.f * (x * y - z * w),       2.f * (x * z + y * w),        0.f,
     2.f * (x * y + z * w),  1.f - 2.f * (x * x + z * z), 2.f * (y * z - x * w),        0.f,
@@ -307,22 +376,6 @@ Arcadia_Math_QuaternionReal32_toRotationMatrix
     0.f,                    0.f,                         0.f,                          1.f,
   };
   Arcadia_Math_Matrix4Real32_setWithValues(thread, target, &values[0]);
-}
-
-static Arcadia_Math_Vector3Real32*
-makeVector
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Real32Value x,
-    Arcadia_Real32Value y,
-    Arcadia_Real32Value z
-  )
-{
-  Arcadia_Math_Vector3Real32* v = Arcadia_Math_Vector3Real32_create(thread);
-  v->elements[0] = x;
-  v->elements[1] = y;
-  v->elements[2] = z;
-  return v;
 }
 
 void
@@ -333,14 +386,31 @@ Arcadia_Math_QuaternionReal32_transformVector
     Arcadia_Math_Vector3Real32* v
   )
 {
-  Arcadia_Math_Vector3Real32* uv, *uuv;
-  Arcadia_Math_Vector3Real32* q = makeVector(thread, self->elements[0], self->elements[1], self->elements[2]);
-  uv = Arcadia_Math_Vector3Real32_crossProduct(thread, q, v);
-  uuv = Arcadia_Math_Vector3Real32_crossProduct(thread, q, uv);
-  Arcadia_Math_Vector3Real32_multiplyScalar(thread, uv, 2.f * self->elements[3]);
-  Arcadia_Math_Vector3Real32_multiplyScalar(thread, uuv, 2.f);
-  Arcadia_Math_Vector3Real32_add(thread, v, uv);
-  Arcadia_Math_Vector3Real32_add(thread, v, uuv);
+  if (!v) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value q[4];
+  unitComponents(thread, self, q);
+  Arcadia_Real64Value x = v->elements[0], y = v->elements[1], z = v->elements[2];
+  if (!isfinite(x) || !isfinite(y) || !isfinite(z)) {
+    invalidRotation(thread);
+  }
+  Arcadia_Real64Value tx = 2. * (q[1] * z - q[2] * y);
+  Arcadia_Real64Value ty = 2. * (q[2] * x - q[0] * z);
+  Arcadia_Real64Value tz = 2. * (q[0] * y - q[1] * x);
+  Arcadia_Real64Value result[] = {
+    x + q[3] * tx + q[1] * tz - q[2] * ty,
+    y + q[3] * ty + q[2] * tx - q[0] * tz,
+    z + q[3] * tz + q[0] * ty - q[1] * tx,
+  };
+  for (Arcadia_SizeValue i = 0; i < 3; ++i) {
+    if (fabs(result[i]) > FLT_MAX) {
+      invalidRotation(thread);
+    }
+  }
+  for (Arcadia_SizeValue i = 0; i < 3; ++i) {
+    v->elements[i] = (Arcadia_Real32Value)result[i];
+  }
 }
 
 /// Any unit quaternion represents a rotation.

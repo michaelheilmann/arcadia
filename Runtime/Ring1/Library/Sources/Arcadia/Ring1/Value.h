@@ -83,6 +83,9 @@
 
 #define Arcadia_ValueTag_Enumeration (20)
 
+#define Arcadia_ValueTag_FieldDescriptor (21)
+#define Arcadia_ValueTag_MethodDescriptor (22)
+
 // The tag for type "Void" must be 0.
 #define Arcadia_ValueTag_Void (0)
 
@@ -122,6 +125,8 @@ typedef struct Arcadia_Value {
     Define(Arcadia, Size, size)
 
     Define(Arcadia, TypeDescriptor, typeDescriptor)
+    Define(Arcadia, FieldDescriptor, fieldDescriptor)
+    Define(Arcadia, MethodDescriptor, methodDescriptor)
 
     Define(Arcadia, Void, void)
 
@@ -206,6 +211,8 @@ Define(Arcadia, Real64, real64)
 Define(Arcadia, Size, size)
 
 Define(Arcadia, TypeDescriptor, typeDescriptor)
+Define(Arcadia, FieldDescriptor, fieldDescriptor)
+Define(Arcadia, MethodDescriptor, methodDescriptor)
 
 Define(Arcadia, Void, void)
 
@@ -281,6 +288,17 @@ Arcadia_Value_getHash
   (
     Arcadia_Thread* thread,
     Arcadia_Value* self
+  );
+
+/// Assignment compatibility without implicit conversion. Void and null object
+/// references are accepted for object and interface targets. The caller must
+/// root managed input values across any allocations during type resolution.
+Arcadia_BooleanValue
+Arcadia_Value_isAssignableTo
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Value const* self,
+    Arcadia_TypeDescriptorValue target
   );
 
 Arcadia_BooleanValue

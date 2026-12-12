@@ -101,7 +101,7 @@ Context_constructImpl
   self->sourceFilePath = NULL;
   self->targetFilePath = NULL;
   self->dependenciesFilePath = NULL;
-  self->environmentFilePath = NULL;
+  self->environmentFilePaths = (Arcadia_List*)Arcadia_ArrayList_create(thread);
   self->logFilePath = NULL;
 
   self->files = (Arcadia_List*)Arcadia_ArrayList_create(thread);
@@ -150,8 +150,8 @@ Context_visit
   if (self->targetFilePath) {
     Arcadia_Object_visit(thread, (Arcadia_Object*)self->targetFilePath);
   }
-  if (self->environmentFilePath) {
-    Arcadia_Object_visit(thread, (Arcadia_Object*)self->environmentFilePath);
+  if (self->environmentFilePaths) {
+    Arcadia_Object_visit(thread, (Arcadia_Object*)self->environmentFilePaths);
   }
   if (self->dependenciesFilePath) {
     Arcadia_Object_visit(thread, (Arcadia_Object*)self->dependenciesFilePath);
@@ -269,6 +269,10 @@ Context_onRun
   )
 {
   self->dependenciesContext->dependenciesFilePath = self->dependenciesFilePath;
+  for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)self->environmentFilePaths); i < n; ++i) {
+    Arcadia_FilePath* path = (Arcadia_FilePath*)Arcadia_List_getObjectReferenceValueAt(thread, self->environmentFilePaths, i);
+    DependencyContext_onDependency(thread, self->dependenciesContext, self->targetFilePath, path);
+  }
 
 #if 0
   Arcadia_StringBuilder* message = Arcadia_StringBuilder_create(thread);

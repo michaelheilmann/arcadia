@@ -1,0 +1,3 @@
+<h3 id="axis-angle-to-quaternion">7.3 Axis-angle to quaternion</h3>
+<p>The unit quaternion for the <a href="#axis-angle">axis-angle pair</a> \((u,\theta)\) is \(q=(\cos(\theta/2),u\sin(\theta/2))\). Its squared norm is one by the trigonometric identity and \(\|u\|=1\).</p>
+<p><b>Proof of rotation equivalence.</b> Substituting these components in the <a href="#sandwich-product">sandwich product</a> gives coefficients \(\cos\theta\), \(1-\cos\theta\) and \(\sin\theta\), respectively, by the double-angle identities. The result is exactly <a href="#rotation-around-an-arbitrary-axis">Rodrigues' formula</a>. Thus conjugation rotates the embedded vector in the stated convention.</p>

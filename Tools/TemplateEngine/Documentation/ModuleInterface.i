@@ -8,7 +8,7 @@
       <tr><td><code>--source="path"</code></td><td>Required: UTF-8 input template.</td></tr>
       <tr><td><code>--target="path"</code></td><td>Required: rendered output file.</td></tr>
       <tr><td><code>--dependencies="path"</code></td><td>Required: output dependency file.</td></tr>
-      <tr><td><code>--environment="path"</code></td><td>Optional: DDL map supplying string variables.</td></tr>
+      <tr><td><code>--environment="path"</code></td><td>Optional, repeatable: DDL map supplying string variables. Later files take precedence.</td></tr>
       <tr><td><code>--help</code></td><td>Print CLI usage; currently exits with failure.</td></tr>
     </tbody>
   </table>
@@ -83,9 +83,10 @@ Environment_set
                    "${CMAKE_CURRENT_SOURCE_DIR}/website.env")
 EndTemplateEngine()</code></pre>
   <p><code>OnTemplateEngine</code> takes a source template, an output path,
-  and an environment-file path. These arguments must be absolute in this
+  and zero or more environment-file paths in lookup precedence order (last wins).
+  These arguments must be absolute in this
   CMake integration. Each generated page gets a dependency file containing
-  its transitive template includes; the template and environment sources
+  its transitive template includes and every supplied environment file; the template and environment sources
   trigger rebuilds through the custom command.</p>
 
   <h3>Build and test targets</h3>

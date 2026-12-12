@@ -65,6 +65,361 @@ typedef struct Arcadia_InterfaceDispatch {
 typedef void (Arcadia_InterfaceDispatch_InitializeCallbackFunction)(Arcadia_Thread* thread, Arcadia_InterfaceDispatch* self);
 
 
+/// The descriptor family is native and independent of Arcadia_Object.
+typedef struct Arcadia_Descriptor Arcadia_Descriptor;
+
+typedef enum Arcadia_DescriptorKind {
+  Arcadia_DescriptorKind_Type = 0,
+  Arcadia_DescriptorKind_Field = 1,
+  Arcadia_DescriptorKind_Method = 2
+} Arcadia_DescriptorKind;
+
+/// All three descriptor kinds share this native representation prefix.
+Arcadia_DescriptorKind
+Arcadia_Descriptor_getKind
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Descriptor const* self
+  );
+
+/// The caller must register referenced type identities before publishing members.
+/// Names are interned Arcadia_Name values; the publisher retains their lifetime.
+/// storageSize is the C storage width, not necessarily the size of valueType:
+/// object-reference fields, for example, occupy a pointer-sized slot.
+/// Adapters receive a validated, rooted receiver. A setter receives a
+/// validated, rooted value by copy and must validate before modifying storage.
+typedef Arcadia_Value
+Arcadia_Field_GetCallbackFunction(Arcadia_Thread* thread, Arcadia_Object* object);
+
+typedef void
+Arcadia_Field_SetCallbackFunction(Arcadia_Thread* thread, Arcadia_Object* object, Arcadia_Value value);
+
+typedef struct Arcadia_FieldSpecification {
+  Arcadia_Name* name;
+  Arcadia_TypeDescriptorValue valueType;
+  size_t offset;
+  size_t storageSize;
+  Arcadia_BooleanValue isReadOnly;
+  Arcadia_Field_GetCallbackFunction* get;
+  Arcadia_Field_SetCallbackFunction* set;
+} Arcadia_FieldSpecification;
+
+/// A type-correct native adapter for zero-argument instance methods whose
+/// return type is Arcadia.SizeValue. The receiver is guaranteed to be an
+/// instance of the declaring type before the adapter is called.
+typedef Arcadia_SizeValue
+Arcadia_Method_InvokeSizeValue0CallbackFunction
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  );
+
+/// Exact-signature adapter for one SizeValue parameter and SizeValue result.
+typedef Arcadia_SizeValue
+Arcadia_Method_InvokeSizeValue1CallbackFunction
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_SizeValue argument
+  );
+
+/// Boxed adapter for a previously validated argument array. The adapter calls
+/// a correctly typed native entry point and returns a boxed result (Void for
+/// a void method). Arguments are stable and rooted for the duration of the call.
+typedef Arcadia_Value
+Arcadia_Method_InvokeCallbackFunction
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* arguments
+  );
+
+typedef enum Arcadia_ParameterQualifier {
+  Arcadia_ParameterQualifier_None = 0,
+  Arcadia_ParameterQualifier_Reference = 1,
+  Arcadia_ParameterQualifier_ReadOnly = 2,
+  Arcadia_ParameterQualifier_Output = 4
+} Arcadia_ParameterQualifier;
+
+/// A NULL returnType represents Arcadia.Void. Parameter types are resolved
+/// runtime identities; all invocation adapters are optional. Interface adapters
+/// invoke the declaring interface's typed dispatch entry point. Class adapters
+/// preserve virtual/nonvirtual dispatch. Native reference/output signatures
+/// may be described without providing an invocation adapter.
+typedef struct Arcadia_MethodSpecification {
+  Arcadia_Name* name;
+  Arcadia_TypeDescriptorValue returnType;
+  size_t numberOfParameters;
+  Arcadia_TypeDescriptorValue const* parameterTypes;
+  Arcadia_Method_InvokeSizeValue0CallbackFunction* invokeSizeValue0;
+  Arcadia_Method_InvokeSizeValue1CallbackFunction* invokeSizeValue1;
+  Arcadia_BooleanValue isVirtual;
+  /// Optional array of numberOfParameters bitmasks; NULL means all unqualified.
+  Arcadia_Natural8Value const* parameterQualifiers;
+  Arcadia_Method_InvokeCallbackFunction* invoke;
+} Arcadia_MethodSpecification;
+
+/// Called once the owning type identity exists, possibly while referenced
+/// types are still registering. A failed publication can be retried.
+typedef void
+Arcadia_TypeDescriptor_PublishMembersCallbackFunction
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  );
+
+/// Publish both immutable declared-member collections in one transaction.
+/// Interface owners may publish methods only; adapters must dispatch through
+/// the declaring interface, not through class-name lookup.
+/// A type can publish at most once. All input records are copied.
+/// During ensureMembers the collections remain invisible until the callback returns successfully.
+/// Ring1 type registration and publication are single-threaded operations:
+/// callers must serialize these operations with registry readers. Descriptors
+/// remain valid until teardown of their owning runtime type registry.
+void
+Arcadia_TypeDescriptor_publishMembers
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner,
+    Arcadia_FieldSpecification const* fields,
+    size_t numberOfFields,
+    Arcadia_MethodSpecification const* methods,
+    size_t numberOfMethods
+  );
+
+/// True only after both field and method metadata have been published.
+Arcadia_BooleanValue
+Arcadia_TypeDescriptor_hasPublishedMembers
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  );
+
+/// Used by object type identity getters to initialize optional native/PDLC
+/// metadata exactly once. Recursive identity resolution is permitted;
+/// the callback must publish both collections in one transaction.
+void
+Arcadia_TypeDescriptor_ensureMembers
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner,
+    Arcadia_TypeDescriptor_PublishMembersCallbackFunction* callback,
+    Arcadia_BooleanValue* inProgress
+  );
+
+/// Declared-only lookup. Returns NULL for absent members.
+/// Raises NotInitialized when the owner has not published metadata.
+Arcadia_FieldDescriptor const*
+Arcadia_TypeDescriptor_getDeclaredField
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner,
+    Arcadia_Name* name
+  );
+
+Arcadia_MethodDescriptor const*
+Arcadia_TypeDescriptor_getDeclaredMethod
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner,
+    Arcadia_Name* name
+  );
+
+/// Object inheritance lookup returns the descriptor from its declaring owner.
+Arcadia_FieldDescriptor const*
+Arcadia_TypeDescriptor_getField
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner,
+    Arcadia_Name* name
+  );
+
+/// Interface lookup returns the nearest declaration on each inheritance path.
+/// Distinct surviving declarations are ambiguous (ArgumentValueInvalid);
+/// a shared declaration reached by multiple paths is not ambiguous.
+Arcadia_MethodDescriptor const*
+Arcadia_TypeDescriptor_getMethod
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner,
+    Arcadia_Name* name
+  );
+
+Arcadia_Name*
+Arcadia_FieldDescriptor_getName
+  (
+    Arcadia_FieldDescriptor const* self
+  );
+
+Arcadia_TypeDescriptorValue
+Arcadia_FieldDescriptor_getDeclaringType
+  (
+    Arcadia_FieldDescriptor const* self
+  );
+
+Arcadia_TypeDescriptorValue
+Arcadia_FieldDescriptor_getValueType
+  (
+    Arcadia_FieldDescriptor const* self
+  );
+size_t
+Arcadia_FieldDescriptor_getOffset
+  (
+    Arcadia_FieldDescriptor const* self
+  );
+
+/// Get the number of bytes reserved for this field in the declaring C layout.
+size_t
+Arcadia_FieldDescriptor_getStorageSize
+  (
+    Arcadia_FieldDescriptor const* self
+  );
+
+Arcadia_Name*
+Arcadia_MethodDescriptor_getName
+  (
+    Arcadia_MethodDescriptor const* self
+  );
+
+Arcadia_TypeDescriptorValue
+Arcadia_MethodDescriptor_getDeclaringType
+  (
+    Arcadia_MethodDescriptor const* self
+  );
+
+Arcadia_TypeDescriptorValue
+Arcadia_MethodDescriptor_getReturnType
+  (
+    Arcadia_MethodDescriptor const* self
+  );
+size_t
+Arcadia_MethodDescriptor_getNumberOfParameters
+  (
+    Arcadia_MethodDescriptor const* self
+  );
+
+Arcadia_TypeDescriptorValue
+Arcadia_MethodDescriptor_getParameterType
+  (
+    Arcadia_MethodDescriptor const* self,
+    size_t index
+  );
+
+/// Get the parameter qualifier bitmask. Raises ArgumentValueInvalid for an invalid index.
+Arcadia_Natural8Value
+Arcadia_MethodDescriptor_getParameterQualifiers
+  (
+    Arcadia_Thread* thread,
+    Arcadia_MethodDescriptor const* self,
+    size_t index
+  );
+
+/// Read or write a boxed field without implicit conversions. The caller must
+/// root the receiver and input across entry, and the result before allocations.
+/// Unsupported native storage requires typed adapters. A read-only field
+/// rejects writes, including writes through the specialized accessors.
+Arcadia_Value
+Arcadia_FieldDescriptor_getValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FieldDescriptor const* self,
+    Arcadia_Object* object
+  );
+
+void
+Arcadia_FieldDescriptor_setValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FieldDescriptor const* self,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  );
+
+/// Read a SizeValue field from an object of its declaring type or a subtype.
+/// Only fields with exact Arcadia.Size type and native sizeof(Arcadia_SizeValue)
+/// storage are supported. No implicit conversions. The caller must root the
+/// receiver before entry; writes respect read-only metadata.
+Arcadia_SizeValue
+Arcadia_FieldDescriptor_getSizeValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FieldDescriptor const* self,
+    Arcadia_Object* object
+  );
+
+/// Write a SizeValue field. Object-reference fields use distinct accessors
+/// and are not accepted by this API.
+void
+Arcadia_FieldDescriptor_setSizeValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FieldDescriptor const* self,
+    Arcadia_Object* object,
+    Arcadia_SizeValue value
+  );
+
+/// Read a native object-reference field. The field's declared value type
+/// must be an object type and its C storage width must be pointer-sized.
+/// The caller must root a returned reference across subsequent allocations.
+Arcadia_Object*
+Arcadia_FieldDescriptor_getObjectReferenceValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FieldDescriptor const* self,
+    Arcadia_Object* object
+  );
+
+/// Assign a compatible object reference or NULL using ordinary C reference
+/// storage semantics. The containing object's visit callback must trace
+/// the field. This API does not introduce GC write barriers.
+void
+Arcadia_FieldDescriptor_setObjectReferenceValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FieldDescriptor const* self,
+    Arcadia_Object* object,
+    Arcadia_Object* value
+  );
+
+/// Invoke with boxed arguments, without implicit conversions. The caller must
+/// keep the receiver and arguments rooted until entry and provide a stable
+/// argument array outside the relocatable value stack. The returned value must
+/// be rooted by the caller before subsequent allocations. External reference
+/// and output qualifiers are descriptive metadata only: boxed invocation
+/// deliberately raises NotImplemented for these signatures. Managed object
+/// references and ordinary return values remain supported.
+Arcadia_Value
+Arcadia_MethodDescriptor_invoke
+  (
+    Arcadia_Thread* thread,
+    Arcadia_MethodDescriptor const* self,
+    Arcadia_Object* object,
+    size_t numberOfArguments,
+    Arcadia_Value const* arguments
+  );
+
+/// Invoke a no-argument instance method returning Arcadia.SizeValue.
+/// The runtime receiver selects the most-derived published override.
+/// The caller must root the receiver across a callback that can allocate or
+/// trigger a runtime jump. Missing adapters raise NotImplemented.
+Arcadia_SizeValue
+Arcadia_MethodDescriptor_invokeSizeValue0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_MethodDescriptor const* self,
+    Arcadia_Object* object
+  );
+
+/// Invoke a method with one SizeValue parameter and a SizeValue result.
+Arcadia_SizeValue
+Arcadia_MethodDescriptor_invokeSizeValue1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_MethodDescriptor const* self,
+    Arcadia_Object* object,
+    Arcadia_SizeValue argument
+  );
+
 /// Type operations for object types.
 typedef struct Arcadia_ObjectType_Operations {
   Arcadia_Object_ConstructCallbackFunction* construct;
@@ -81,6 +436,8 @@ typedef struct Arcadia_ObjectType_Operations {
 
 /// Type operations for all types.
 typedef struct Arcadia_TypeDescriptor_Operations {
+
+  Arcadia_TypeDescriptor_PublishMembersCallbackFunction* publishMembers;
 
   /// Pointer to the object type operations if the type is an object type.
   /// The null pointer otherwise.
@@ -223,6 +580,16 @@ Arcadia_TypeDescriptor_isDescendantType
     Arcadia_Thread* thread,
     Arcadia_TypeDescriptorValue self,
     Arcadia_TypeDescriptorValue other
+  );
+
+/// True if a value of source type can be assigned to target without conversion.
+/// Both descriptors must be registered type identities. Nullability is a value-level policy.
+Arcadia_BooleanValue
+Arcadia_TypeDescriptor_isAssignableFrom
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue target,
+    Arcadia_TypeDescriptorValue source
   );
 
 /* Arcadia_Status_ArgumentValueInvalid, Arcadia_Status_AllocationFailed, Arcadia_Status_TypeExists */
@@ -393,6 +760,35 @@ _Arcadia_Memory_getType
     Arcadia_Thread* thread
   );
 
+/// Get the registry-owned unrestricted Arcadia.Value assignment target.
+/// This is not a new value tag and is not the runtime type of a boxed value.
+Arcadia_TypeDescriptorValue
+_Arcadia_Value_getType
+  (
+    Arcadia_Thread* thread
+  );
+
+/// @brief Get the native runtime type of the descriptor family.
+Arcadia_TypeDescriptorValue
+_Arcadia_Descriptor_getType
+  (
+    Arcadia_Thread* thread
+  );
+
+/// @brief Get the native runtime type of field-descriptor values.
+Arcadia_TypeDescriptorValue
+_Arcadia_FieldDescriptor_getType
+  (
+    Arcadia_Thread* thread
+  );
+
+/// @brief Get the native runtime type of method-descriptor values.
+Arcadia_TypeDescriptorValue
+_Arcadia_MethodDescriptor_getType
+  (
+    Arcadia_Thread* thread
+  );
+
 /// @brief Get the "Arcadia.TypeDescriptor" type.
 /// @param thread A pointer to the Arcadia_Thread object.
 /// @return The "Arcadia.TypeDescriptor" type.
@@ -476,6 +872,51 @@ _Arcadia_AtomValue_getType
     return g_##_cName##_type; \
   }
 
+/// Define an interface with transactional declared-operation metadata.
+#define Arcadia_defineInterfaceTypeWithMembers(_cilName, _cName, _publishMembers, ...) \
+  static Arcadia_TypeDescriptorValue g_##_cName##_type = NULL; \
+  static Arcadia_BooleanValue g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
+  \
+  static void \
+  _##_cName##_typeDestructing \
+    ( \
+      void* context \
+    ) \
+  { \
+    g_##_cName##_type = NULL; \
+  } \
+  \
+  Arcadia_TypeDescriptorValue \
+  _##_cName##_getType \
+    ( \
+      Arcadia_Thread* thread \
+    ) \
+  { \
+    if (!g_##_cName##_type) { \
+      Arcadia_TypeDescriptorValue extends[] = { __VA_ARGS__ }; \
+      size_t numberOfExtends = 0; \
+      while (extends[numberOfExtends]) { \
+        ++numberOfExtends; \
+      } \
+      g_##_cName##_type = Arcadia_registerInterfaceType \
+        ( \
+          thread, \
+          Arcadia_Names_getOrCreateName \
+            ( \
+              thread, \
+              _cilName, \
+              sizeof(_cilName) - 1 \
+            ), \
+          sizeof(_cName##Dispatch), \
+          numberOfExtends, \
+          extends, \
+          &_##_cName##_typeDestructing \
+        ); \
+    } \
+    Arcadia_TypeDescriptor_ensureMembers(thread, g_##_cName##_type, _publishMembers, &g_##_cName##_publishingMembers); \
+    return g_##_cName##_type; \
+  }
+
 /// R(untime) ex(tension) macro.
 /// @brief Define an object type which implements interface types.
 /// @param _cilName A UTF8 string literal for the Common Intermediate Language name of the type.
@@ -492,6 +933,7 @@ _Arcadia_AtomValue_getType
 ///       types.
 #define Arcadia_defineObjectTypeWithInterfaces(_cilName, _cName, _cilParentName, _cParentName, _cTypeOperations, ...) \
   static Arcadia_TypeDescriptorValue g_##_cName##_type = NULL; \
+  static Arcadia_BooleanValue g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
   \
   static void \
   _##_cName##_typeDestructing \
@@ -500,6 +942,7 @@ _Arcadia_AtomValue_getType
     ) \
   { \
     g_##_cName##_type = NULL; \
+    g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
   } \
   \
   Arcadia_TypeDescriptorValue \
@@ -534,6 +977,13 @@ _Arcadia_AtomValue_getType
           interfaceSpecifications, \
           numberOfInterfaceSpecifications, \
           &_##_cName##_typeDestructing \
+        ); \
+    } \
+    if ((_cTypeOperations)->publishMembers) { \
+      Arcadia_TypeDescriptor_ensureMembers \
+        ( \
+          thread, g_##_cName##_type, (_cTypeOperations)->publishMembers, \
+          &g_##_cName##_publishingMembers \
         ); \
     } \
     return g_##_cName##_type; \

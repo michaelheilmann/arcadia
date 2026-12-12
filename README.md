@@ -23,11 +23,36 @@ the repositories https://github.com/michaelheilmann/arcadia and https://github.c
 - [Building under Windows 11 Visual Studio Community 2022](building-under-windows-11-visual-studio-community-2022.md)
 - [Building under Linux](building-under-linux.md)
 
+### Product versioning
+
+The root [VERSION](VERSION) file is the sole source of the Arcadia product version.
+It contains three decimal components, MAJOR.MINOR.PATCH, without leading zeroes
+(except zero itself), optionally followed by LF or CRLF.
+
+- Increment MAJOR when content (such as a game) is released; reset MINOR and PATCH to zero.
+- Increment MINOR for each monthly release; reset PATCH to zero.
+- Increment PATCH for corrective releases outside the monthly cycle.
+
+The maintainer edits VERSION explicitly. Version resolution does not depend on
+source control, dates, CI providers or build configuration. Development builds may
+share a version; published versions are immutable. GitHub release notes record the
+source commit separately. Drafts for another source commit and existing tags or
+published releases are not overwritten.
+
+To resolve the version without configuring or building Arcadia, run from the source
+root (choose an output path outside the source tree):
+
+```sh
+cmake -DVERSION_OUTPUT=/path/to/external/version.txt -P CMake/ResolveVersion.cmake
+````
+
+The output is the validated version followed by LF. Missing or invalid input fails.
+
 ### Build status
-- Windows Main [![Build status](https://ci.appveyor.com/api/projects/status/og37g8g7t984xtt2/branch/main?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-windows/branch/main)
-- Windows Develop [![Build status](https://ci.appveyor.com/api/projects/status/og37g8g7t984xtt2/branch/develop?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-windows/branch/develop)
-- Linux Main [![Build status](https://ci.appveyor.com/api/projects/status/mb5gqtaq9cds3xs2/branch/main?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-linux/branch/main)
-- Linux Develop [![Build status](https://ci.appveyor.com/api/projects/status/mb5gqtaq9cds3xs2/branch/develop?svg=true)](https://ci.appveyor.com/project/michaelheilmann-com/arcadia-linux/branch/develop)
+- Windows Main [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml/badge.svg?branch=main&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml?query=branch%3Amain)]
+- Windows Develop [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml/badge.svg?branch=develop&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/windows-msvc.yml?query=branch%3Adevelop)]
+- Linux Main [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml/badge.svg?branch=main&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml?query=branch%3Amain)]
+- Linux Develop [![Build status](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml/badge.svg?branch=develop&event=push)](https://github.com/michaelheilmann/arcadia/actions/workflows/linux-gcc.yml?query=branch%3Adevelop)]
 
 ### Roadmap
 The roadmap (that is, what is was, is, and will be done) is available on [michaelheilmann.com/Arcadia/roadmap](https://michaelheilmann.com/Arcadia/roadmap).

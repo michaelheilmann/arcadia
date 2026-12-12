@@ -1,0 +1,243 @@
+name: Windows MSVC
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [x64, Win32]
+        configuration: [Debug, Release]
+
+    steps:
+      - name: Initialize build directory
+        shell: pwsh
+        run: |
+          "BUILD_DIR=$env:RUNNER_TEMP/arcadia-build" >> $env:GITHUB_ENV
+
+      - name: Preserve repository line endings
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check out Arcadia
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install CMake 4.5.1
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'cmake-4.5.1-windows-x86_64.zip'
+          Invoke-WebRequest -Uri 'https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-x86_64.zip' -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne 'bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c') {
+            throw 'CMake archive SHA256 mismatch'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          (Join-Path $env:RUNNER_TEMP 'cmake-4.5.1-windows-x86_64/bin') >> $env:GITHUB_PATH
+
+      - name: Verify CMake tool versions
+        shell: pwsh
+        run: |
+          foreach ($tool in @('cmake', 'ctest', 'cpack')) {
+            $output = & $tool --version
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $output
+            if ($output[0] -cne "$tool version 4.5.1") {
+              throw "Expected $tool version 4.5.1"
+            }
+          }
+
+      - name: Configure Visual Studio 2022 (${{ matrix.architecture }})
+        shell: pwsh
+        run: |
+          cmake -S . -B "$env:BUILD_DIR" -G "Visual Studio 17 2022" -A "${{ matrix.architecture }}" `
+            "-DCMAKE_C_FLAGS_INIT:STRING=/MP2" `
+            "-DCMAKE_CXX_FLAGS_INIT:STRING=/MP2" `
+            "-DArcadia.Engine.Visuals.Implementation.OpenGL4.Enabled=TRUE" `
+            "-DArcadia.Engine.Audials.Implementation.OpenAL.Enabled=TRUE"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install prebuilt Windows dependencies
+        shell: pwsh
+        run: |
+          if (-not (Test-Path (Join-Path $env:BUILD_DIR '.Dependencies'))) {
+            cmake --build "$env:BUILD_DIR" --target Arcadia.InstallDependencies
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake --build "$env:BUILD_DIR" --config "${{ matrix.configuration }}" --parallel 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Test
+        shell: pwsh
+        run: |
+          ctest --test-dir "$env:BUILD_DIR" -C "${{ matrix.configuration }}" `
+            --output-on-failure --output-junit "$env:BUILD_DIR/test-results.xml"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Exercise packaging in CI too, but only main pushes create releases.
+      - name: Package Template Engine CLI
+        shell: pwsh
+        env:
+          ARCHITECTURE: ${{ matrix.architecture }}
+          CONFIGURATION: ${{ matrix.configuration }}
+        run: |
+          $architecture = if ($env:ARCHITECTURE -eq 'Win32') { 'x86' } else { 'x64' }
+          $branch = if ($env:GITHUB_REF -eq 'refs/heads/main') { 'main' } elseif ($env:GITHUB_REF -eq 'refs/heads/develop') { 'develop' } else { 'ci' }
+          $versionFile = Join-Path $env:RUNNER_TEMP 'arcadia-version.txt'
+          cmake "-DVERSION_OUTPUT=$versionFile" -P CMake/ResolveVersion.cmake
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = (Get-Content -LiteralPath $versionFile -Raw).TrimEnd()
+          $configuration = $env:CONFIGURATION.ToLowerInvariant()
+          $package = Join-Path $env:RUNNER_TEMP 'arcadia-package'
+          $stage = Join-Path $package 'stage'
+          $binaries = Join-Path $stage 'TemplateEngine/Binaries'
+          New-Item -ItemType Directory -Force -Path $binaries | Out-Null
+          New-Item -ItemType File -Force -Path (Join-Path $stage '.keepme') | Out-Null
+          $exe = Join-Path $env:BUILD_DIR "Tools/TemplateEngine/Tool/$env:CONFIGURATION/Arcadia.TemplateEngine.CLI.exe"
+          Copy-Item -LiteralPath $exe -Destination $binaries
+          $archive = Join-Path $package "arcadia-$branch-windows-$architecture-$configuration-v$version.zip"
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $archive)
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($archive)
+          try {
+            $entries = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+            if ($entries.Count -ne 2 -or '.keepme' -notin $entries -or 'TemplateEngine/Binaries/Arcadia.TemplateEngine.CLI.exe' -notin $entries) {
+              throw "Unexpected ZIP entries: $($entries -join ', ')"
+            }
+          } finally {
+            $zip.Dispose()
+          }
+
+      - name: Upload Windows release package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-release-package-${{ matrix.architecture }}-${{ matrix.configuration }}
+          path: ${{ runner.temp }}/arcadia-package/*.zip
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-msvc-${{ matrix.architecture }}-${{ matrix.configuration }}-test-results
+          path: ${{ runner.temp }}/arcadia-build/test-results.xml
+          if-no-files-found: ignore
+
+  draft-release:
+    name: Create Windows draft release
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    concurrency:
+      group: arcadia-windows-draft-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Check out exact release source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install CMake 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=cmake-4.5.1-linux-x86_64.tar.gz
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output "$archive" "https://github.com/Kitware/CMake/releases/download/v4.5.1/$archive"
+          echo "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d  $archive" | sha256sum --check
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/cmake-4.5.1-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Verify CMake tool versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tool in cmake ctest cpack; do
+            output="$("$tool" --version)"
+            printf '%s\n' "$output"
+            test "${output%%$'\n'*}" = "$tool version 4.5.1"
+          done
+
+      - name: Resolve product version
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake "-DVERSION_OUTPUT=$RUNNER_TEMP/arcadia-version.txt" -P CMake/ResolveVersion.cmake
+
+      - name: Download Windows release packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: windows-release-package-*
+          path: ${{ runner.temp }}/arcadia-release
+          merge-multiple: true
+
+      - name: Create or update draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(cat "$RUNNER_TEMP/arcadia-version.txt")"
+          tag="arcadia-windows-main-v$version"
+          cd "$RUNNER_TEMP/arcadia-release"
+          assets=()
+          for architecture in x86 x64; do
+            for configuration in debug release; do
+              archive="arcadia-main-windows-$architecture-$configuration-v$version.zip"
+              test -s "$archive"
+              assets+=("$archive")
+            done
+          done
+          shopt -s nullglob
+          archives=(*.zip)
+          if [ "${#archives[@]}" -ne 4 ]; then
+            echo "Expected exactly four Windows release packages" >&2
+            exit 1
+          fi
+          # Enumerate drafts as well as published releases; API failures must stop the job.
+          existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -s --arg tag "$tag" '[.[][] | select(.tag_name == $tag)]')"
+          count="$(jq 'length' <<< "$existing")"
+          # Reject any pre-existing tag, including tags associated with drafts.
+          remote_tag="$(git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$tag" "refs/tags/$tag^{}")"
+          if [ "$count" -gt 1 ]; then
+            echo "Ambiguous release tag" >&2
+            exit 1
+          fi
+          if [ "$count" -eq 1 ]; then
+            existing="$(jq '.[0] | {isDraft: .draft, targetCommitish: .target_commitish}' <<< "$existing")"
+            if [ -n "$remote_tag" ]; then
+              echo "Refusing to modify a draft with an existing Git tag" >&2
+              exit 1
+            fi
+            if ! jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$existing" >/dev/null; then
+              echo "Refusing to overwrite an existing published or unrelated release" >&2
+              exit 1
+            fi
+            gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            if [ -n "$remote_tag" ]; then
+              echo "Refusing to reuse an existing Git tag" >&2
+              exit 1
+            fi
+            gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
+              --draft --target "$GITHUB_SHA" --title "$tag" \
+              --notes "Michael Heilmann's Arcadia main branch v$version (commit $GITHUB_SHA)."
+          fi

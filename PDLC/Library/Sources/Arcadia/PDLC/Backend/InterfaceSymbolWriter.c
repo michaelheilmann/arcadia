@@ -120,6 +120,14 @@ onWriteDependencies
       }
     }
   } else {
+    for (Arcadia_SizeValue i = 0; i < Arcadia_Collection_getSize(thread, (void*)interfaceSymbol->operations); ++i) {
+      Arcadia_PDLC_MethodSymbol* operation = Arcadia_List_getObjectReferenceValueAt(thread, interfaceSymbol->operations, i);
+      if (operation->returnValueType->kind != Arcadia_PDLC_SymbolKind_PrimitiveType && operation->returnValueType != symbolInfo->symbol) collectDependency(thread, context, consumer, operation->returnValueType, paths);
+      for (Arcadia_SizeValue j = 0; j < Arcadia_Collection_getSize(thread, (void*)operation->parameters); ++j) {
+        Arcadia_PDLC_VariableSymbol* parameter = Arcadia_List_getObjectReferenceValueAt(thread, operation->parameters, j);
+        if (parameter->type->kind != Arcadia_PDLC_SymbolKind_PrimitiveType && parameter->type != symbolInfo->symbol) collectDependency(thread, context, consumer, parameter->type, paths);
+      }
+    }
     for (Arcadia_SizeValue i = 0; i < Arcadia_Collection_getSize(thread, (void*)interfaceSymbol->extendedInterfaceSymbols); ++i) {
       collectDependency(thread, context, consumer, Arcadia_List_getObjectReferenceValueAt(thread, interfaceSymbol->extendedInterfaceSymbols, i), paths);
     }
@@ -480,6 +488,261 @@ onWriteOperationDefinition
 }
 
 static void
+writeIndex
+  (
+    Arcadia_Thread* thread,
+    Arcadia_StringBuilder* output,
+    Arcadia_SizeValue index
+  )
+{
+  Arcadia_String* value = Arcadia_String_createFromSize(thread, index);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, value);
+  Arcadia_StringBuilder_insertBackString(thread, output, value);
+  Arcadia_ValueStack_popValues(thread, 1);
+}
+
+static Arcadia_BooleanValue
+isGeneralValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PDLC_Symbol* type
+  )
+{
+  return Arcadia_String_isEqualTo_pn(thread, type->name, u8"Arcadia.Value", sizeof(u8"Arcadia.Value") - 1);
+}
+
+static void
+writeTypeIdentity
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PDLC_Context* context,
+    Arcadia_PDLC_Symbol* type,
+    Arcadia_StringBuilder* output
+  )
+{
+  if (isVoidType(thread, type)) {
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "NULL");
+    return;
+  }
+  Arcadia_PDLC_Backend_Implementation* implementation = Arcadia_PDLC_Backend_Implementation_getInstance(thread, context);
+  Arcadia_PDLC_Backend_SymbolInfo* info = Arcadia_PDLC_Backend_Implementation_getOrCreateInfo(thread, implementation, type);
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, "_");
+  Arcadia_StringBuilder_insertBackString(thread, output, Arcadia_PDLC_Backend_SymbolInfo_getCxxName(thread, info));
+  if (type->kind == Arcadia_PDLC_SymbolKind_PrimitiveType && !isGeneralValue(thread, type)) {
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "Value");
+  }
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, "_getType(thread)");
+}
+
+// The runtime has already checked exact assignability. The suffix is the
+// primitive's unqualified PDL name, shared with the Arcadia_Value API.
+static void
+writePrimitiveSuffix
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PDLC_Symbol* type,
+    Arcadia_StringBuilder* output
+  )
+{
+  static char const* suffixes[] = { "Boolean", "Integer8", "Integer16", "Integer32", "Integer64",
+    "Natural8", "Natural16", "Natural32", "Natural64", "Real32", "Real64", "Size" };
+  for (size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); ++i) {
+    char const* bytes = Arcadia_String_getBytes(thread, type->name);
+    size_t length = Arcadia_String_getNumberOfBytes(thread, type->name);
+    if (length == 8 + strlen(suffixes[i]) && !memcmp(bytes, "Arcadia.", 8) &&
+        !memcmp(bytes + 8, suffixes[i], length - 8)) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, suffixes[i]);
+      return;
+    }
+  }
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_NotImplemented);
+  Arcadia_Thread_jump(thread);
+}
+
+static Arcadia_BooleanValue
+supportsInterfaceAdapter
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PDLC_MethodSymbol* operation
+  )
+{
+  for (Arcadia_SizeValue i = 0; i < Arcadia_Collection_getSize(thread, (Arcadia_Collection*)operation->parameters); ++i) {
+    Arcadia_PDLC_VariableSymbol* p = Arcadia_List_getObjectReferenceValueAt(thread, operation->parameters, i);
+    if (p->isReference || p->isOutput || p->recordFields || isVoidType(thread, p->type)) return Arcadia_BooleanValue_False;
+  }
+  return Arcadia_BooleanValue_True;
+}
+
+static void
+writeInterfaceMetadata
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PDLC_Backend_InterfaceSymbolWriter* self,
+    Arcadia_PDLC_Context* context,
+    Arcadia_PDLC_Backend_SymbolInfo* info,
+    Arcadia_StringBuilder* output
+  )
+{
+  Arcadia_List* operations = ((Arcadia_PDLC_InterfaceSymbol*)info->symbol)->operations;
+  Arcadia_SizeValue count = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)operations);
+  for (Arcadia_SizeValue i = 0; i < count; ++i) {
+    Arcadia_PDLC_MethodSymbol* operation = Arcadia_List_getObjectReferenceValueAt(thread, operations, i);
+    if (!supportsInterfaceAdapter(thread, operation)) continue;
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "static Arcadia_Value\ninterfaceAdapter_");
+    writeIndex(thread, output, i);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "\n  (\n    Arcadia_Thread* thread,\n    Arcadia_Object* object,\n    Arcadia_Value const* args\n  )\n{\n  (void)args;\n");
+    Arcadia_SizeValue n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)operation->parameters);
+    // Convert arguments into typed locals before dispatch. Enum conversions
+    // must round-trip through the actual C enum representation.
+    for (Arcadia_SizeValue j = 0; j < n; ++j) {
+      Arcadia_PDLC_VariableSymbol* p = Arcadia_List_getObjectReferenceValueAt(thread, operation->parameters, j);
+      Arcadia_PDLC_Symbol* type = p->type;
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "  ");
+      onWriteTypeName(thread, self, context, type, output);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, " p");
+      writeIndex(thread, output, j);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, " = ");
+      if (isGeneralValue(thread, type)) {
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "args[");
+        writeIndex(thread, output, j);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "]");
+      } else if (type->kind == Arcadia_PDLC_SymbolKind_Class || type->kind == Arcadia_PDLC_SymbolKind_Interface) {
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "(");
+        onWriteTypeName(thread, self, context, type, output);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, ")(Arcadia_Value_isVoidValue(&args[");
+        writeIndex(thread, output, j);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[");
+        writeIndex(thread, output, j);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "]))");
+      } else if (type->kind == Arcadia_PDLC_SymbolKind_Enumeration) {
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "(");
+        onWriteTypeName(thread, self, context, type, output);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, ")Arcadia_Value_getEnumerationValue(&args[");
+        writeIndex(thread, output, j);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "]).value");
+      } else {
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "Arcadia_Value_get");
+        writePrimitiveSuffix(thread, type, output);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "Value(&args[");
+        writeIndex(thread, output, j);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "])");
+      }
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, ";\n");
+      if (type->kind == Arcadia_PDLC_SymbolKind_Enumeration) {
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "  if ((Arcadia_Integer64Value)p");
+        writeIndex(thread, output, j);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, " != Arcadia_Value_getEnumerationValue(&args[");
+        writeIndex(thread, output, j);
+        Arcadia_StringBuilder_insertBackCxxString(thread, output, "]).value) {\n    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);\n    Arcadia_Thread_jump(thread);\n  }\n");
+      }
+    }
+    Arcadia_PDLC_Symbol* result = operation->returnValueType;
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "  ");
+    if (!isVoidType(thread, result)) {
+      onWriteTypeName(thread, self, context, result, output);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, " result = ");
+    }
+    Arcadia_StringBuilder_insertBackString(thread, output, Arcadia_PDLC_Backend_SymbolInfo_getCxxName(thread, info));
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "_");
+    Arcadia_StringBuilder_insertBackString(thread, output, ((Arcadia_PDLC_Symbol*)operation)->name);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "(thread, object");
+    for (Arcadia_SizeValue j = 0; j < n; ++j) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, ", p");
+      writeIndex(thread, output, j);
+    }
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, ");\n");
+    if (isVoidType(thread, result)) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);\n");
+    } else if (isGeneralValue(thread, result)) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "  return result;\n");
+    } else if (result->kind == Arcadia_PDLC_SymbolKind_Class || result->kind == Arcadia_PDLC_SymbolKind_Interface) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "  return result ? Arcadia_Value_makeObjectReferenceValue((Arcadia_Object*)result) : Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);\n");
+    } else if (result->kind == Arcadia_PDLC_SymbolKind_Enumeration) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "  Arcadia_Integer64Value numeric = (Arcadia_Integer64Value)result;\n  if (numeric < Arcadia_Integer32Value_Minimum || numeric > Arcadia_Integer32Value_Maximum) {\n    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);\n    Arcadia_Thread_jump(thread);\n  }\n  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(");
+      writeTypeIdentity(thread, context, result, output);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, ", (Arcadia_Integer32Value)numeric));\n");
+    } else {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "  return Arcadia_Value_make");
+      writePrimitiveSuffix(thread, result, output);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "Value(result);\n");
+    }
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "}\n\n");
+  }
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, "static void\npublishInterfaceMembers\n  (\n    Arcadia_Thread* thread,\n    Arcadia_TypeDescriptorValue owner\n  )\n{\n");
+  if (!count) {
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "  Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, NULL, 0);\n}\n\n");
+    return;
+  }
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, "  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);\n  Arcadia_Name* volatile names[");
+  writeIndex(thread, output, count);
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, "];\n  volatile size_t lockedCount = 0;\n  Arcadia_JumpTarget jump;\n  Arcadia_Thread_pushJumpTarget(thread, &jump);\n  if (Arcadia_JumpTarget_save(&jump)) {\n    Arcadia_MethodSpecification methods[");
+  writeIndex(thread, output, count);
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, "] = { 0 };\n");
+  for (Arcadia_SizeValue i = 0; i < count; ++i) {
+    Arcadia_PDLC_MethodSymbol* operation = Arcadia_List_getObjectReferenceValueAt(thread, operations, i);
+    Arcadia_SizeValue n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)operation->parameters);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "    methods[");
+    writeIndex(thread, output, i);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "].name = Arcadia_Names_getOrCreateName(thread, u8\"");
+    Arcadia_StringBuilder_insertBackString(thread, output, ((Arcadia_PDLC_Symbol*)operation)->name);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "\", sizeof(u8\"");
+    Arcadia_StringBuilder_insertBackString(thread, output, ((Arcadia_PDLC_Symbol*)operation)->name);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "\") - 1);\n    { Arcadia_Status status = Arcadia_Process_lockObject(process, methods[");
+    writeIndex(thread, output, i);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "].name);\n      if (status) { Arcadia_Thread_setStatus(thread, status); Arcadia_Thread_jump(thread); }\n      names[lockedCount++] = methods[");
+    writeIndex(thread, output, i);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "].name;\n    }\n    methods[");
+    writeIndex(thread, output, i);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "].returnType = ");
+    writeTypeIdentity(thread, context, operation->returnValueType, output);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, ";\n    methods[");
+    writeIndex(thread, output, i);
+    Arcadia_StringBuilder_insertBackCxxString(thread, output, "].isVirtual = Arcadia_BooleanValue_True;\n");
+    if (n) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "    Arcadia_TypeDescriptorValue parameterTypes_");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "[] = { ");
+      for (Arcadia_SizeValue j = 0; j < n; ++j) {
+        if (j) Arcadia_StringBuilder_insertBackCxxString(thread, output, ", ");
+        Arcadia_PDLC_VariableSymbol* p = Arcadia_List_getObjectReferenceValueAt(thread, operation->parameters, j);
+        writeTypeIdentity(thread, context, p->type, output);
+      }
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, " };\n    Arcadia_Natural8Value qualifiers_");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "[] = { ");
+      for (Arcadia_SizeValue j = 0; j < n; ++j) {
+        if (j) Arcadia_StringBuilder_insertBackCxxString(thread, output, ", ");
+        Arcadia_PDLC_VariableSymbol* p = Arcadia_List_getObjectReferenceValueAt(thread, operation->parameters, j);
+        writeIndex(thread, output, (p->isReference ? Arcadia_ParameterQualifier_Reference : 0) | (p->isOutput ? Arcadia_ParameterQualifier_Output : 0) | (p->isReadOnly ? Arcadia_ParameterQualifier_ReadOnly : 0));
+      }
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, " };\n    methods[");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "].numberOfParameters = ");
+      writeIndex(thread, output, n);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, ";\n    methods[");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "].parameterTypes = parameterTypes_");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, ";\n    methods[");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "].parameterQualifiers = qualifiers_");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, ";\n");
+    }
+    if (supportsInterfaceAdapter(thread, operation)) {
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "    methods[");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, "].invoke = &interfaceAdapter_");
+      writeIndex(thread, output, i);
+      Arcadia_StringBuilder_insertBackCxxString(thread, output, ";\n");
+    }
+  }
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, "    Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, methods, ");
+  writeIndex(thread, output, count);
+  Arcadia_StringBuilder_insertBackCxxString(thread, output, ");\n    Arcadia_Thread_popJumpTarget(thread);\n    while (lockedCount) Arcadia_Process_unlockObject(process, names[--lockedCount]);\n  } else {\n    Arcadia_Thread_popJumpTarget(thread);\n    while (lockedCount) Arcadia_Process_unlockObject(process, names[--lockedCount]);\n    Arcadia_Thread_jump(thread);\n  }\n}\n\n");
+}
+
+static void
 onWriteInterfaceSourceFile
   (
     Arcadia_Thread* thread,
@@ -491,11 +754,12 @@ onWriteInterfaceSourceFile
 {
   Arcadia_PDLC_Backend_Implementation* implementation = Arcadia_PDLC_Backend_Implementation_getInstance(thread, context);
   //
-  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "Arcadia_defineInterfaceType(u8\"");
+  writeInterfaceMetadata(thread, self, context, symbolInfo, stringBuilder);
+  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "Arcadia_defineInterfaceTypeWithMembers(u8\"");
   Arcadia_StringBuilder_insertBackString(thread, stringBuilder, symbolInfo->symbol->name);
   Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "\", ");
   Arcadia_StringBuilder_insertBackString(thread, stringBuilder, Arcadia_PDLC_Backend_SymbolInfo_getCxxName(thread, symbolInfo));
-  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "\n");
+  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, ", &publishInterfaceMembers\n");
   //
   // The extended interface types, followed by the mandatory NULL terminator.
   Arcadia_List* extendedInterfaceSymbols = ((Arcadia_PDLC_InterfaceSymbol*)symbolInfo->symbol)->extendedInterfaceSymbols;

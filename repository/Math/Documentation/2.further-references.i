@@ -1,2 +1,3 @@
 <h2>Further References</h2>
 <p>Arcadia Math relies on <a href="@{siteAddress}/Arcadia/Ring2">Arcadia Ring 2</a>.</p>
+<p>For mathematical foundations, see <a href="@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs/index.html#linear-algebra">linear algebra</a>, <a href="@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs/index.html#euclidean-geometry">Euclidean geometry</a>, <a href="@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs/index.html#geometric-transformations">geometric transformations</a>, and <a href="@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs/index.html#quaternions">quaternions</a>.</p>

@@ -60,7 +60,202 @@
     <div class="center-column">
     <h1 style="margin-top: 6rem; margin-bottom: 6rem">News</h1>
 
+    <p>Entries from October 2026 through 2026-12-05 are retrospective development milestones compiled on 2026-12-05.</p>
+
     <div class="news">
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-12-11</h2>
+
+  </div>
+
+  <div class="news-item-body">
+    <h3>Layered environments for the Arcadia Template Engine</h3>
+    <p>The <a href="https://michaelheilmann.com/Arcadia/TemplateEngine/index.html">Arcadia Template Engine</a> gains support for multiple environment files in a single rendering invocation. Shared project settings, reusable documentation variables, and page-specific settings can now be maintained independently instead of duplicating a complete environment for each page.</p>
+    <p>Repeat the <code>--environment</code> option to supply files in order. Later files shadow earlier definitions while retaining unrelated variables and the default environment. The CMake <code>OnTemplateEngine</code> interface supports the same ordering, and every supplied file is tracked as a build dependency for incremental regeneration.</p>
+    <p>Existing single-file invocations remain supported. See <a href="https://github.com/michaelheilmann/arcadia-alm/issues/264">ALM issue 264</a> for implementation and verification status.</p>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-12-10</h2>
+
+  </div>
+
+  <div class="news-item-body">
+    <h3>A substantial expansion of Arcadia's mathematical reference</h3>
+    <p>The <a href="https://michaelheilmann.com/specifications/mathematical-definitions-notations-and-proofs/index.html">Mathematical Definitions, Notations, and Proofs</a> reference gains four chapters and 22 individually maintained topics covering linear algebra, Euclidean geometry, geometric transformations, and quaternions.</p>
+    <p>The new material develops cross products and orthogonal projection, lines and rays, spheres and boxes, geometric intersections, scaling and translation, Rodrigues' rotation formula, quaternion algebra, and conversions between axis-angle, quaternion, and matrix representations. Definitions and derivations state their mathematical conventions and handle important degenerate cases.</p>
+    <p>These foundations are independent of any particular implementation. Arcadia Math references the mathematical material while keeping its own interfaces and numerical contracts separate. The reference strengthens Arcadia's goal of making the knowledge behind games understandable and preservable, alongside the software itself.</p>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-12-05</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    Arcadia Engine supports committed Unicode text input independently of physical keyboard events on Windows and Linux. Editable text and numeric widgets provide caret navigation, selection, validation and exact decimal stepping.
+    </li>
+    <li>
+    FontIO gains explicit missing-glyph handling, and Anima gains transactional options with audio previews and display changes staged until Apply.
+    </li>
+    <li>
+    New network loopback regression tests cover framing, fragmentation, binary payloads, reconnection and malformed connections.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-11-27</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    Arcadia Ring 1 gains BigReal, an arbitrary-precision decimal number type backed by BigInteger. StringBuilder gains codepoint-based removal and replacement and improved UTF-8 validation.
+    </li>
+    <li>
+    DDLS gains string enumerations and exact inclusive and exclusive numeric bounds. ADL uses these constraints to validate asset definitions more precisely.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-11-20</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    StackLayout gains content-based, fixed and weighted sizing policies and visible, hidden and collapsed child states. These policies support responsive interfaces and are demonstrated in the Controls example and Anima.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-11-18</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    Cross-platform PNG and PNG-backed ICO image reading is implemented using Windows Imaging Component on Windows and libpng on Linux. Image decoding regression tests accompany the new readers.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-11-12</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    The project reviews historical source code and assets from earlier development efforts, preserving relevant compiler designs, geometry algorithms and test knowledge. This work supports Arcadia's goal of preserving games and the knowledge needed to recreate them.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-11-02</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    The language specifications receive improvements to mathematical presentation, table layout and shared styling.
+    </li>
+    <li>
+    Automated testing and Windows crash diagnostics are strengthened, including symbolized reports and regression coverage for UI events.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-10-16</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    Arcadia ADL gains declarative definitions for user interface controls and containers, including buttons, labels, sliders, toggles, segmented choices and scroll panels.
+    </li>
+    <li>
+    Procedural mesh generators describe boxes, planes and spheres as assets rather than requiring precomputed geometry.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
+    <div class="news-item">
+
+  <div class="news-item-header">
+
+    <h2>2026-10-11</h2>
+
+  </div>
+
+  <div class="news-item-body">
+  <ul style="list-style-position: inside">
+    <li>
+    Development of Arcadia PDL and its integration with the runtime continues alongside work on the ADL asset definition infrastructure.
+    </li>
+  </ul>
+  </div>
+
+</div>
+
     <div class="news-item">
 
   <div class="news-item-header">
@@ -346,7 +541,7 @@
   <div class="left-column">
     <div>
     <div>Website maintained by Michael Heilmann.</div>
-    <div>Last modified on 2 December 2026.</div>
+    <div>Last modified on 12 December 2026.</div>
     </div>
   </div>
   <div class="center-column">
