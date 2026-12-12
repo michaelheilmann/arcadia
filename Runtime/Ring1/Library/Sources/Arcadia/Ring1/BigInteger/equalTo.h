@@ -30,6 +30,7 @@
 #include "Arcadia/Ring1/Natural32.h"
 #include "Arcadia/Ring1/Natural64.h"
 #include "Arcadia/Ring1/Natural8.h"
+#include "Arcadia/Ring1/Size.h"
 
 typedef struct Arcadia_BigInteger Arcadia_BigInteger;
 typedef Arcadia_BigInteger* Arcadia_BigIntegerValue;
@@ -113,6 +114,16 @@ Arcadia_BigInteger_isEqualToNatural8
     Arcadia_Thread* thread,
     Arcadia_BigInteger* self,
     Arcadia_Natural8Value other
+  );
+
+
+// Compare this BigInteger with a Size without allocation.
+Arcadia_BooleanValue
+Arcadia_BigInteger_isEqualToSize
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_SizeValue other
   );
 
 #endif // ARCADIA_RING1_BIGINTEGER_EQUALTO_H_INCLUDED
