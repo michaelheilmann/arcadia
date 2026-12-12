@@ -26,6 +26,7 @@
 static inline Arcadia_BooleanValue
 _Arcadia_fixedIntegerEqualSigned
   (
+    Arcadia_Thread* thread,
     Arcadia_Integer64Value x,
     Arcadia_Value const* y
   )
@@ -40,6 +41,7 @@ _Arcadia_fixedIntegerEqualSigned
     case Arcadia_ValueTag_Natural32: return x >= 0 && (Arcadia_Natural64Value)x == Arcadia_Value_getNatural32Value(y);
     case Arcadia_ValueTag_Natural64: return x >= 0 && (Arcadia_Natural64Value)x == Arcadia_Value_getNatural64Value(y);
     case Arcadia_ValueTag_Size: return x >= 0 && (Arcadia_Natural64Value)x == Arcadia_Value_getSizeValue(y);
+    case Arcadia_ValueTag_BigInteger: return Arcadia_BigInteger_isEqualToInteger64(thread, Arcadia_Value_getBigIntegerValue(y), x);
     default: return Arcadia_BooleanValue_False;
   }
 }
@@ -47,6 +49,7 @@ _Arcadia_fixedIntegerEqualSigned
 static inline Arcadia_BooleanValue
 _Arcadia_fixedIntegerEqualUnsigned
   (
+    Arcadia_Thread* thread,
     Arcadia_Natural64Value x,
     Arcadia_Value const* y
   )
@@ -61,6 +64,7 @@ _Arcadia_fixedIntegerEqualUnsigned
     case Arcadia_ValueTag_Integer16: return Arcadia_Value_getInteger16Value(y) >= 0 && x == (Arcadia_Natural64Value)Arcadia_Value_getInteger16Value(y);
     case Arcadia_ValueTag_Integer32: return Arcadia_Value_getInteger32Value(y) >= 0 && x == (Arcadia_Natural64Value)Arcadia_Value_getInteger32Value(y);
     case Arcadia_ValueTag_Integer64: return Arcadia_Value_getInteger64Value(y) >= 0 && x == (Arcadia_Natural64Value)Arcadia_Value_getInteger64Value(y);
+    case Arcadia_ValueTag_BigInteger: return Arcadia_BigInteger_isEqualToNatural64(thread, Arcadia_Value_getBigIntegerValue(y), x);
     default: return Arcadia_BooleanValue_False;
   }
 }

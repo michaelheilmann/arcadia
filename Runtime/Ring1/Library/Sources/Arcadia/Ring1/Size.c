@@ -243,7 +243,7 @@ isEqualTo
   } else if (Arcadia_Value_isReal64Value(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_real64EqualInteger(thread, Arcadia_Value_getReal64Value(&y), &x));
   } else {
-    Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_fixedIntegerEqualUnsigned(Arcadia_Value_getSizeValue(&x), &y));
+    Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_fixedIntegerEqualUnsigned(thread, Arcadia_Value_getSizeValue(&x), &y));
   }
 }
 
@@ -446,7 +446,7 @@ isNotEqualTo
   } else if (Arcadia_Value_isReal64Value(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_real64EqualInteger(thread, Arcadia_Value_getReal64Value(&y), &x));
   } else {
-    Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_fixedIntegerEqualUnsigned(Arcadia_Value_getSizeValue(&x), &y));
+    Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_fixedIntegerEqualUnsigned(thread, Arcadia_Value_getSizeValue(&x), &y));
   }
 }
 

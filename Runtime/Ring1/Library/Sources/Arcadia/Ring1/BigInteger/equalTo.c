@@ -19,6 +19,32 @@
 
 #include "Arcadia/Ring1/Include.h"
 
+// Compare the normalized magnitude without allocating a temporary BigInteger.
+static Arcadia_BooleanValue
+equalToMagnitude
+  (
+    Arcadia_BigInteger const* self,
+    Arcadia_Integer8Value sign,
+    Arcadia_Natural64Value magnitude
+  )
+{
+  if (self->sign != sign) {
+    return Arcadia_BooleanValue_False;
+  }
+  if (self->numberOfLimps > 64 / Arcadia_BigInteger_BitsPerLimp) {
+    return Arcadia_BooleanValue_False;
+  }
+  Arcadia_Natural64Value actual = 0;
+  for (Arcadia_SizeValue i = 0; i < self->numberOfLimps; ++i) {
+  #if Arcadia_Configuration_BigInteger_LimpOrder == Arcadia_Configuration_BigInteger_LimpOrder_LittleEndian
+    actual = (actual << Arcadia_BigInteger_BitsPerLimp) | self->limps[self->numberOfLimps - 1 - i];
+  #else
+    actual = (actual << Arcadia_BigInteger_BitsPerLimp) | self->limps[i];
+  #endif
+  }
+  return actual == magnitude;
+}
+
 Arcadia_BooleanValue
 Arcadia_BigInteger_isEqualTo
   (
@@ -36,9 +62,7 @@ Arcadia_BigInteger_isEqualToInteger16
     Arcadia_Integer16Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setInteger16(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  return Arcadia_BigInteger_isEqualToInteger64(thread, self, other);
 }
 
 Arcadia_BooleanValue
@@ -49,9 +73,7 @@ Arcadia_BigInteger_isEqualToInteger32
     Arcadia_Integer32Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setInteger32(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  return Arcadia_BigInteger_isEqualToInteger64(thread, self, other);
 }
 
 Arcadia_BooleanValue
@@ -62,9 +84,12 @@ Arcadia_BigInteger_isEqualToInteger64
     Arcadia_Integer64Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setInteger64(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  (void)thread;
+  Arcadia_Natural64Value magnitude = (Arcadia_Natural64Value)other;
+  if (other < 0) {
+    magnitude = (Arcadia_Natural64Value)0 - magnitude;
+  }
+  return equalToMagnitude(self, other < 0 ? -1 : other > 0 ? 1 : 0, magnitude);
 }
 
 Arcadia_BooleanValue
@@ -75,9 +100,7 @@ Arcadia_BigInteger_isEqualToInteger8
     Arcadia_Integer8Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setInteger8(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  return Arcadia_BigInteger_isEqualToInteger64(thread, self, other);
 }
 
 Arcadia_BooleanValue
@@ -88,9 +111,7 @@ Arcadia_BigInteger_isEqualToNatural16
     Arcadia_Natural16Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setNatural16(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  return Arcadia_BigInteger_isEqualToNatural64(thread, self, other);
 }
 
 Arcadia_BooleanValue
@@ -101,9 +122,7 @@ Arcadia_BigInteger_isEqualToNatural32
     Arcadia_Natural32Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setNatural32(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  return Arcadia_BigInteger_isEqualToNatural64(thread, self, other);
 }
 
 Arcadia_BooleanValue
@@ -114,9 +133,8 @@ Arcadia_BigInteger_isEqualToNatural64
     Arcadia_Natural64Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setNatural64(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  (void)thread;
+  return equalToMagnitude(self, other ? 1 : 0, other);
 }
 
 Arcadia_BooleanValue
@@ -127,7 +145,16 @@ Arcadia_BigInteger_isEqualToNatural8
     Arcadia_Natural8Value other
   )
 {
-  Arcadia_BigInteger* otherBigInteger = Arcadia_BigInteger_create(thread);
-  Arcadia_BigInteger_setNatural8(thread, otherBigInteger, other);
-  return Arcadia_BigInteger_isEqualTo(thread, self, otherBigInteger);
+  return Arcadia_BigInteger_isEqualToNatural64(thread, self, other);
+}
+
+Arcadia_BooleanValue
+Arcadia_BigInteger_isEqualToSize
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_SizeValue other
+  )
+{
+  return Arcadia_BigInteger_isEqualToNatural64(thread, self, (Arcadia_Natural64Value)other);
 }
