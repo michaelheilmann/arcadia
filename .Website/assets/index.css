@@ -138,29 +138,18 @@ html.my-theme-1 pre {
   overflow-x: auto;
 }
 
-/* Style for the index and the error page. */
+/* Shared viewport layout for index, content and error pages. */
 body.my-index-page-1,
 body.my-content-page-1,
-body.my-error-page {
+body.my-error-page-1 {
   font-family: var(--font-family-sans);
-  /*font-size: 2rem;*/
   display: flex;
   flex-direction: column;
-  min-width: max(64rem, 100vw);
-  min-height: max(32rem, 100vh);
-  width: max(64rem, 100vw);
-  height: max(32rem, 100vh);
+  min-height: 100vh;
+  margin: 0;
 }
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-body.my-error-page-1,
-body.my-content-page-1 {
-  margin: 16px;
-  margin-left: 0px;
-  margin-right: 0px;
-  margin-top: 0px;
-}
 
 body.my-error-page-1,
 body.my-content-page-1 {
@@ -349,6 +338,33 @@ body.my-subindex-page-1 main {
     column-gap: 2rem;
     flex-direction: row;
     justify-content: space-evenly;
+  }
+}
+
+/* Allow the shared footer to wrap instead of forcing a viewport-wide row. */
+body.my-index-page-1,
+body.my-content-page-1,
+body.my-error-page-1 {
+  & footer {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The error message does not need the desktop side columns on narrow screens. */
+@media (max-width: 64rem) {
+  body.my-error-page-1 {
+    & main {
+      & div.left-column,
+      & div.right-column {
+        display: none;
+      }
+      & div.center-column {
+        width: auto;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+    }
   }
 }
 
