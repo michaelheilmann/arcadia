@@ -584,6 +584,61 @@ runTwosComplementOperations
   return Arcadia_Tests_safeExecute(&Arcadia_Ring1_Tests_BigInteger_twosComplementOperations) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+testValueHash
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_BigInteger* a = Arcadia_BigInteger_create(thread);
+  Arcadia_ValueStack_pushBigIntegerValue(thread, a);
+  Arcadia_BigInteger* b = Arcadia_BigInteger_create(thread);
+  Arcadia_ValueStack_pushBigIntegerValue(thread, b);
+  Arcadia_Value x = Arcadia_Value_makeBigIntegerValue(a);
+  Arcadia_Value y = Arcadia_Value_makeBigIntegerValue(b);
+  Arcadia_Tests_assertTrue(thread, a != b);
+  Arcadia_Integer64Value signedValues[] = { 0, 1, -1, 42, -42, INT64_MIN, INT64_MAX };
+  for (size_t i = 0; i < sizeof(signedValues) / sizeof(signedValues[0]); ++i) {
+    Arcadia_BigInteger_setInteger64(thread, a, signedValues[i]);
+    Arcadia_BigInteger_setInteger64(thread, b, signedValues[i]);
+    Arcadia_Value scalar = Arcadia_Value_makeInteger64Value(signedValues[i]);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Value_isEqualTo(thread, &x, &y));
+    Arcadia_Tests_assertEqualSize(thread, Arcadia_Value_getHash(thread, &scalar), Arcadia_Value_getHash(thread, &x));
+    Arcadia_Tests_assertEqualSize(thread, Arcadia_Value_getHash(thread, &x), Arcadia_Value_getHash(thread, &y));
+    Arcadia_Tests_assertEqualInteger64(thread, signedValues[i], Arcadia_BigInteger_toInteger64(thread, a));
+  }
+  Arcadia_BigInteger_setNatural64(thread, a, UINT64_MAX);
+  Arcadia_BigInteger_setNatural64(thread, b, UINT64_MAX);
+  Arcadia_Value scalar = Arcadia_Value_makeNatural64Value(UINT64_MAX);
+  Arcadia_Tests_assertEqualSize(thread, Arcadia_Value_getHash(thread, &scalar), Arcadia_Value_getHash(thread, &x));
+  Arcadia_Tests_assertEqualSize(thread, Arcadia_Value_getHash(thread, &x), Arcadia_Value_getHash(thread, &y));
+
+  Arcadia_BigInteger_setPowerOfTwoNatural8(thread, a, 96);
+  Arcadia_BigInteger_setPowerOfTwoNatural8(thread, b, 96);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isEqualTo(thread, &x, &y));
+  Arcadia_SizeValue hash = Arcadia_Value_getHash(thread, &x);
+  Arcadia_Tests_assertEqualSize(thread, hash, Arcadia_Value_getHash(thread, &y));
+  Arcadia_BigInteger_addNatural64(thread, b, 1);
+  Arcadia_Tests_assertTrue(thread, hash != Arcadia_Value_getHash(thread, &y));
+  Arcadia_BigInteger_setPowerOfTwoNatural8(thread, b, 97);
+  Arcadia_Tests_assertTrue(thread, hash != Arcadia_Value_getHash(thread, &y));
+  Arcadia_BigInteger_setPowerOfTwoNatural8(thread, b, 96);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Value_isEqualTo(thread, &x, &y));
+  Arcadia_Tests_assertEqualSize(thread, hash, Arcadia_Value_getHash(thread, &x));
+  Arcadia_Tests_assertEqualSize(thread, base + 2, Arcadia_ValueStack_getSize(thread));
+  Arcadia_ValueStack_popValues(thread, 2);
+}
+
+static int
+runValueHash
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testValueHash) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -595,6 +650,7 @@ main
     { "NativeTwosComplement", &runNativeTwosComplement },
     { "ZeroInitialization", &runZeroInitialization },
     { "ScalarConversionSafety", &runScalarConversionSafety },
+    { "ValueHash", &runValueHash },
     { "DecimalToInteger64", &runDecimalToInteger64 },
     { "DecimalToNatural64", &runDecimalToNatural64 },
     { "DecimalToNatural64WithTruncation", &runDecimalToNatural64WithTruncation },
