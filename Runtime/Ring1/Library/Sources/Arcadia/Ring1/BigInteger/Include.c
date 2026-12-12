@@ -149,6 +149,41 @@ Arcadia_BigInteger_visit
   Arcadia_Process_visitObject(Arcadia_Thread_getProcess(thread), self);
 }
 
+Arcadia_SizeValue
+Arcadia_BigInteger_getHash
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger const* self
+  )
+{
+  (void)thread;
+  if (!self->sign) {
+    return 0;
+  }
+  Arcadia_Natural64Value hash = 0;
+  Arcadia_SizeValue count = self->numberOfLimps;
+  Arcadia_SizeValue scalarLimps = 64 / Arcadia_BigInteger_BitsPerLimp;
+  for (Arcadia_SizeValue i = 0; i < count; ++i) {
+  #if Arcadia_Configuration_BigInteger_LimpOrder == Arcadia_Configuration_BigInteger_LimpOrder_LittleEndian
+    Arcadia_BigInteger_Limp limp = self->limps[count - 1 - i];
+  #else
+    Arcadia_BigInteger_Limp limp = self->limps[i];
+  #endif
+    if (count <= scalarLimps) {
+      hash = (hash << Arcadia_BigInteger_BitsPerLimp) | limp;
+    } else {
+      hash = (hash ^ limp) * UINT64_C(1099511628211);
+    }
+  }
+  // Preserve the existing fixed-width integer hash for representable magnitudes.
+  // Fold high bits for larger magnitudes before narrowing on 32-bit platforms.
+  if (count > scalarLimps && sizeof(Arcadia_SizeValue) == 4) {
+    hash ^= hash >> 32;
+  }
+  Arcadia_SizeValue result = (Arcadia_SizeValue)hash;
+  return self->sign < 0 ? (Arcadia_SizeValue)0 - result : result;
+}
+
 static void
 isEqualTo
   (
@@ -278,7 +313,7 @@ getHash
   )
 {
   UNARY_OPERATION();
-  Arcadia_ValueStack_pushSizeValue(thread, (Arcadia_SizeValue)(uintptr_t)Arcadia_Value_getBigIntegerValue(&x));
+  Arcadia_ValueStack_pushSizeValue(thread, Arcadia_BigInteger_getHash(thread, Arcadia_Value_getBigIntegerValue(&x)));
 }
 
 static void
