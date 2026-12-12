@@ -24,6 +24,7 @@ Arcadia Ring 1 is available at <a href="@{siteAddress}/Arcadia/Ring1">michaelhei
 
 <h2>Union Types</h2>
 @{include("3.documentation.2.value.i")}
+@{include("real-value-semantics.i")}
 
 <h2>Status codes and status variables</h2>
 @{include("3.documentation.3.status-codes.i")}
