@@ -1,6 +1,6 @@
 </div>
   <div class="right-column">
-    <nav>
+    <nav id="page-contents" aria-label="On this page" tabindex="-1">
       <ul style="list-style: none">
         <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Context">Arcadia_ADL_Context</a></li>
         <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Reader">Arcadia_ADL_Reader</a></li>

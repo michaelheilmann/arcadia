@@ -7,6 +7,7 @@
     <div class="navigation breadcrumbs">
       <a href="@{siteAddress}/">Home</a> / <a href="@{siteAddress}/Arcadia/ADL/">Arcadia ADL</a>
     </div>
+    @{include("./../../Documentation/Commons/contents-jump.i")}
   </header>
   <main>
     <div class="left-column"></div>
@@ -23,7 +24,7 @@
       @{include("./Specification/9. Graph composition.i")}
     </div>
     <div class="right-column">
-      <nav>
+      <nav id="page-contents" aria-label="On this page" tabindex="-1">
         <ul style="list-style: none">
           <li><a href="#introduction">1 Introduction</a></li>
           <li><a href="#notation">2 Notation</a></li>
