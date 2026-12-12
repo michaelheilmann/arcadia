@@ -30,6 +30,7 @@ add_subdirectory(LiteralTests)
 add_subdirectory(NaturalToStringTests)
 add_subdirectory(RealToStringTests)
 
+add_subdirectory(SizeTests)
 add_subdirectory(SafeAddTests)
 add_subdirectory(SafeMultiplyTests)
 add_subdirectory(StringToIntegerTests)
