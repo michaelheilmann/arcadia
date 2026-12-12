@@ -938,6 +938,20 @@ refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md
 
 </section>
 
+<section>
+  <h1 id="fixed-width-integer-equality">Fixed-width integer equality and hashing</h1>
+  <p>For operands of types <code>Arcadia.Integer8</code>, <code>Arcadia.Integer16</code>, <code>Arcadia.Integer32</code>, <code>Arcadia.Integer64</code>, <code>Arcadia.Natural8</code>, <code>Arcadia.Natural16</code>, <code>Arcadia.Natural32</code>, <code>Arcadia.Natural64</code>, and <code>Arcadia.Size</code>, equality is exact mathematical integer equality, independent of the operand types. Inequality is its logical complement. A negative signed integer never equals an unsigned integer.</p>
+  <p>Equality is reflexive, symmetric and transitive within this domain. Equal operands have equal hashes. Hash collisions between unequal operands are permitted; concrete hash values are not a persistent representation. Comparison does not convert or change the stored operand types.</p>
+  <p>This contract is limited to fixed-width integers. Equality involving real numbers or BigInteger, identity, ordering, and arithmetic are specified separately.</p>
+</section>
+
+<section>
+  <h1 id="real-value-semantics">Floating-point value equality and hashing</h1>
+  <p>For two operands of types <code>Arcadia.Real32</code> and <code>Arcadia.Real64</code>, equality of finite values is exact mathematical equality, independent of precision. Positive and negative zero compare equal. Infinities compare equal only if their signs match. All NaNs compare equal to each other, independent of sign, payload, precision, or quiet/signaling representation; no NaN equals a non-NaN. Inequality is the logical complement.</p>
+  <p>Equal real values have equal hashes. Existing comparisons with Integer8, Integer16, Integer32, Natural8, Natural16 and Natural32 when the real is the left operand also have compatible hashes. Collisions between unequal values are permitted. Hash values are not a persistent representation. Hashing and comparison do not modify the stored value or its raw bit representation.</p>
+  <p>Symmetric mixed integer/real equality, compatibility with arbitrary-precision integers, identity, ordering and arithmetic are outside this contract.</p>
+</section>
+
 
 <h2>Status codes and status variables</h2>
   <h3 id="status-codes">Status Codes</h3>

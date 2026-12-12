@@ -77,9 +77,6 @@ default code font
  * For themting, we use "scoped CSS variables".
  */
 html.my-theme-1 {
-  --html-text-color: var(--black);
-  --html-background-color: var(--white);
-
   --header-link-color: var(--bright-blue);
   --header-text-color: var(--white);
   --header-background-color: var(--black);
@@ -216,7 +213,7 @@ body.my-content-page-1 {
   }
 }
 
-body.my-error-page-1 ul li, body.my-content-page-1 ol li {
+body.my-content-page-1 ol li {
   margin-left: 1rem;
 }
 
@@ -280,26 +277,6 @@ body.my-index-page-1 {
       width: 52vw;
     }
   }
-  & footer {
-    flex-grow: 0;
-    display: flex;
-    flex-direction: row;
-    padding-bottom: 2rem;
-    & div.left-column {
-      flex-grow:0;
-      padding-left: 2rem;
-      padding-right: 2rem;
-    }
-    & div.center-column {
-      flex-grow: 1;
-    }
-    & div.right-column {
-      flex-grow: 0;
-      display: flex;
-      flex-direction: column;
-      padding-right: 2rem;
-    }
-  }
 }
 
 /* 2026 <subindex page> */
@@ -339,6 +316,11 @@ body.my-error-page-1 {
       width: 24vw;
     }
   }
+}
+
+body.my-index-page-1,
+body.my-content-page-1,
+body.my-error-page-1 {
   & footer {
     flex-grow: 0;
     display: flex;
@@ -417,13 +399,6 @@ body.my-content-page-1 div.right-column nav a {
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* The following are used for index and subindex pages. */
 
-body.my-index-page-1 div.entries {
-  display:flex;
-  flex-direction:column;
-}
-
-
-
 body.my-subindex-page-1 header {
   background-color: var(--header-background-color);
   display: flex;
@@ -449,11 +424,6 @@ body.my-index-page-1 div.entries {
 
 div.banner {
   font-size: var(--h3-font-size);
-}
-
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-div.banner {
   flex-grow: 0;
   display: flex;
   flex-direction: column;
@@ -473,7 +443,6 @@ body.my-subindex-page-1 header div.navigation.breadcrumbs {
   padding-top: 2rem;
   padding-left: 2rem;
 }
-
 
 /* Copyright (c) 2024-2025 Michael Heilmann. All rights reserved. */
 div.topic div p a {
