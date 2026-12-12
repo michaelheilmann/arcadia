@@ -19,6 +19,7 @@
 
 #include "Arcadia/Ring1/_defineScalarType.h"
 #include "Arcadia/Ring1/Include.h"
+#include "Arcadia/Ring1/Numerics/FixedIntegerEquality.h"
 
 static void
 add
@@ -207,14 +208,8 @@ isEqualTo
   BINARY_OPERATION();
   if (Arcadia_Value_isInteger8Value(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getInteger8Value(&x) == Arcadia_Value_getInteger8Value(&y));
-  } else if (Arcadia_Value_isInteger16Value(&y)) {
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Integer16Value)Arcadia_Value_getInteger8Value(&x) == Arcadia_Value_getInteger16Value(&y));
-  } else if (Arcadia_Value_isInteger32Value(&y)) {
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Integer32Value)Arcadia_Value_getInteger8Value(&x) == Arcadia_Value_getInteger32Value(&y));
-  } else if (Arcadia_Value_isInteger64Value(&y)) {
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Integer64Value)Arcadia_Value_getInteger8Value(&x) == Arcadia_Value_getInteger64Value(&y));
   } else {
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
+    Arcadia_ValueStack_pushBooleanValue(thread, _Arcadia_fixedIntegerEqualSigned(Arcadia_Value_getInteger8Value(&x), &y));
   }
 }
 
@@ -366,14 +361,8 @@ notEqualTo
   BINARY_OPERATION();
   if (Arcadia_Value_isInteger8Value(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_Value_getInteger8Value(&x) != Arcadia_Value_getInteger8Value(&y));
-  } else if (Arcadia_Value_isInteger16Value(&y)) {
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Integer16Value)Arcadia_Value_getInteger8Value(&x) != Arcadia_Value_getInteger16Value(&y));
-  } else if (Arcadia_Value_isInteger32Value(&y)) {
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Integer32Value)Arcadia_Value_getInteger8Value(&x) != Arcadia_Value_getInteger32Value(&y));
-  } else if (Arcadia_Value_isInteger64Value(&y)) {
-    Arcadia_ValueStack_pushBooleanValue(thread, (Arcadia_Integer64Value)Arcadia_Value_getInteger8Value(&x) != Arcadia_Value_getInteger64Value(&y));
   } else {
-    Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_True);
+    Arcadia_ValueStack_pushBooleanValue(thread, !_Arcadia_fixedIntegerEqualSigned(Arcadia_Value_getInteger8Value(&x), &y));
   }
 }
 

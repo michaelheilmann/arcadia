@@ -29,6 +29,7 @@ add_subdirectory(IntegerToStringTests)
 add_subdirectory(LiteralTests)
 add_subdirectory(NaturalToStringTests)
 add_subdirectory(Natural8Tests)
+add_subdirectory(FixedIntegerEqualityTests)
 add_subdirectory(RealToStringTests)
 
 add_subdirectory(SizeTests)
