@@ -323,7 +323,7 @@ getHash
   )
 {
   UNARY_OPERATION();
-  Arcadia_ValueStack_pushSizeValue(thread, (Arcadia_SizeValue)Arcadia_Value_getNatural64Value(&x));
+  Arcadia_ValueStack_pushSizeValue(thread, Arcadia_Value_getSizeValue(&x));
 }
 
 static void
