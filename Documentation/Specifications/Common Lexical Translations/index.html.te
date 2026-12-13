@@ -14,16 +14,14 @@
   <div>
   <a href="@{siteAddress}/">Home</a>
   </div>
+    @{include("./../../Commons/contents-jump.i")}
   </header>
   <main>
     <div class="left-column"></div>
     <div class="right-column">
-      <details class="specification-contents" open>
-        <summary>On this page</summary>
-        <nav aria-label="Specification contents">
+      @{include("./../../Commons/contents-panel-start.i")}
           @{include("./contents-navigation.i")}
-        </nav>
-      </details>
+        @{include("./../../Commons/contents-panel-end.i")}
     </div>
     <div class="center-column">
     <h1>Common Lexical Translations</h1>

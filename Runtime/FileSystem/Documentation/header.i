@@ -16,3 +16,10 @@
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    @{include("./../../../Documentation/Commons/contents-panel-start.i")}
+      <ul style="list-style: none">
+        @{include("FileSystem/include.index")}
+      </ul>
+    @{include("./../../../Documentation/Commons/contents-panel-end.i")}
+  </div>

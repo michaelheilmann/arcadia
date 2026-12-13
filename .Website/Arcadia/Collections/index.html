@@ -68,52 +68,26 @@
     </div>
     <a class="contents-jump" href="#page-contents">On this page</a>
 <script>
-  // Move the existing navigation, rather than duplicate its links or IDs.
-  // Without scripting, the original sidebar and jump link remain usable.
+  // Keep the native disclosure open without scripting. Both page families
+  // use the same source order, layout breakpoint and responsive state.
   document.addEventListener("DOMContentLoaded", function () {
-    const nav = document.getElementById("page-contents");
+    const panel = document.querySelector("body.my-content-page-1 > main > .right-column > .contents-panel");
     const jump = document.querySelector("body > header > .contents-jump");
-    if (!nav || !jump) {
+    if (!panel) {
       return;
     }
-    const sidebar = nav.parentElement;
-    const main = sidebar.parentElement;
-    const center = main.querySelector(":scope > .center-column");
-    if (!center) {
-      return;
-    }
-    const narrow = window.matchMedia("(max-width: 64rem)");
-    const panel = document.createElement("details");
-    panel.className = "contents-panel";
-    const summary = document.createElement("summary");
-    summary.textContent = "On this page";
-    panel.append(summary);
+    const summary = panel.querySelector(":scope > summary");
+    const narrow = window.matchMedia("(max-width: 70rem)");
 
     function updateContentsLayout() {
       const active = document.activeElement;
-      if (narrow.matches) {
-        if (panel.parentElement !== main) {
-          panel.open = nav.contains(active);
-          main.insertBefore(panel, center);
-          panel.append(nav);
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === jump) {
-            summary.focus({preventScroll: true});
-          }
-        }
+      const focused = panel.contains(active);
+      panel.open = !narrow.matches || (focused && active !== summary);
+      if (jump) {
         jump.hidden = true;
-      } else {
-        if (panel.parentElement === main) {
-          sidebar.append(nav);
-          panel.remove();
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === summary) {
-            nav.focus({preventScroll: true});
-          }
+        if (active === jump) {
+          summary.focus({preventScroll: true});
         }
-        jump.hidden = false;
       }
     }
 
@@ -125,6 +99,76 @@
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    <details class="contents-panel" open>
+  <summary>On this page</summary>
+  <nav id="page-contents" aria-label="On this page" tabindex="-1">
+
+      <ul style="list-style: none">
+        <li>Array List</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ArrayList">Arcadia_ArrayList</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ArrayList_create">Arcadia_ArrayList_create</a></li>
+
+        <li>Collection</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Collection_clear">Arcadia_Collection_clear</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Collection_getSize">Arcadia_Collection_getSize</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Collection_isEmpty">Arcadia_Collection_isEmpty</a></li>
+
+        <li>Hash Map</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashMap">Arcadia_HashMap</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashMap_create">Arcadia_HashMap_create</a></li>
+
+        <li>Hash Set</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashSet">Arcadia_HashSet</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashSet_create">Arcadia_HashSet_create</a></li>
+
+        <li>Immutable Hash Map</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableHashMap">Arcadia_ImmutableHashMap</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableHashMap_create">Arcadia_ImmutableHashMap_create</a></li>
+
+        <li>Immutable List</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableList">Arcadia_ImmutableList</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableList_create">Arcadia_ImmutableList_create</a></li>
+
+        <li>Immutable Map</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableMap">Arcadia_ImmutableMap</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableMap_create">Arcadia_ImmutableMap_create</a></li>
+
+        <li>Immutable Set</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableSet">Arcadia_ImmutableSet</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableSet_create">Arcadia_ImmutableSet_create</a></li>
+
+        <li>List</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List">Arcadia_List</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_getAt">Arcadia_List_getAt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_insertAt">Arcadia_List_insertAt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_insertBack">Arcadia_List_insertBack</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_insertFront">Arcadia_List_insertFront</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_removeAt">Arcadia_List_removeAt</a></li>
+
+        <li>Map</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Map">Arcadia_Map</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Map_get">Arcadia_Map_get</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Map_set">Arcadia_Map_set</a></li>
+
+        <li>Set</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set">Arcadia_Set</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set_contains">Arcadia_Set_contains</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set_add">Arcadia_Set_add</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set_remove">Arcadia_Set_remove</a></li>
+
+        <li>Stack</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack">Arcadia_Stack</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_create">Arcadia_Stack_create</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_peek">Arcadia_Stack_peek</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_pop">Arcadia_Stack_pop</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_push">Arcadia_Stack_push</a></li>
+
+      </ul>
+      </nav>
+</details>
+
+  </div>
 
 
   <div class="center-column">
@@ -1595,77 +1639,13 @@ refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md
 
   </div>
 
-  <div class="right-column">
-    <nav id="page-contents" aria-label="On this page" tabindex="-1">
-      <ul style="list-style: none">
-        <li>Array List</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ArrayList">Arcadia_ArrayList</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ArrayList_create">Arcadia_ArrayList_create</a></li>
-
-        <li>Collection</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Collection_clear">Arcadia_Collection_clear</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Collection_getSize">Arcadia_Collection_getSize</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Collection_isEmpty">Arcadia_Collection_isEmpty</a></li>
-
-        <li>Hash Map</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashMap">Arcadia_HashMap</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashMap_create">Arcadia_HashMap_create</a></li>
-
-        <li>Hash Set</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashSet">Arcadia_HashSet</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_HashSet_create">Arcadia_HashSet_create</a></li>
-
-        <li>Immutable Hash Map</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableHashMap">Arcadia_ImmutableHashMap</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableHashMap_create">Arcadia_ImmutableHashMap_create</a></li>
-
-        <li>Immutable List</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableList">Arcadia_ImmutableList</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableList_create">Arcadia_ImmutableList_create</a></li>
-
-        <li>Immutable Map</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableMap">Arcadia_ImmutableMap</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableMap_create">Arcadia_ImmutableMap_create</a></li>
-
-        <li>Immutable Set</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableSet">Arcadia_ImmutableSet</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_ImmutableSet_create">Arcadia_ImmutableSet_create</a></li>
-
-        <li>List</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List">Arcadia_List</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_getAt">Arcadia_List_getAt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_insertAt">Arcadia_List_insertAt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_insertBack">Arcadia_List_insertBack</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_insertFront">Arcadia_List_insertFront</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_List_removeAt">Arcadia_List_removeAt</a></li>
-
-        <li>Map</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Map">Arcadia_Map</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Map_get">Arcadia_Map_get</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Map_set">Arcadia_Map_set</a></li>
-
-        <li>Set</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set">Arcadia_Set</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set_contains">Arcadia_Set_contains</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set_add">Arcadia_Set_add</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Set_remove">Arcadia_Set_remove</a></li>
-
-        <li>Stack</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack">Arcadia_Stack</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_create">Arcadia_Stack_create</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_peek">Arcadia_Stack_peek</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_pop">Arcadia_Stack_pop</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Collections/#Arcadia_Stack_push">Arcadia_Stack_push</a></li>
-
-      </ul>
-    </nav>
-  </div>
+  
   </main>
   <footer>
   <div class="left-column">
     <div>
     <div>Website maintained by Michael Heilmann.</div>
-    <div>Last modified on 12 December 2026.</div>
+    <div>Last modified on 13 December 2026.</div>
     </div>
   </div>
   <div class="center-column">

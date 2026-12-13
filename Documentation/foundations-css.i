@@ -63,6 +63,11 @@ html.my-theme-1 {
 
   /* The default font size. */
   --default-font-size: 0.875rem;
+
+  /* Shared light content panels and keyboard focus. */
+  --content-panel-surface: #f5f7f8;
+  --content-panel-border: #ccd4da;
+  --content-panel-focus: #875100;
 }
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/

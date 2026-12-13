@@ -309,3 +309,50 @@ body.my-error-page-1 {
     }
   }
 }
+
+/* Shared reading shell for pages with a contents disclosure.
+ * The sidebar precedes the article in source order at every viewport. */
+body.my-content-page-1 > main:has(> .right-column > .contents-panel) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  grid-template-rows: 1fr;
+  align-items: start;
+  gap: 3rem;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 2rem;
+  box-sizing: border-box;
+  width: 100%;
+
+  & > .left-column {
+    display: none;
+  }
+  & > .center-column {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    width: auto;
+    overflow-wrap: anywhere;
+  }
+  & > .right-column {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    width: auto;
+  }
+}
+
+@@media (max-width: 70rem) {
+  body.my-content-page-1 > main:has(> .right-column > .contents-panel) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding: 1rem;
+
+    & > .center-column,
+    & > .right-column {
+      width: 100%;
+    }
+  }
+}

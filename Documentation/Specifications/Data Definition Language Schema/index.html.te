@@ -13,13 +13,12 @@
   <div>
   <a href="@{siteAddress}/">Home</a>
   </div>
+    @{include("./../../Commons/contents-jump.i")}
   </header>
   <main>
     <div class="left-column"></div>
     <div class="right-column">
-      <details class="specification-contents" open>
-        <summary>On this page</summary>
-        <nav aria-label="Specification contents">
+      @{include("./../../Commons/contents-panel-start.i")}
           <ul>
             <li><a href="#introduction">1 Introduction</a></li>
             <li><a href="#notations">2 Notation</a></li>
@@ -43,8 +42,7 @@
             <li><a href="#schema-reference-resolution">4.5 Schema reference resolution</a></li>
             <li><a href="#acceptance-and-rejection">4.6 Acceptance and rejection</a></li>
           </ul>
-        </nav>
-      </details>
+        @{include("./../../Commons/contents-panel-end.i")}
     </div>
     <div class="center-column">
     <h1>Data Definition Language Schema (draft, v0.2)</h1>

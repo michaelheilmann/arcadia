@@ -68,52 +68,26 @@
     </div>
     <a class="contents-jump" href="#page-contents">On this page</a>
 <script>
-  // Move the existing navigation, rather than duplicate its links or IDs.
-  // Without scripting, the original sidebar and jump link remain usable.
+  // Keep the native disclosure open without scripting. Both page families
+  // use the same source order, layout breakpoint and responsive state.
   document.addEventListener("DOMContentLoaded", function () {
-    const nav = document.getElementById("page-contents");
+    const panel = document.querySelector("body.my-content-page-1 > main > .right-column > .contents-panel");
     const jump = document.querySelector("body > header > .contents-jump");
-    if (!nav || !jump) {
+    if (!panel) {
       return;
     }
-    const sidebar = nav.parentElement;
-    const main = sidebar.parentElement;
-    const center = main.querySelector(":scope > .center-column");
-    if (!center) {
-      return;
-    }
-    const narrow = window.matchMedia("(max-width: 64rem)");
-    const panel = document.createElement("details");
-    panel.className = "contents-panel";
-    const summary = document.createElement("summary");
-    summary.textContent = "On this page";
-    panel.append(summary);
+    const summary = panel.querySelector(":scope > summary");
+    const narrow = window.matchMedia("(max-width: 70rem)");
 
     function updateContentsLayout() {
       const active = document.activeElement;
-      if (narrow.matches) {
-        if (panel.parentElement !== main) {
-          panel.open = nav.contains(active);
-          main.insertBefore(panel, center);
-          panel.append(nav);
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === jump) {
-            summary.focus({preventScroll: true});
-          }
-        }
+      const focused = panel.contains(active);
+      panel.open = !narrow.matches || (focused && active !== summary);
+      if (jump) {
         jump.hidden = true;
-      } else {
-        if (panel.parentElement === main) {
-          sidebar.append(nav);
-          panel.remove();
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === summary) {
-            nav.focus({preventScroll: true});
-          }
+        if (active === jump) {
+          summary.focus({preventScroll: true});
         }
-        jump.hidden = false;
       }
     }
 
@@ -125,6 +99,240 @@
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    <details class="contents-panel" open>
+  <summary>On this page</summary>
+  <nav id="page-contents" aria-label="On this page" tabindex="-1">
+
+      <ul style="list-style: none">
+        <li>Foundational types</li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_BooleanValue">Arcadia_BooleanValue</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ForeignProcedureValue">Arcadia_ForeignProcedureValue</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue">Arcadia_Integer*Value</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_NumberOfBits">Arcadia_Integer*Value_NumberOfBits</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_NumberOfBytes">Arcadia_Integer*Value_NumberOfBytes</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_Maximum">Arcadia_Integer*Value_Maximum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_Minimum">Arcadia_Integer*Value_Minimum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_Literal">Arcadia_Integer*Value_Literal</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue">Arcadia_Natural*Value</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_NumberOfBits">Arcadia_Natural*Value_NumberOfBits</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_NumberOfBytes">Arcadia_Natural*Value_NumberOfBytes</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_Maximum">Arcadia_Natural*Value_Maximum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_Minimum">Arcadia_Natural*Value_Minimum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_Literal">Arcadia_Natural*Value_Literal</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ObjectReferenceValue">Arcadia_ObjectReferenceValue</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue">Arcadia_Real*Value</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_NumberOfBits">Arcadia_Real*Value_NumberOfBits</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_NumberOfBytes">Arcadia_Real*Value_NumberOfBytes</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_Maximum">Arcadia_Real*Value_Maximum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_Minimum">Arcadia_Real*Value_Minimum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_getBits">Arcadia_Real*Value_getBits</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_isFinite">Arcadia_Real*Value_isFinite</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue">Arcadia_SizeValue</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_NumberOfBits">Arcadia_SizeValue_NumberOfBits</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_NumberOfBytes">Arcadia_SizeValue_NumberOfBytes</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_Maximum">Arcadia_SizeValue_Maximum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_Minimum">Arcadia_SizeValue_Minimum</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_Literal">Arcadia_SizeValue_Literal</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_VoidValue">Arcadia_VoidValue</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_VoidValue_NumberOfBits">Arcadia_VoidValue_NumberOfBits</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_VoidValue_NumberOfBytes">Arcadia_VoidValue_NumberOfBytes</a></li>
+
+        <li>Union types</li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Value">Arcadia_Value</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Value_hash">Arcadia_Value_hash</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Value_isEqualTo">Arcadia_Value_isEqualTo</a></li>
+
+        <li>Objects</li>
+        <li>Object</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object">Arcadia_Object</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object_getHash">Arcadia_Object_getHash</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object_isEqualTo">Arcadia_Object_isEqualTo</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object_isNotEqualTo">Arcadia_Object_isNotEqualTo</a></li>
+
+        <li>Byte Array</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray">Arcadia_ByteArray</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getAt">Arcadia_ByteArray_getAt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getBytes">Arcadia_ByteArray_getBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getMutableBytes">Arcadia_ByteArray_getMutableBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getNumberOfBytes">Arcadia_ByteArray_getNumberOfBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getSize">Arcadia_ByteArray_getSize</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isEmpty">Arcadia_ByteArray_isEmpty</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isMutable">Arcadia_ByteArray_isMutable</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isResizable">Arcadia_ByteArray_isResizable</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isContiguous">Arcadia_ByteArray_isContiguous</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_setAt">Arcadia_ByteArray_setAt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_resize">Arcadia_ByteArray_resize</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_slice">Arcadia_ByteArray_slice</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_createByteArray">Arcadia_ByteArray_createByteArray</a></li>
+
+        <li>Byte Array Builder</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder">Arcadia_ByteArrayBuilder</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_clear">Arcadia_ByteArrayBuilder_clear</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_create">Arcadia_ByteArrayBuilder_create</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_getBytes">Arcadia_ByteArrayBuilder_getBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_getNumberOfBytes">Arcadia_ByteArrayBuilder_getNumberOfBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_getSize">Arcadia_ByteArrayBuilder_getSize</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_insertBackBytes">Arcadia_ByteArrayBuilder_insertBackBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_insertBytes">Arcadia_ByteArrayBuilder_insertBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_insertFrontBytes">Arcadia_ByteArrayBuilder_insertFrontBytes</a></li>
+        <li>String</li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String">Arcadia_String</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromBoolean">Arcadia_String_createFromBoolean</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger16">Arcadia_String_createFromInteger16</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger32">Arcadia_String_createFromInteger32</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger64">Arcadia_String_createFromInteger64</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger8">Arcadia_String_createFromInteger8</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural16">Arcadia_String_createFromNatural16</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural32">Arcadia_String_createFromNatural32</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural64">Arcadia_String_createFromNatural64</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural8">Arcadia_String_createFromNatural8</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromReal32">Arcadia_String_createFromReal32</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromReal64">Arcadia_String_createFromReal64</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromVoid">Arcadia_String_createFromVoid</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_create_pn">Arcadia_String_create_pn</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_create">Arcadia_String_create</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_endsWith_pn">Arcadia_String_endsWith_pn</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_startsWith_pn">Arcadia_String_startsWith_pn</a></li>
+
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_getNumberOfBytes">Arcadia_String_getNumberOfBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_getBytes">Arcadia_String_getBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_getByteAt">Arcadia_String_getByteAt</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_isEqualTo_pn">Arcadia_String_isEqualTo_pn</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toBoolean">Arcadia_String_toBoolean</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger16">Arcadia_String_toInteger16</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger32">Arcadia_String_toInteger32</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger64">Arcadia_String_toInteger64</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger8">Arcadia_String_toInteger8</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural16">Arcadia_String_toNatural16</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural32">Arcadia_String_toNatural32</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural64">Arcadia_String_toNatural64</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural8">Arcadia_String_toNatural8</a></li>
+
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toReal32">Arcadia_String_toReal32</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toReal64">Arcadia_String_toReal64</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toVoid">Arcadia_String_toVoid</a></li>
+
+        <li>String Builder</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder">Arcadia_StringBuilder</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_create">Arcadia_StringBuilder_create</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertAt">Arcadia_StringBuilder_insertAt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertBack">Arcadia_StringBuilder_insertBack</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertFront">Arcadia_StringBuilder_insertFront</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_compareTo">Arcadia_StringBuilder_compareTo</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_clear">Arcadia_StringBuilder_clear</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_getNumberOfBytes">Arcadia_StringBuilder_getNumberOfBytes</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_getNumberOfCodePoints">Arcadia_StringBuilder_getNumberOfCodePoints</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_toUpperASCII">Arcadia_StringBuilder_toUpperASCII</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_toLowerASCII">Arcadia_StringBuilder_toLowerASCII</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_removeCodePointsAt">Arcadia_StringBuilder_removeCodePointsAt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_replaceCodePointsAt">Arcadia_StringBuilder_replaceCodePointsAt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_removeCodePointsFront">Arcadia_StringBuilder_removeCodePointsFront</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_removeCodePointsBack">Arcadia_StringBuilder_removeCodePointsBack</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_endsWith_pn">Arcadia_StringBuilder_endsWith_pn</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_startsWith_pn">Arcadia_StringBuilder_startsWith_pn</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertBackCodePoint">Arcadia_StringBuilder_insertBackCodePoint</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertBackCodePoints">Arcadia_StringBuilder_insertBackCodePoints</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertFrontCodePoint">Arcadia_StringBuilder_insertFrontCodePoint</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertFrontCodePoints">Arcadia_StringBuilder_insertFrontCodePoints</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_getBytes">Arcadia_StringBuilder_getBytes</a></li>
+
+
+        <li>Numeric functions</li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ceil%2a">Arcadia_ceil*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_clamp%2a">Arcadia_clamp*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_cos%2a">Arcadia_cos*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_countLeadingZeroes%2a">Arcadia_countLeadingZeroes*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_countSignificandBits%2a">Arcadia_countSignificandBits*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_countTrailingZeroes%2a">Arcadia_countTrailingZeroes*</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_floor%2a">Arcadia_floor*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_sqrt%2a">Arcadia_sqrt*</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_hash%2a">Arcadia_hash*</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_maximum%2a">Arcadia_maximum*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_minimum%2a">Arcadia_minimum*</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_nextPowerOfTwoGreaterThan%2a">Arcadia_nextPowerOfTwoGreaterThan*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_nextPowerOfTwoGreaterThanOrEqualTo%2a">Arcadia_nextPowerOfTwoGreaterThanOrEqualTo*</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_quotientRemainder%2a">Arcadia_quotientRemainder*</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_safeAddFull%2a">Arcadia_safeAddFull*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_safeMultiply*">Arcadia_safeMultiply*</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_sin%2a">Arcadia_sin*</a></li>
+
+        <li>Unicode functions</li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_EncodeCodePointCallbackContext">Arcadia_Unicode_EncodeCodePointCallbackContext</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_EncodeCodePointCallbackFunction">Arcadia_Unicode_EncodeCodePointCallbackFunction</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_encodeCodePointsUTF8">Arcadia_Unicode_encodeCodePointsUTF8</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_isUTF8">Arcadia_Unicode_isUTF8</a></li>
+
+        <li>Memory functions</li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_allocateUnmanaged">Arcadia_Memory_allocateUnmanaged</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_compare">Arcadia_Memory_compare</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_copy">Arcadia_Memory_copy</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_deallocateUnmanaged">Arcadia_Memory_deallocateUnmanaged</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_fill">Arcadia_Memory_fill</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_reallocateUnmanaged">Arcadia_Memory_reallocateUnmanaged</a></li>
+
+        <li>Miscellaneous functions</li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_getNumberOfCores">Arcadia_getNumberOfCores</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_getPageSize">Arcadia_getPageSize</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_getTickCount">Arcadia_getTickCount</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC">Arcadia_Configuration_CompilerC</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC_Gcc">Arcadia_Configuration_CompilerC_Gcc</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC_Msvc">Arcadia_Configuration_CompilerC_Clang</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC_Clang">Arcadia_Configuration_CompilerC_Msvc</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_Version_Major">Arcadia_Configuration_Version_Major</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_Version_Minor">Arcadia_Configuration_Version_Minor</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem">Arcadia_Configuration_OperatingSystem</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Cygwin">Arcadia_Configuration_OperatingSystem_Cygwin</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Ios">Arcadia_Configuration_OperatingSystem_Ios</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_IosEmulator">Arcadia_Configuration_OperatingSystem_IosEmulator</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Linux">Arcadia_Configuration_OperatingSystem_Linux</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Macos">Arcadia_Configuration_OperatingSystem_Macos</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Mingw">Arcadia_Configuration_OperatingSystem_Mingw</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Msys">Arcadia_Configuration_OperatingSystem_Msys</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Unix">Arcadia_Configuration_OperatingSystem_Unix</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Windows">Arcadia_Configuration_OperatingSystem_Windows</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_IosEmulator">Arcadia_Configuration_OperatingSystem_IosEmulator</a></li>
+
+        <li>Annotations</li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Likely">Arcadia_Likely</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_NoReturn">Arcadia_NoReturn</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ThreadLocal">Arcadia_ThreadLocal</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unlikely">Arcadia_Unlikely</a></li>
+
+      </ul>
+      </nav>
+</details>
+
+  </div>
 
 
 <div class="center-column">
@@ -998,7 +1206,7 @@ refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md
   <h1 id="fixed-width-integer-equality">Fixed-width integer equality and hashing</h1>
   <p>For operands of types <code>Arcadia.Integer8</code>, <code>Arcadia.Integer16</code>, <code>Arcadia.Integer32</code>, <code>Arcadia.Integer64</code>, <code>Arcadia.Natural8</code>, <code>Arcadia.Natural16</code>, <code>Arcadia.Natural32</code>, <code>Arcadia.Natural64</code>, and <code>Arcadia.Size</code>, equality is exact mathematical integer equality, independent of the operand types. Inequality is its logical complement. A negative signed integer never equals an unsigned integer.</p>
   <p>Equality is reflexive, symmetric and transitive within this domain. Equal operands have equal hashes. Hash collisions between unequal operands are permitted; concrete hash values are not a persistent representation. Comparison does not convert or change the stored operand types.</p>
-  <p>This contract is limited to fixed-width integers. Equality involving real numbers or BigInteger, identity, ordering, and arithmetic are specified separately.</p>
+  <p>The same exact integer equality applies to BigInteger and any fixed-width integer, in either operand order. Equal operands have equal hashes. Typed BigInteger equality and inequality with fixed-width integers do not allocate temporary BigIntegers. Equality involving real numbers, identity, ordering, and arithmetic are specified separately.</p>
 </section>
 
 <section>
@@ -6183,241 +6391,13 @@ Arcadia_StringBuilder_getBytes
 
 
 </div>
-  <div class="right-column">
-    <nav id="page-contents" aria-label="On this page" tabindex="-1">
-      <ul style="list-style: none">
-        <li>Foundational types</li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_BooleanValue">Arcadia_BooleanValue</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ForeignProcedureValue">Arcadia_ForeignProcedureValue</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue">Arcadia_Integer*Value</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_NumberOfBits">Arcadia_Integer*Value_NumberOfBits</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_NumberOfBytes">Arcadia_Integer*Value_NumberOfBytes</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_Maximum">Arcadia_Integer*Value_Maximum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_Minimum">Arcadia_Integer*Value_Minimum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Integer%2aValue_Literal">Arcadia_Integer*Value_Literal</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue">Arcadia_Natural*Value</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_NumberOfBits">Arcadia_Natural*Value_NumberOfBits</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_NumberOfBytes">Arcadia_Natural*Value_NumberOfBytes</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_Maximum">Arcadia_Natural*Value_Maximum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_Minimum">Arcadia_Natural*Value_Minimum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Natural%2aValue_Literal">Arcadia_Natural*Value_Literal</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ObjectReferenceValue">Arcadia_ObjectReferenceValue</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue">Arcadia_Real*Value</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_NumberOfBits">Arcadia_Real*Value_NumberOfBits</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_NumberOfBytes">Arcadia_Real*Value_NumberOfBytes</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_Maximum">Arcadia_Real*Value_Maximum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_Minimum">Arcadia_Real*Value_Minimum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_getBits">Arcadia_Real*Value_getBits</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Real%2aValue_isFinite">Arcadia_Real*Value_isFinite</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue">Arcadia_SizeValue</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_NumberOfBits">Arcadia_SizeValue_NumberOfBits</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_NumberOfBytes">Arcadia_SizeValue_NumberOfBytes</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_Maximum">Arcadia_SizeValue_Maximum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_Minimum">Arcadia_SizeValue_Minimum</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_SizeValue_Literal">Arcadia_SizeValue_Literal</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_VoidValue">Arcadia_VoidValue</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_VoidValue_NumberOfBits">Arcadia_VoidValue_NumberOfBits</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_VoidValue_NumberOfBytes">Arcadia_VoidValue_NumberOfBytes</a></li>
-
-        <li>Union types</li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Value">Arcadia_Value</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Value_hash">Arcadia_Value_hash</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Value_isEqualTo">Arcadia_Value_isEqualTo</a></li>
-
-        <li>Objects</li>
-        <li>Object</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object">Arcadia_Object</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object_getHash">Arcadia_Object_getHash</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object_isEqualTo">Arcadia_Object_isEqualTo</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Object_isNotEqualTo">Arcadia_Object_isNotEqualTo</a></li>
-
-        <li>Byte Array</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray">Arcadia_ByteArray</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getAt">Arcadia_ByteArray_getAt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getBytes">Arcadia_ByteArray_getBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getMutableBytes">Arcadia_ByteArray_getMutableBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getNumberOfBytes">Arcadia_ByteArray_getNumberOfBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_getSize">Arcadia_ByteArray_getSize</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isEmpty">Arcadia_ByteArray_isEmpty</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isMutable">Arcadia_ByteArray_isMutable</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isResizable">Arcadia_ByteArray_isResizable</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_isContiguous">Arcadia_ByteArray_isContiguous</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_setAt">Arcadia_ByteArray_setAt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_resize">Arcadia_ByteArray_resize</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_slice">Arcadia_ByteArray_slice</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArray_createByteArray">Arcadia_ByteArray_createByteArray</a></li>
-
-        <li>Byte Array Builder</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder">Arcadia_ByteArrayBuilder</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_clear">Arcadia_ByteArrayBuilder_clear</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_create">Arcadia_ByteArrayBuilder_create</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_getBytes">Arcadia_ByteArrayBuilder_getBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_getNumberOfBytes">Arcadia_ByteArrayBuilder_getNumberOfBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_getSize">Arcadia_ByteArrayBuilder_getSize</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_insertBackBytes">Arcadia_ByteArrayBuilder_insertBackBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_insertBytes">Arcadia_ByteArrayBuilder_insertBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ByteArrayBuilder_insertFrontBytes">Arcadia_ByteArrayBuilder_insertFrontBytes</a></li>
-        <li>String</li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String">Arcadia_String</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromBoolean">Arcadia_String_createFromBoolean</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger16">Arcadia_String_createFromInteger16</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger32">Arcadia_String_createFromInteger32</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger64">Arcadia_String_createFromInteger64</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromInteger8">Arcadia_String_createFromInteger8</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural16">Arcadia_String_createFromNatural16</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural32">Arcadia_String_createFromNatural32</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural64">Arcadia_String_createFromNatural64</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromNatural8">Arcadia_String_createFromNatural8</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromReal32">Arcadia_String_createFromReal32</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromReal64">Arcadia_String_createFromReal64</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_createFromVoid">Arcadia_String_createFromVoid</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_create_pn">Arcadia_String_create_pn</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_create">Arcadia_String_create</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_endsWith_pn">Arcadia_String_endsWith_pn</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_startsWith_pn">Arcadia_String_startsWith_pn</a></li>
-
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_getNumberOfBytes">Arcadia_String_getNumberOfBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_getBytes">Arcadia_String_getBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_getByteAt">Arcadia_String_getByteAt</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_isEqualTo_pn">Arcadia_String_isEqualTo_pn</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toBoolean">Arcadia_String_toBoolean</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger16">Arcadia_String_toInteger16</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger32">Arcadia_String_toInteger32</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger64">Arcadia_String_toInteger64</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toInteger8">Arcadia_String_toInteger8</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural16">Arcadia_String_toNatural16</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural32">Arcadia_String_toNatural32</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural64">Arcadia_String_toNatural64</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toNatural8">Arcadia_String_toNatural8</a></li>
-
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toReal32">Arcadia_String_toReal32</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toReal64">Arcadia_String_toReal64</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_String_toVoid">Arcadia_String_toVoid</a></li>
-
-        <li>String Builder</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder">Arcadia_StringBuilder</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_create">Arcadia_StringBuilder_create</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertAt">Arcadia_StringBuilder_insertAt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertBack">Arcadia_StringBuilder_insertBack</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertFront">Arcadia_StringBuilder_insertFront</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_compareTo">Arcadia_StringBuilder_compareTo</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_clear">Arcadia_StringBuilder_clear</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_getNumberOfBytes">Arcadia_StringBuilder_getNumberOfBytes</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_getNumberOfCodePoints">Arcadia_StringBuilder_getNumberOfCodePoints</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_toUpperASCII">Arcadia_StringBuilder_toUpperASCII</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_toLowerASCII">Arcadia_StringBuilder_toLowerASCII</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_removeCodePointsAt">Arcadia_StringBuilder_removeCodePointsAt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_replaceCodePointsAt">Arcadia_StringBuilder_replaceCodePointsAt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_removeCodePointsFront">Arcadia_StringBuilder_removeCodePointsFront</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_removeCodePointsBack">Arcadia_StringBuilder_removeCodePointsBack</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_endsWith_pn">Arcadia_StringBuilder_endsWith_pn</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_startsWith_pn">Arcadia_StringBuilder_startsWith_pn</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertBackCodePoint">Arcadia_StringBuilder_insertBackCodePoint</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertBackCodePoints">Arcadia_StringBuilder_insertBackCodePoints</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertFrontCodePoint">Arcadia_StringBuilder_insertFrontCodePoint</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_insertFrontCodePoints">Arcadia_StringBuilder_insertFrontCodePoints</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_StringBuilder_getBytes">Arcadia_StringBuilder_getBytes</a></li>
-
-
-        <li>Numeric functions</li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ceil%2a">Arcadia_ceil*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_clamp%2a">Arcadia_clamp*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_cos%2a">Arcadia_cos*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_countLeadingZeroes%2a">Arcadia_countLeadingZeroes*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_countSignificandBits%2a">Arcadia_countSignificandBits*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_countTrailingZeroes%2a">Arcadia_countTrailingZeroes*</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_floor%2a">Arcadia_floor*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_sqrt%2a">Arcadia_sqrt*</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_hash%2a">Arcadia_hash*</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_maximum%2a">Arcadia_maximum*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_minimum%2a">Arcadia_minimum*</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_nextPowerOfTwoGreaterThan%2a">Arcadia_nextPowerOfTwoGreaterThan*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_nextPowerOfTwoGreaterThanOrEqualTo%2a">Arcadia_nextPowerOfTwoGreaterThanOrEqualTo*</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_quotientRemainder%2a">Arcadia_quotientRemainder*</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_safeAddFull%2a">Arcadia_safeAddFull*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_safeMultiply*">Arcadia_safeMultiply*</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_sin%2a">Arcadia_sin*</a></li>
-
-        <li>Unicode functions</li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_EncodeCodePointCallbackContext">Arcadia_Unicode_EncodeCodePointCallbackContext</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_EncodeCodePointCallbackFunction">Arcadia_Unicode_EncodeCodePointCallbackFunction</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_encodeCodePointsUTF8">Arcadia_Unicode_encodeCodePointsUTF8</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unicode_isUTF8">Arcadia_Unicode_isUTF8</a></li>
-
-        <li>Memory functions</li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_allocateUnmanaged">Arcadia_Memory_allocateUnmanaged</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_compare">Arcadia_Memory_compare</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_copy">Arcadia_Memory_copy</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_deallocateUnmanaged">Arcadia_Memory_deallocateUnmanaged</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_fill">Arcadia_Memory_fill</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Memory_reallocateUnmanaged">Arcadia_Memory_reallocateUnmanaged</a></li>
-
-        <li>Miscellaneous functions</li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_getNumberOfCores">Arcadia_getNumberOfCores</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_getPageSize">Arcadia_getPageSize</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_getTickCount">Arcadia_getTickCount</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC">Arcadia_Configuration_CompilerC</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC_Gcc">Arcadia_Configuration_CompilerC_Gcc</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC_Msvc">Arcadia_Configuration_CompilerC_Clang</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_CompilerC_Clang">Arcadia_Configuration_CompilerC_Msvc</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_Version_Major">Arcadia_Configuration_Version_Major</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_Version_Minor">Arcadia_Configuration_Version_Minor</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem">Arcadia_Configuration_OperatingSystem</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Cygwin">Arcadia_Configuration_OperatingSystem_Cygwin</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Ios">Arcadia_Configuration_OperatingSystem_Ios</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_IosEmulator">Arcadia_Configuration_OperatingSystem_IosEmulator</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Linux">Arcadia_Configuration_OperatingSystem_Linux</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Macos">Arcadia_Configuration_OperatingSystem_Macos</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Mingw">Arcadia_Configuration_OperatingSystem_Mingw</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Msys">Arcadia_Configuration_OperatingSystem_Msys</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Unix">Arcadia_Configuration_OperatingSystem_Unix</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_Windows">Arcadia_Configuration_OperatingSystem_Windows</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Configuration_OperatingSystem_IosEmulator">Arcadia_Configuration_OperatingSystem_IosEmulator</a></li>
-
-        <li>Annotations</li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Likely">Arcadia_Likely</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_NoReturn">Arcadia_NoReturn</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_ThreadLocal">Arcadia_ThreadLocal</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Ring1/#Arcadia_Unlikely">Arcadia_Unlikely</a></li>
-
-      </ul>
-    </nav>
-  </div>
+  
   </main>
   <footer>
   <div class="left-column">
     <div>
     <div>Website maintained by Michael Heilmann.</div>
-    <div>Last modified on 12 December 2026.</div>
+    <div>Last modified on 13 December 2026.</div>
     </div>
   </div>
   <div class="center-column">
