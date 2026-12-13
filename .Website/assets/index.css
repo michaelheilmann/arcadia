@@ -234,61 +234,6 @@ body.my-error-page-1, body.my-content-page-1 {
 
 /****************************************************/
 
-/* 2026 <index page> */
-body.my-index-page-1 {
-  & header {
-    flex-grow: 0;
-    display: flex;
-    flex-direction: row;
-    & div.center-column {
-      flex-grow: 1;
-    }
-    & div.right-column {
-      flex-grow:0;
-      display: flex;
-      flex-direction: column;
-      padding-right: 2rem;
-      padding-bottom: 2rem;
-      & nav {
-        margin-top: 2rem;
-        margin-bottom: 2rem;
-        margin-right: 2rem;
-      }
-    }
-  }
-  & main {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: row;
-
-    & div.left-column,
-    & div.right-column {
-      flex-grow: 0;
-      width: 24vw;
-    }
-    & div.center-column {
-      flex-grow: 1;
-      width: 52vw;
-    }
-  }
-}
-
-/* 2026 <subindex page> */
-body.my-subindex-page-1 {
-  & main {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: row;
-
-    & div.left-column,
-    & div.center-column,
-    & div.right-column {
-      flex-grow: 1;
-      width: 33vw;
-    }
-  }
-}
-
 /* 2026 <content page> <error page> */
 body.my-content-page-1,
 body.my-error-page-1 {
@@ -337,15 +282,6 @@ body.my-error-page-1 {
   }
 }
 
-body.my-index-page-1 main,
-body.my-subindex-page-1 main {
-  & > div {
-    column-gap: 2rem;
-    flex-direction: row;
-    justify-content: space-evenly;
-  }
-}
-
 /* Allow the shared footer to wrap instead of forcing a viewport-wide row. */
 body.my-index-page-1,
 body.my-content-page-1,
@@ -368,47 +304,6 @@ body.my-error-page-1 {
         width: auto;
         min-width: 0;
         overflow-wrap: anywhere;
-      }
-    }
-  }
-}
-
-/* Stack landing-page regions in document order on narrow viewports. */
-@media (max-width: 64rem) {
-  body.my-index-page-1 {
-    & > header,
-    & > main {
-      flex-direction: column;
-    }
-    & > header > .center-column:empty {
-      display: none;
-    }
-    & > header > .right-column {
-      padding: 0 1rem 1rem;
-      & nav {
-        margin: 0;
-      }
-    }
-    & > header > div,
-    & > main > div {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    & > main > div.left-column,
-    & > main > div.center-column,
-    & > main > div.right-column {
-      width: auto;
-      flex-grow: 0;
-    }
-    & > footer {
-      flex-direction: column;
-      gap: 1rem;
-      & > div.left-column,
-      & > div.center-column,
-      & > div.right-column {
-        min-width: 0;
-        padding-inline: 1rem;
-        align-items: flex-start;
       }
     }
   }
@@ -642,23 +537,68 @@ body.my-content-page-1 details.contents-panel {
   }
 }
 
-/* The following are used for index and subindex pages. */
+/* Shared landing-page layout, banner and navigation. */
+body.my-index-page-1 {
+  & > header {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding-inline: max(1rem, calc((100% - 74rem) / 2));
+  }
+  & > header > .banner {
+    flex-grow: 1;
+    padding: 1.5rem 0;
+    font-size: 1rem;
+  }
+  & > header > .banner h1 {
+    margin: 0;
+    font-size: var(--h1-font-size);
+    line-height: 1.2;
+  }
+  & > header nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+  }
+  & > main {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.45fr) minmax(0, 0.8fr);
+    align-items: stretch;
+    align-content: start;
+    gap: 1.5rem;
+    flex-grow: 1;
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: 2rem;
+  }
+  & a:hover {
+    text-decoration: underline;
+  }
+  & a:focus-visible {
+    outline: 3px solid var(--content-panel-focus);
+    outline-offset: 3px;
+  }
+  & > :is(header, footer) a:focus-visible {
+    outline-color: var(--header-link-color);
+  }
+}
 
-body.my-subindex-page-1 header {
-  background-color: var(--header-background-color);
-  display: flex;
+body.my-subindex-page-1 > header {
   flex-direction: column;
-  padding-right: 16px;
-  font-size: 1rem;
+  align-items: flex-start;
+  gap: 0;
 }
 
-body.my-subindex-page-1 header a {
-  text-decoration: none;
+body.my-subindex-page-1 > header > .breadcrumbs {
+  padding-top: 1rem;
 }
-
 
 body.my-index-page-1 header a,
-body.my-index-page-1 div.entries a,
 body.my-index-page-1 footer p,
 body.my-index-page-1 footer a,
 body.my-content-page-1 footer a,
@@ -667,47 +607,31 @@ body.my-error-page-1 footer a {
   font-size: var(--default-font-size);
 }
 
-body.my-index-page-1 div.entries {
-  display:flex;
-  flex-direction:column;
-}
-
-div.banner {
-  font-size: var(--h3-font-size);
-  flex-grow: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 2rem;
-}
-
-
-body.my-index-page-1 header div.right-column ul {
-  list-style: none;
-  display: flex;
-  flex-direction: row;
-  gap: 1rem;
-}
-
-body.my-index-page-1 header div.right-column ul li {
-  display: inline;
-}
-
-body.my-subindex-page-1 header div.navigation.breadcrumbs {
-  padding-top: 2rem;
-  padding-left: 2rem;
-}
-
 @media (max-width: 64rem) {
   body.my-index-page-1 {
-    & > header > .banner {
+    & > header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      padding-bottom: 1rem;
+      overflow-wrap: anywhere;
+    }
+    & > main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
       padding: 1rem;
     }
-    & > header > .right-column ul {
-      flex-wrap: wrap;
+    & > footer {
+      flex-direction: column;
+      gap: 1rem;
+      & > div.left-column,
+      & > div.center-column,
+      & > div.right-column {
+        min-width: 0;
+        padding-inline: 1rem;
+        align-items: flex-start;
+      }
     }
-  }
-  body.my-subindex-page-1 header div.navigation.breadcrumbs {
-    padding: 1rem 1rem 0;
   }
 }
 
@@ -717,48 +641,62 @@ div.topic div p a {
   text-decoration: none;
 }
 
-body.my-index-page-1 div.topic div.header {
-  font-size: var(--h6-font-size);
-}
+/* Landing topics use the same surface and border tokens as contents panels. */
+body.my-index-page-1 > main > .topic {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--content-panel-surface);
+  border: 1px solid var(--content-panel-border);
+  border-radius: 4px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 
-body.my-index-page-1 div.topic div.body {
-  font-size: var(--default-font-size);
-
-  padding-top: 1rem;
-  margin-top: 1rem;
-  border-top-style: solid;
-}
-
-body.my-index-page-1 div.topic:not(:first-child),
-body.my-subindex-page-1 div.topic:not(:first-child) {
-  border-left-style: solid;
-  border-left-width: 1px;
-}
-
-body.my-index-page-1 div.topic {
-  display: flex;
-  flex-direction: column;
-  background-color: rgb(250,250,250);
-  padding-left: 16px;
-  padding-right: 16px;
-  margin-top: 16px;
-  margin-bottom: 16px;
-  width: calc(100%/3);
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  justify-content: flex-start;
-}
-
-@media (max-width: 64rem) {
-  body.my-index-page-1 > main > div.topic {
-    box-sizing: border-box;
-    width: auto;
+  & > .header h2 {
+    font-size: var(--h5-font-size);
+    line-height: 1.35;
     margin: 0;
-    padding: 1rem;
+    font-weight: 650;
   }
-  body.my-index-page-1 > main > div.topic:not(:first-child) {
-    border-left: 0;
-    border-top: 1px solid;
+  & > .body {
+    font-size: 1rem;
+    border-top: 1px solid var(--content-panel-border);
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+  }
+  & p + p,
+  & ul + p {
+    margin-top: 0.85rem;
+  }
+  & ul {
+    padding-left: 1.2rem;
+    list-style-position: outside;
+  }
+  & li + li {
+    margin-top: 0.5rem;
+  }
+  & h3 {
+    font-size: 1.125rem;
+    margin: 1.25rem 0 0.5rem;
+  }
+  & h3:first-child {
+    margin-top: 0;
+  }
+  & .entries {
+    display: flex;
+    flex-direction: column;
+  }
+  & .entries a {
+    font-size: 1rem;
+    text-decoration: none;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--content-panel-border);
+  }
+  & .entries a:last-child {
+    border-bottom: 0;
+  }
+  & .entries a:hover {
+    text-decoration: underline;
   }
 }
 
@@ -784,26 +722,17 @@ div.news-item {
   margin-right: 2rem !important;
 }
 
-/* 2026 <index page> the landing page. */
-
-div.banner h1 {
-  margin: 0;
-  font-size: var(--h3-font-size);
-}
-
+/* Landing-page news teasers. */
 body.my-index-page-1 div.news-band {
-  flex-grow: 0;
-  display: flex;
-  flex-direction: column;
-  padding-left: 2rem;
-  padding-right: 2rem;
-  padding-bottom: 2rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 0 2rem 2rem;
 
   & > h2 {
-    margin: 2rem 0 1rem 0;
-    padding-top: 1rem;
-    border-top-style: solid;
-    border-top-width: 1px;
+    font-size: var(--h4-font-size);
+    margin: 0 0 0.75rem;
   }
 }
 
@@ -814,17 +743,15 @@ body.my-index-page-1 ul.news-latest {
 
   & > li {
     display: flex;
-    flex-direction: row;
     align-items: baseline;
-    margin-bottom: 0.5rem;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--content-panel-border);
   }
-
   & > li > a {
-    flex-grow: 0;
-    flex-basis: 10rem;
+    flex: 0 0 8rem;
     text-decoration: none;
   }
-
   & > li > span {
     flex-grow: 1;
   }
@@ -832,7 +759,7 @@ body.my-index-page-1 ul.news-latest {
 
 @media (max-width: 64rem) {
   body.my-index-page-1 div.news-band {
-    padding-inline: 1rem;
+    padding: 0 1rem 1rem;
     overflow-wrap: anywhere;
   }
   body.my-index-page-1 ul.news-latest > li {

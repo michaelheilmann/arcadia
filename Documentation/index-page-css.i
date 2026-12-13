@@ -1,20 +1,65 @@
-/* The following are used for index and subindex pages. */
+/* Shared landing-page layout, banner and navigation. */
+body.my-index-page-1 {
+  & > header {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding-inline: max(1rem, calc((100% - 74rem) / 2));
+  }
+  & > header > .banner {
+    flex-grow: 1;
+    padding: 1.5rem 0;
+    font-size: 1rem;
+  }
+  & > header > .banner h1 {
+    margin: 0;
+    font-size: var(--h1-font-size);
+    line-height: 1.2;
+  }
+  & > header nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+  }
+  & > main {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.45fr) minmax(0, 0.8fr);
+    align-items: stretch;
+    align-content: start;
+    gap: 1.5rem;
+    flex-grow: 1;
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: 2rem;
+  }
+  & a:hover {
+    text-decoration: underline;
+  }
+  & a:focus-visible {
+    outline: 3px solid var(--content-panel-focus);
+    outline-offset: 3px;
+  }
+  & > :is(header, footer) a:focus-visible {
+    outline-color: var(--header-link-color);
+  }
+}
 
-body.my-subindex-page-1 header {
-  background-color: var(--header-background-color);
-  display: flex;
+body.my-subindex-page-1 > header {
   flex-direction: column;
-  padding-right: 16px;
-  font-size: 1rem;
+  align-items: flex-start;
+  gap: 0;
 }
 
-body.my-subindex-page-1 header a {
-  text-decoration: none;
+body.my-subindex-page-1 > header > .breadcrumbs {
+  padding-top: 1rem;
 }
-
 
 body.my-index-page-1 header a,
-body.my-index-page-1 div.entries a,
 body.my-index-page-1 footer p,
 body.my-index-page-1 footer a,
 body.my-content-page-1 footer a,
@@ -23,46 +68,30 @@ body.my-error-page-1 footer a {
   font-size: var(--default-font-size);
 }
 
-body.my-index-page-1 div.entries {
-  display:flex;
-  flex-direction:column;
-}
-
-div.banner {
-  font-size: var(--h3-font-size);
-  flex-grow: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 2rem;
-}
-
-
-body.my-index-page-1 header div.right-column ul {
-  list-style: none;
-  display: flex;
-  flex-direction: row;
-  gap: 1rem;
-}
-
-body.my-index-page-1 header div.right-column ul li {
-  display: inline;
-}
-
-body.my-subindex-page-1 header div.navigation.breadcrumbs {
-  padding-top: 2rem;
-  padding-left: 2rem;
-}
-
 @@media (max-width: 64rem) {
   body.my-index-page-1 {
-    & > header > .banner {
+    & > header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      padding-bottom: 1rem;
+      overflow-wrap: anywhere;
+    }
+    & > main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
       padding: 1rem;
     }
-    & > header > .right-column ul {
-      flex-wrap: wrap;
+    & > footer {
+      flex-direction: column;
+      gap: 1rem;
+      & > div.left-column,
+      & > div.center-column,
+      & > div.right-column {
+        min-width: 0;
+        padding-inline: 1rem;
+        align-items: flex-start;
+      }
     }
-  }
-  body.my-subindex-page-1 header div.navigation.breadcrumbs {
-    padding: 1rem 1rem 0;
   }
 }
