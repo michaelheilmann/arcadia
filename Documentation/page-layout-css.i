@@ -89,61 +89,6 @@ body.my-error-page-1, body.my-content-page-1 {
 
 /****************************************************/
 
-/* 2026 <index page> */
-body.my-index-page-1 {
-  & header {
-    flex-grow: 0;
-    display: flex;
-    flex-direction: row;
-    & div.center-column {
-      flex-grow: 1;
-    }
-    & div.right-column {
-      flex-grow:0;
-      display: flex;
-      flex-direction: column;
-      padding-right: 2rem;
-      padding-bottom: 2rem;
-      & nav {
-        margin-top: 2rem;
-        margin-bottom: 2rem;
-        margin-right: 2rem;
-      }
-    }
-  }
-  & main {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: row;
-
-    & div.left-column,
-    & div.right-column {
-      flex-grow: 0;
-      width: 24vw;
-    }
-    & div.center-column {
-      flex-grow: 1;
-      width: 52vw;
-    }
-  }
-}
-
-/* 2026 <subindex page> */
-body.my-subindex-page-1 {
-  & main {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: row;
-
-    & div.left-column,
-    & div.center-column,
-    & div.right-column {
-      flex-grow: 1;
-      width: 33vw;
-    }
-  }
-}
-
 /* 2026 <content page> <error page> */
 body.my-content-page-1,
 body.my-error-page-1 {
@@ -192,15 +137,6 @@ body.my-error-page-1 {
   }
 }
 
-body.my-index-page-1 main,
-body.my-subindex-page-1 main {
-  & > div {
-    column-gap: 2rem;
-    flex-direction: row;
-    justify-content: space-evenly;
-  }
-}
-
 /* Allow the shared footer to wrap instead of forcing a viewport-wide row. */
 body.my-index-page-1,
 body.my-content-page-1,
@@ -223,47 +159,6 @@ body.my-error-page-1 {
         width: auto;
         min-width: 0;
         overflow-wrap: anywhere;
-      }
-    }
-  }
-}
-
-/* Stack landing-page regions in document order on narrow viewports. */
-@@media (max-width: 64rem) {
-  body.my-index-page-1 {
-    & > header,
-    & > main {
-      flex-direction: column;
-    }
-    & > header > .center-column:empty {
-      display: none;
-    }
-    & > header > .right-column {
-      padding: 0 1rem 1rem;
-      & nav {
-        margin: 0;
-      }
-    }
-    & > header > div,
-    & > main > div {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    & > main > div.left-column,
-    & > main > div.center-column,
-    & > main > div.right-column {
-      width: auto;
-      flex-grow: 0;
-    }
-    & > footer {
-      flex-direction: column;
-      gap: 1rem;
-      & > div.left-column,
-      & > div.center-column,
-      & > div.right-column {
-        min-width: 0;
-        padding-inline: 1rem;
-        align-items: flex-start;
       }
     }
   }
