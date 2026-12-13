@@ -52,31 +52,16 @@
 /* Approved specification-family components. Page migrations own the opt-in marker
  * and semantic markup; unrelated shared-style consumers keep the legacy shell. */
 body.my-content-page-1.specification {
-  --specification-width: 78rem;
-  --specification-navigation-width: 17rem;
-  --specification-surface: #f5f7f8;
-  --specification-border: #ccd4da;
+  --specification-surface: var(--content-panel-surface);
+  --specification-border: var(--content-panel-border);
   --specification-divider: #d8e1e2;
-  --specification-focus: #875100;
+  --specification-focus: var(--content-panel-focus);
 
   min-width: 0;
   width: 100%;
   height: auto;
   line-height: 1.65;
 
-  & main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--specification-navigation-width);
-    gap: 3rem;
-    max-width: var(--specification-width);
-    margin-inline: auto;
-    padding: 2rem;
-    box-sizing: border-box;
-    width: 100%;
-  }
-  & main > .left-column { display: none; }
-  & main > .center-column { grid-column: 1; grid-row: 1; min-width: 0; width: auto; }
-  & main > .right-column { grid-column: 2; grid-row: 1; min-width: 0; width: auto; }
 
   & h1 { font-size: clamp(2rem, 3.5vw, 2.75rem); line-height: 1.2; margin: 0 0 1.5rem; }
   & h2 { font-size: 1.6rem; line-height: 1.3; margin: 2.5rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--specification-divider); }
@@ -119,12 +104,6 @@ body.my-content-page-1.specification {
   & .specification-scroll-hint { display: block; font-size: 0.875rem; font-weight: normal; color: #465a65; }
   & table.syntax-directed-translation td:nth-child(2) { width: auto; text-align: left; }
 
-  & main > .right-column nav { padding: 0; }
-  & .specification-contents { border: 1px solid var(--specification-border); border-radius: 4px; padding: 1rem; background: var(--specification-surface); }
-  & .specification-contents summary { cursor: pointer; font-weight: bold; }
-  & .specification-contents nav ul { list-style: none; margin: 1rem 0 0; padding: 0; }
-  & .specification-contents nav ul > li { margin: 0 0 0.5rem; }
-  & .specification-contents nav ul ul { padding-left: 1rem; }
   & nav a { text-decoration: none; }
   & nav a:hover { text-decoration: underline; }
   & :focus-visible { outline: 3px solid var(--specification-focus); outline-offset: 3px; }
@@ -133,9 +112,3 @@ body.my-content-page-1.specification {
   & footer { flex-wrap: wrap; }
 }
 
-@@media (max-width: 70rem) {
-  body.my-content-page-1.specification {
-    & main { display: flex; flex-direction: column; gap: 1.5rem; padding: 1rem; }
-    & main > .right-column, & main > .center-column { width: 100%; }
-  }
-}

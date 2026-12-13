@@ -58,52 +58,26 @@
     </div>
     <a class="contents-jump" href="#page-contents">On this page</a>
 <script>
-  // Move the existing navigation, rather than duplicate its links or IDs.
-  // Without scripting, the original sidebar and jump link remain usable.
+  // Keep the native disclosure open without scripting. Both page families
+  // use the same source order, layout breakpoint and responsive state.
   document.addEventListener("DOMContentLoaded", function () {
-    const nav = document.getElementById("page-contents");
+    const panel = document.querySelector("body.my-content-page-1 > main > .right-column > .contents-panel");
     const jump = document.querySelector("body > header > .contents-jump");
-    if (!nav || !jump) {
+    if (!panel) {
       return;
     }
-    const sidebar = nav.parentElement;
-    const main = sidebar.parentElement;
-    const center = main.querySelector(":scope > .center-column");
-    if (!center) {
-      return;
-    }
-    const narrow = window.matchMedia("(max-width: 64rem)");
-    const panel = document.createElement("details");
-    panel.className = "contents-panel";
-    const summary = document.createElement("summary");
-    summary.textContent = "On this page";
-    panel.append(summary);
+    const summary = panel.querySelector(":scope > summary");
+    const narrow = window.matchMedia("(max-width: 70rem)");
 
     function updateContentsLayout() {
       const active = document.activeElement;
-      if (narrow.matches) {
-        if (panel.parentElement !== main) {
-          panel.open = nav.contains(active);
-          main.insertBefore(panel, center);
-          panel.append(nav);
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === jump) {
-            summary.focus({preventScroll: true});
-          }
-        }
+      const focused = panel.contains(active);
+      panel.open = !narrow.matches || (focused && active !== summary);
+      if (jump) {
         jump.hidden = true;
-      } else {
-        if (panel.parentElement === main) {
-          sidebar.append(nav);
-          panel.remove();
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === summary) {
-            nav.focus({preventScroll: true});
-          }
+        if (active === jump) {
+          summary.focus({preventScroll: true});
         }
-        jump.hidden = false;
       }
     }
 
@@ -115,6 +89,43 @@
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    <details class="contents-panel" open>
+  <summary>On this page</summary>
+  <nav id="page-contents" aria-label="On this page" tabindex="-1">
+
+      <ul style="list-style: none">
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer">Arcadia_Media_PixelBuffer</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_create">Arcadia_Media_PixelBuffer_create</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getHeight">Arcadia_Media_PixelBuffer_getHeight</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getLinePadding">Arcadia_Media_PixelBuffer_getLinePadding</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getNumberOfColumns">Arcadia_Media_PixelBuffer_getNumberOfColumns</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getNumberOfRows">Arcadia_Media_PixelBuffer_getNumberOfRows</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getLineStride">Arcadia_Media_PixelBuffer_getLineStride</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getPixelFormat">Arcadia_Media_PixelBuffer_getPixelFormat</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getWidth">Arcadia_Media_PixelBuffer_getWidth</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelFormat">Arcadia_Media_PixelFormat</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelFormat_getNumberOfComponents">Arcadia_Media_PixelFormat_getNumberOfComponents</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelFormat_getNumberOfBytes">Arcadia_Media_PixelFormat_getNumberOfBytes</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer">Arcadia_Media_SampleBuffer</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_create">Arcadia_Media_SampleBuffer_create</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_getLength">Arcadia_Media_SampleBuffer_getLength</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_getSampleFormat">Arcadia_Media_SampleBuffer_getSampleFormat</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_getSampleRate">Arcadia_Media_SampleBuffer_getSampleRate</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleFormat">Arcadia_Media_SampleFormat</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleFormat_getNumberOfBytes">Arcadia_Media_SampleFormat_getNumberOfBytes</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_VertexElementDescriptor">Arcadia_Media_VertexElementDescriptor</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_VertexElementSemantics">Arcadia_Media_VertexElementSemantics</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_VertexElementSyntactics">Arcadia_Media_VertexElementSyntactics</a></li>
+      </ul>
+      </nav>
+</details>
+
+  </div>
   <div class="center-column">
   <h1>Michael Heilmann's Arcadia Media</h1>
   <p>
@@ -1353,45 +1364,14 @@ An enumeration of vertex element syntactics.
 
 
   </div>
-  <div class="right-column">
-    <nav id="page-contents" aria-label="On this page" tabindex="-1">
-      <ul style="list-style: none">
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer">Arcadia_Media_PixelBuffer</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_create">Arcadia_Media_PixelBuffer_create</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getHeight">Arcadia_Media_PixelBuffer_getHeight</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getLinePadding">Arcadia_Media_PixelBuffer_getLinePadding</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getNumberOfColumns">Arcadia_Media_PixelBuffer_getNumberOfColumns</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getNumberOfRows">Arcadia_Media_PixelBuffer_getNumberOfRows</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getLineStride">Arcadia_Media_PixelBuffer_getLineStride</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getPixelFormat">Arcadia_Media_PixelBuffer_getPixelFormat</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelBuffer_getWidth">Arcadia_Media_PixelBuffer_getWidth</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelFormat">Arcadia_Media_PixelFormat</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelFormat_getNumberOfComponents">Arcadia_Media_PixelFormat_getNumberOfComponents</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_PixelFormat_getNumberOfBytes">Arcadia_Media_PixelFormat_getNumberOfBytes</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer">Arcadia_Media_SampleBuffer</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_create">Arcadia_Media_SampleBuffer_create</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_getLength">Arcadia_Media_SampleBuffer_getLength</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_getSampleFormat">Arcadia_Media_SampleBuffer_getSampleFormat</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleBuffer_getSampleRate">Arcadia_Media_SampleBuffer_getSampleRate</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleFormat">Arcadia_Media_SampleFormat</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_SampleFormat_getNumberOfBytes">Arcadia_Media_SampleFormat_getNumberOfBytes</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_VertexElementDescriptor">Arcadia_Media_VertexElementDescriptor</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_VertexElementSemantics">Arcadia_Media_VertexElementSemantics</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Media/#Arcadia_Media_VertexElementSyntactics">Arcadia_Media_VertexElementSyntactics</a></li>
-      </ul>
-    </nav>
-  </div>
+  
   </main>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 12 December 2026.</div>
+      <div>Last modified on 13 December 2026.</div>
     </div>
   </footer>
   </body>

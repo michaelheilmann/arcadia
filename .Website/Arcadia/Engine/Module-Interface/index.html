@@ -58,52 +58,26 @@
     </div>
     <a class="contents-jump" href="#page-contents">On this page</a>
 <script>
-  // Move the existing navigation, rather than duplicate its links or IDs.
-  // Without scripting, the original sidebar and jump link remain usable.
+  // Keep the native disclosure open without scripting. Both page families
+  // use the same source order, layout breakpoint and responsive state.
   document.addEventListener("DOMContentLoaded", function () {
-    const nav = document.getElementById("page-contents");
+    const panel = document.querySelector("body.my-content-page-1 > main > .right-column > .contents-panel");
     const jump = document.querySelector("body > header > .contents-jump");
-    if (!nav || !jump) {
+    if (!panel) {
       return;
     }
-    const sidebar = nav.parentElement;
-    const main = sidebar.parentElement;
-    const center = main.querySelector(":scope > .center-column");
-    if (!center) {
-      return;
-    }
-    const narrow = window.matchMedia("(max-width: 64rem)");
-    const panel = document.createElement("details");
-    panel.className = "contents-panel";
-    const summary = document.createElement("summary");
-    summary.textContent = "On this page";
-    panel.append(summary);
+    const summary = panel.querySelector(":scope > summary");
+    const narrow = window.matchMedia("(max-width: 70rem)");
 
     function updateContentsLayout() {
       const active = document.activeElement;
-      if (narrow.matches) {
-        if (panel.parentElement !== main) {
-          panel.open = nav.contains(active);
-          main.insertBefore(panel, center);
-          panel.append(nav);
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === jump) {
-            summary.focus({preventScroll: true});
-          }
-        }
+      const focused = panel.contains(active);
+      panel.open = !narrow.matches || (focused && active !== summary);
+      if (jump) {
         jump.hidden = true;
-      } else {
-        if (panel.parentElement === main) {
-          sidebar.append(nav);
-          panel.remove();
-          if (nav.contains(active)) {
-            active.focus({preventScroll: true});
-          } else if (active === summary) {
-            nav.focus({preventScroll: true});
-          }
+        if (active === jump) {
+          summary.focus({preventScroll: true});
         }
-        jump.hidden = false;
       }
     }
 
@@ -115,6 +89,66 @@
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    <details class="contents-panel" open>
+  <summary>On this page</summary>
+  <nav id="page-contents" aria-label="On this page" tabindex="-1">
+
+      <ul style="list-style: none">
+        <li><a href="#Arcadia_Engine_UI_TextInputNode">[MIL] Arcadia.Engine.UI.TextInputNode</a></li>
+        <li><a href="#Arcadia_Engine_UI_TextEditState">[MIL] Arcadia.Engine.UI.TextEditState</a></li>
+        <li><a href="#Arcadia_Engine_UI_NumericEditState">[MIL] Arcadia.Engine.UI.NumericEditState</a></li>
+        <li><a href="#editable-input-notifications">Editable input notifications</a></li>
+        <li><a href="#editable-input-slider">Slider synchronization</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Event">[MIL] Arcadia.Engine.Event</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKey">[MIL] Arcadia.Engine.Input.KeyboardKey</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyAction">[MIL] Arcadia.Engine.Input.KeyboardKeyAction</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent_constructor">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent.constructor</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent_getAction">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent.getAction</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent_getKey">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent.getKey</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MouseButtonAction">[MIL] Arcadia.Engine.Input.MouseButtonAction</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MouseButtonEvent">[MIL] Arcadia.Engine.Input.MouseButtonEvent</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MouseButtonEvent_constructor">[MIL] Arcadia.Engine.Input.MouseButtonEvent.constructor</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MousePointerAction">[MIL] Arcadia.Engine.Input.MousePointerAction</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MousePointerEvent">[MIL] Arcadia.Engine.Input.MousePointerEvent</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MousePointerEvent_constructor">[MIL] Arcadia.Engine.Input.MousePointerEvent.constructor</a></li>
+
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_ApplicationEvent">[MIL] Arcadia.Visuals.ApplicationEvent</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.ApplicationEvent.construct">[MIL] Arcadia.Visuals.ApplicationEvent.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_ApplicationQuitRequestedEvent">[MIL] Arcadia.Visuals.ApplicationQuitRequestedEvent</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.ApplicationQuitRequestedEvent.construct">[MIL] Arcadia.Visuals.ApplicationQuitRequestedEvent.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasEvent">[MIL] Arcadia.Visuals.CanvasEvent</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasEvent.construct">[MIL] Arcadia.Visuals.CanvasEvent.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasActivationStateChangedEvent">[MIL] Arcadia.Visuals.CanvasActivationStateChangedEvent</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasActivationStateChangedEvent.construct">[MIL] Arcadia.Visuals.CanvasActivationStateChangedEvent.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasDPIChangedEvent">[MIL] Arcadia.Visuals.CanvasDPIChangedEvent</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasDPIChangedEvent.construct">[MIL] Arcadia.Visuals.CanvasDPIChangedEvent.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasSizeChangedEvent">[MIL] ArcadiaVisuals.CanvasSizeChangedEvent</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasSizeChangedEvent.construct">[MIL] Arcadia.Visuals.CanvasSizeChangedEvent.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_CullMode">Arcadia_Engine_Visuals_CullMode</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_DepthCompareFunction">Arcadia_Engine_Visuals_DepthCompareFunction</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_FillMode">[MIL] Arcadia.Engine.Visuals.FillMode</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_TextureAddressMode">Arcadia_Engine_Visuals_TextureAddressMode</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_TextureFilter">Arcadia_Engine_Visuals_TextureFilter</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_VertexElementSemantics">Arcadia_Engine_Visuals_VertexElementSemantics</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_VertexElementSyntactics">Arcadia_Engine_Visuals_VertexElementSyntactics</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_WindingMode">Arcadia_Engine_Visuals_WindingMode</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowClosed">[MIL] Arcadia.Visuals.WindowClosed</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowClosed_construct">[MIL] Arcadia.Visuals.WindowClosed.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowPositionChanged">[MIL] Arcadia.Visuals.WindowPositionChanged</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowPositionChanged_construct">[MIL] Arcadia.Visuals.WindowPositionChanged.construct</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowSizeChanged">[MIL] Arcadia.Visuals.WindowSizeChanged</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowSizeChanged.construct">[MIL] Arcadia.Visuals.WindowSizeChanged.construct</a></li>
+      </ul>
+      </nav>
+</details>
+
+  </div>
   <div class="center-column">
   <h1>Michael Heilmann's Arcadia Engine Module Interface</h1>
   <p>
@@ -2216,68 +2250,14 @@ suppression. Do not connect draft changes to the slider.</p>
 </section>
 
   </div>
-  <div class="right-column">
-    <nav id="page-contents" aria-label="On this page" tabindex="-1">
-      <ul style="list-style: none">
-        <li><a href="#Arcadia_Engine_UI_TextInputNode">[MIL] Arcadia.Engine.UI.TextInputNode</a></li>
-        <li><a href="#Arcadia_Engine_UI_TextEditState">[MIL] Arcadia.Engine.UI.TextEditState</a></li>
-        <li><a href="#Arcadia_Engine_UI_NumericEditState">[MIL] Arcadia.Engine.UI.NumericEditState</a></li>
-        <li><a href="#editable-input-notifications">Editable input notifications</a></li>
-        <li><a href="#editable-input-slider">Slider synchronization</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Event">[MIL] Arcadia.Engine.Event</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKey">[MIL] Arcadia.Engine.Input.KeyboardKey</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyAction">[MIL] Arcadia.Engine.Input.KeyboardKeyAction</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent_constructor">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent.constructor</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent_getAction">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent.getAction</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_KeyboardKeyEvent_getKey">[MIL] Arcadia.Engine.Input.KeyboardKeyEvent.getKey</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MouseButtonAction">[MIL] Arcadia.Engine.Input.MouseButtonAction</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MouseButtonEvent">[MIL] Arcadia.Engine.Input.MouseButtonEvent</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MouseButtonEvent_constructor">[MIL] Arcadia.Engine.Input.MouseButtonEvent.constructor</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MousePointerAction">[MIL] Arcadia.Engine.Input.MousePointerAction</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MousePointerEvent">[MIL] Arcadia.Engine.Input.MousePointerEvent</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Input_MousePointerEvent_constructor">[MIL] Arcadia.Engine.Input.MousePointerEvent.constructor</a></li>
-
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_ApplicationEvent">[MIL] Arcadia.Visuals.ApplicationEvent</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.ApplicationEvent.construct">[MIL] Arcadia.Visuals.ApplicationEvent.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_ApplicationQuitRequestedEvent">[MIL] Arcadia.Visuals.ApplicationQuitRequestedEvent</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.ApplicationQuitRequestedEvent.construct">[MIL] Arcadia.Visuals.ApplicationQuitRequestedEvent.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasEvent">[MIL] Arcadia.Visuals.CanvasEvent</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasEvent.construct">[MIL] Arcadia.Visuals.CanvasEvent.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasActivationStateChangedEvent">[MIL] Arcadia.Visuals.CanvasActivationStateChangedEvent</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasActivationStateChangedEvent.construct">[MIL] Arcadia.Visuals.CanvasActivationStateChangedEvent.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasDPIChangedEvent">[MIL] Arcadia.Visuals.CanvasDPIChangedEvent</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasDPIChangedEvent.construct">[MIL] Arcadia.Visuals.CanvasDPIChangedEvent.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_CanvasSizeChangedEvent">[MIL] ArcadiaVisuals.CanvasSizeChangedEvent</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia.Visuals.CanvasSizeChangedEvent.construct">[MIL] Arcadia.Visuals.CanvasSizeChangedEvent.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_CullMode">Arcadia_Engine_Visuals_CullMode</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_DepthCompareFunction">Arcadia_Engine_Visuals_DepthCompareFunction</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_FillMode">[MIL] Arcadia.Engine.Visuals.FillMode</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_TextureAddressMode">Arcadia_Engine_Visuals_TextureAddressMode</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_TextureFilter">Arcadia_Engine_Visuals_TextureFilter</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_VertexElementSemantics">Arcadia_Engine_Visuals_VertexElementSemantics</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_VertexElementSyntactics">Arcadia_Engine_Visuals_VertexElementSyntactics</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Engine_Visuals_WindingMode">Arcadia_Engine_Visuals_WindingMode</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowClosed">[MIL] Arcadia.Visuals.WindowClosed</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowClosed_construct">[MIL] Arcadia.Visuals.WindowClosed.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowPositionChanged">[MIL] Arcadia.Visuals.WindowPositionChanged</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowPositionChanged_construct">[MIL] Arcadia.Visuals.WindowPositionChanged.construct</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowSizeChanged">[MIL] Arcadia.Visuals.WindowSizeChanged</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Engine/Module-Interface/#Arcadia_Visuals_WindowSizeChanged.construct">[MIL] Arcadia.Visuals.WindowSizeChanged.construct</a></li>
-      </ul>
-    </nav>
-  </div>
+  
   </main>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 12 December 2026.</div>
+      <div>Last modified on 13 December 2026.</div>
     </div>
   </footer>
   </body>
