@@ -8,12 +8,6 @@ to inspect an entry before opening it or descending into it. This tests the fina
 without following it, but does not eliminate races between inspection and subsequent access.
 On Windows, this operation identifies any reparse point, including junctions, rather than only symbolic links.
 </p>
-<p>
-For safe directory traversal, use <a href="#Arcadia_FileSystem_isSymbolicLink"><code>Arcadia_FileSystem_isSymbolicLink</code></a>
-to inspect an entry before opening it or descending into it. This tests the final path component
-without following it, but does not eliminate races between inspection and subsequent access.
-On Windows, this operation identifies any reparse point, including junctions, rather than only symbolic links.
-</p>
 </section>
 
 @{include("FileSystem/FileSystem/createDirectoryIterator.i")}
@@ -27,17 +21,12 @@ On Windows, this operation identifies any reparse point, including junctions, ra
 @{include("FileSystem/FileSystem/getConfigurationDirectory.i")}
 @{include("FileSystem/FileSystem/getFileContents.i")}
 @{include("FileSystem/FileSystem/getFileType.i")}
-@{include("FileSystem/FileSystem/getFileType.i")}
 @{include("FileSystem/FileSystem/getOrCreate.i")}
 @{include("FileSystem/FileSystem/getSaveDirectory.i")}
 @{include("FileSystem/FileSystem/getWorkingDirectory.i")}
 
 @{include("FileSystem/FileSystem/isSymbolicLink.i")}
 
-@{include("FileSystem/FileSystem/isSymbolicLink.i")}
-
 @{include("FileSystem/FileSystem/regularFileExists.i")}
 
 @{include("FileSystem/FileSystem/setFileContents.i")}
-
-
