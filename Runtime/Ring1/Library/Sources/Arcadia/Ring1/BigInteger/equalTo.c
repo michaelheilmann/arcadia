@@ -18,6 +18,7 @@
 #include "Arcadia/Ring1/BigInteger/equalTo.h"
 
 #include "Arcadia/Ring1/Include.h"
+#include "Arcadia/Ring1/Numerics/RealValueSemantics.h"
 
 // Compare the normalized magnitude without allocating a temporary BigInteger.
 static Arcadia_BooleanValue
@@ -157,4 +158,58 @@ Arcadia_BigInteger_isEqualToSize
   )
 {
   return Arcadia_BigInteger_isEqualToNatural64(thread, self, (Arcadia_Natural64Value)other);
+}
+
+static Arcadia_BooleanValue
+equalToRealBits
+  (
+    Arcadia_BigInteger const* self,
+    Arcadia_Natural64Value bits
+  )
+{
+  Arcadia_BooleanValue negative;
+  Arcadia_Natural64Value magnitude;
+  if (_Arcadia_realTryExtractIntegerMagnitude(bits, &negative, &magnitude)) {
+    return equalToMagnitude(self, magnitude ? (negative ? -1 : 1) : 0, magnitude);
+  }
+  _Arcadia_LargeRealInteger integer;
+  if (!_Arcadia_realTryExtractLargeInteger(bits, &integer)) {
+    return Arcadia_BooleanValue_False;
+  }
+  if (self->sign != (integer.negative ? -1 : 1) || self->numberOfLimps != integer.count) {
+    return Arcadia_BooleanValue_False;
+  }
+  for (Arcadia_SizeValue i = 0; i < integer.count; ++i) {
+  #if Arcadia_Configuration_BigInteger_LimpOrder == Arcadia_Configuration_BigInteger_LimpOrder_LittleEndian
+    Arcadia_BigInteger_Limp actual = self->limps[i];
+  #else
+    Arcadia_BigInteger_Limp actual = self->limps[integer.count - 1 - i];
+  #endif
+    if (actual != _Arcadia_largeRealIntegerGetLimp(&integer, i)) {
+      return Arcadia_BooleanValue_False;
+    }
+  }
+  return Arcadia_BooleanValue_True;
+}
+
+Arcadia_BooleanValue
+Arcadia_BigInteger_isEqualToReal32
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_Real32Value other
+  )
+{
+  return equalToRealBits(self, _Arcadia_real32CanonicalBits(thread, other));
+}
+
+Arcadia_BooleanValue
+Arcadia_BigInteger_isEqualToReal64
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_Real64Value other
+  )
+{
+  return equalToRealBits(self, _Arcadia_real64CanonicalBits(thread, other));
 }

@@ -22,6 +22,7 @@
 #endif
 
 #include "Arcadia/Ring1/Include.h"
+#include "Arcadia/Ring1/Numerics/IntegerHash.h"
 
 static inline Arcadia_BooleanValue
 _Arcadia_real32IsNaN
@@ -146,6 +147,56 @@ _Arcadia_realTryExtractIntegerMagnitude
   return Arcadia_BooleanValue_True;
 }
 
+// Large finite binary64 integers have a 53-bit significand shifted left.
+// The highest occupied bit is the unbiased exponent, so the normalized
+// sequence length is known without scanning or allocating any limps.
+typedef struct _Arcadia_LargeRealInteger {
+  Arcadia_Natural64Value significand;
+  int shift;
+  Arcadia_SizeValue count;
+  Arcadia_BooleanValue negative;
+} _Arcadia_LargeRealInteger;
+
+static inline Arcadia_BooleanValue
+_Arcadia_realTryExtractLargeInteger
+  (
+    Arcadia_Natural64Value bits,
+    _Arcadia_LargeRealInteger* integer
+  )
+{
+  int exponent = (int)((bits & Arcadia_Real64Value_ExponentBitsMask) >> Arcadia_Real64Value_ExponentBitsShift)
+               - Arcadia_Real64Value_ExponentBias;
+  // 1024 denotes NaN or infinity. All finite values with exponent >= 64
+  // are integral because the significand has only 53 bits.
+  if (exponent < 64 || exponent >= 1024) {
+    return Arcadia_BooleanValue_False;
+  }
+  integer->significand = (bits & Arcadia_Real64Value_SignificandBitsMask) | (UINT64_C(1) << 52);
+  integer->shift = exponent - 52;
+  integer->count = (Arcadia_SizeValue)exponent / Arcadia_BigInteger_BitsPerLimp + 1;
+  integer->negative = (bits & Arcadia_Real64Value_SignBitsMask) != 0;
+  return Arcadia_BooleanValue_True;
+}
+
+// index is counted from the least significant limp, independent of storage order.
+// Guard every shift before evaluating it; narrowing selects the requested bits.
+static inline Arcadia_BigInteger_Limp
+_Arcadia_largeRealIntegerGetLimp
+  (
+    _Arcadia_LargeRealInteger const* integer,
+    Arcadia_SizeValue index
+  )
+{
+  int offset = (int)(index * Arcadia_BigInteger_BitsPerLimp) - integer->shift;
+  if (offset >= 64 || offset <= -(int)Arcadia_BigInteger_BitsPerLimp) {
+    return 0;
+  }
+  if (offset >= 0) {
+    return (Arcadia_BigInteger_Limp)(integer->significand >> offset);
+  }
+  return (Arcadia_BigInteger_Limp)(integer->significand << -offset);
+}
+
 static inline Arcadia_BooleanValue
 _Arcadia_realBitsEqualInteger
   (
@@ -202,6 +253,8 @@ _Arcadia_real32EqualInteger
         return (Arcadia_Real64Value)real == (Arcadia_Real64Value)Arcadia_Value_getSizeValue(integer);
       }
       return _Arcadia_realBitsEqualInteger(_Arcadia_real32CanonicalBits(thread, real), Arcadia_BooleanValue_False, Arcadia_Value_getSizeValue(integer));
+    case Arcadia_ValueTag_BigInteger:
+      return Arcadia_BigInteger_isEqualToReal32(thread, Arcadia_Value_getBigIntegerValue(integer), real);
     default: return Arcadia_BooleanValue_False;
   }
 }
@@ -233,6 +286,8 @@ _Arcadia_real64EqualInteger
         return (Arcadia_Real64Value)real == (Arcadia_Real64Value)Arcadia_Value_getSizeValue(integer);
       }
       return _Arcadia_realBitsEqualInteger(_Arcadia_real64CanonicalBits(thread, real), Arcadia_BooleanValue_False, Arcadia_Value_getSizeValue(integer));
+    case Arcadia_ValueTag_BigInteger:
+      return Arcadia_BigInteger_isEqualToReal64(thread, Arcadia_Value_getBigIntegerValue(integer), real);
     default: return Arcadia_BooleanValue_False;
   }
 }
@@ -248,6 +303,14 @@ _Arcadia_realHash
   if (_Arcadia_realTryExtractIntegerMagnitude(bits, &negative, &magnitude)) {
     Arcadia_SizeValue hash = (Arcadia_SizeValue)magnitude;
     return negative ? (Arcadia_SizeValue)0 - hash : hash;
+  }
+  _Arcadia_LargeRealInteger integer;
+  if (_Arcadia_realTryExtractLargeInteger(bits, &integer)) {
+    Arcadia_Natural64Value hash = 0;
+    for (Arcadia_SizeValue i = integer.count; i > 0; --i) {
+      hash = _Arcadia_integerHashMixLimp(hash, _Arcadia_largeRealIntegerGetLimp(&integer, i - 1));
+    }
+    return _Arcadia_integerHashFinish(hash, Arcadia_BooleanValue_True, integer.negative);
   }
   // MurmurHash3 64-bit finalizer; fold both halves on 32-bit targets.
   bits ^= bits >> 33;

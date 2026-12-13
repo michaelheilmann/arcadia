@@ -806,6 +806,130 @@ runFixedIntegerEquality
   return Arcadia_Tests_safeExecute(&testFixedIntegerEquality) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static Arcadia_Value
+mixedReal32FromBits
+  (
+    Arcadia_Natural32Value bits
+  )
+{
+  Arcadia_Value value = Arcadia_Value_makeReal32Value(0);
+  memcpy(&value.real32Value, &bits, sizeof(bits));
+  return value;
+}
+
+static Arcadia_Value
+mixedReal64FromBits
+  (
+    Arcadia_Natural64Value bits
+  )
+{
+  Arcadia_Value value = Arcadia_Value_makeReal64Value(0);
+  memcpy(&value.real64Value, &bits, sizeof(bits));
+  return value;
+}
+
+static void
+checkBigRealPair
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Value* big,
+    Arcadia_Value real,
+    Arcadia_BooleanValue equal
+  )
+{
+  checkMixedIntegerPair(thread, big, &real, equal);
+  checkMixedIntegerPair(thread, &real, big, equal);
+  Arcadia_BigInteger* self = Arcadia_Value_getBigIntegerValue(big);
+  if (Arcadia_Value_isReal32Value(&real)) {
+    Arcadia_Tests_assertTrue(thread, Arcadia_BigInteger_isEqualToReal32(thread, self, real.real32Value) == equal);
+    Arcadia_Tests_assertTrue(thread, Arcadia_BigInteger_notEqualToReal32(thread, self, real.real32Value) == !equal);
+  } else {
+    Arcadia_Tests_assertTrue(thread, Arcadia_BigInteger_isEqualToReal64(thread, self, real.real64Value) == equal);
+    Arcadia_Tests_assertTrue(thread, Arcadia_BigInteger_notEqualToReal64(thread, self, real.real64Value) == !equal);
+  }
+}
+
+static void
+testRealEquality
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_BigInteger* big = Arcadia_BigInteger_create(thread);
+  Arcadia_ValueStack_pushBigIntegerValue(thread, big);
+  Arcadia_Value value = Arcadia_Value_makeBigIntegerValue(big);
+  Arcadia_BigInteger_setNatural64(thread, big, 0);
+  checkBigRealPair(thread, &value, mixedReal32FromBits(UINT32_C(0x80000000)), true);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x8000000000000000)), true);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal32Value(0.0f), true);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal64Value(0.0), true);
+  checkBigRealPair(thread, &value, mixedReal32FromBits(UINT32_C(1)), false);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(1)), false);
+  Arcadia_BigInteger_setInteger64(thread, big, -42);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal32Value(-42.0f), true);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal64Value(-42.0), true);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal64Value(-42.5), false);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal32Value(42.0f), false);
+  Arcadia_BigInteger_setNatural64(thread, big, 42);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal32Value(42.0f), true);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal64Value(42.0), true);
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal32Value(42.5f), false);
+  checkBigRealPair(thread, &value, mixedReal32FromBits(UINT32_C(0x7f800001)), false);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0xfff8000000000001)), false);
+  checkBigRealPair(thread, &value, mixedReal32FromBits(UINT32_C(0xff800000)), false);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x7ff0000000000000)), false);
+  Arcadia_BigInteger_setNatural64(thread, big, UINT64_C(9007199254740993));
+  checkBigRealPair(thread, &value, Arcadia_Value_makeReal64Value(9007199254740992.0), false);
+  Arcadia_BigInteger_setNatural64(thread, big, UINT64_MAX);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x43f0000000000000)), false);
+
+  // Independent powers of two cover every exponent, including limp boundaries.
+  for (Arcadia_Natural16Value exponent = 0; exponent <= 1023; ++exponent) {
+    Arcadia_BigInteger_setPowerOfTwoNatural16(thread, big, exponent);
+    Arcadia_Natural64Value bits = ((Arcadia_Natural64Value)exponent + 1023) << 52;
+    checkBigRealPair(thread, &value, mixedReal64FromBits(bits), true);
+    if (exponent <= 127) {
+      Arcadia_Natural32Value bits32 = ((Arcadia_Natural32Value)exponent + 127) << 23;
+      checkBigRealPair(thread, &value, mixedReal32FromBits(bits32), true);
+    }
+    if (exponent >= 64) {
+      checkBigRealPair(thread, &value, mixedReal64FromBits(bits | UINT64_C(1)), false);
+      Arcadia_BigInteger_addNatural64(thread, big, 1);
+      checkBigRealPair(thread, &value, mixedReal64FromBits(bits), false);
+    }
+  }
+  Arcadia_BigInteger_setPowerOfTwoNatural16(thread, big, 100);
+  Arcadia_BigInteger_multiplyInteger8(thread, big, -1);
+  checkBigRealPair(thread, &value, mixedReal32FromBits(UINT32_C(0xf1800000)), true);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0xc630000000000000)), true);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x4630000000000000)), false);
+
+  // Nontrivial significands spanning multiple limps, including the maximum finite reals.
+  Arcadia_BigInteger_setNatural64(thread, big, UINT64_C(0x00ffffff));
+  Arcadia_BigInteger_shiftLeftNatural16(thread, big, 104);
+  checkBigRealPair(thread, &value, mixedReal32FromBits(UINT32_C(0x7f7fffff)), true);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x47efffffe0000000)), true);
+  Arcadia_BigInteger_setNatural64(thread, big, UINT64_C(0x001fffffffffffff));
+  Arcadia_BigInteger_shiftLeftNatural16(thread, big, 971);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x7fefffffffffffff)), true);
+  Arcadia_BigInteger_addNatural64(thread, big, 1);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x7fefffffffffffff)), false);
+  Arcadia_BigInteger_setPowerOfTwoNatural16(thread, big, 1024);
+  checkBigRealPair(thread, &value, mixedReal64FromBits(UINT64_C(0x7fefffffffffffff)), false);
+  Arcadia_Tests_assertEqualSize(thread, base + 1, Arcadia_ValueStack_getSize(thread));
+  Arcadia_ValueStack_popValues(thread, 1);
+}
+
+static int
+runRealEquality
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testRealEquality) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -819,6 +943,7 @@ main
     { "ScalarConversionSafety", &runScalarConversionSafety },
     { "ValueHash", &runValueHash },
     { "FixedIntegerEquality", &runFixedIntegerEquality },
+    { "RealEquality", &runRealEquality },
     { "DecimalToInteger64", &runDecimalToInteger64 },
     { "DecimalToNatural64", &runDecimalToNatural64 },
     { "DecimalToNatural64WithTruncation", &runDecimalToNatural64WithTruncation },

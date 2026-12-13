@@ -18,6 +18,7 @@
 #include "Arcadia/Ring1/BigInteger/Include.h"
 
 #include "Arcadia/Ring1/Include.h"
+#include "Arcadia/Ring1/Numerics/IntegerHash.h"
 
 #define TypeName u8"Arcadia.BigInteger"
 
@@ -172,16 +173,10 @@ Arcadia_BigInteger_getHash
     if (count <= scalarLimps) {
       hash = (hash << Arcadia_BigInteger_BitsPerLimp) | limp;
     } else {
-      hash = (hash ^ limp) * UINT64_C(1099511628211);
+      hash = _Arcadia_integerHashMixLimp(hash, limp);
     }
   }
-  // Preserve the existing fixed-width integer hash for representable magnitudes.
-  // Fold high bits for larger magnitudes before narrowing on 32-bit platforms.
-  if (count > scalarLimps && sizeof(Arcadia_SizeValue) == 4) {
-    hash ^= hash >> 32;
-  }
-  Arcadia_SizeValue result = (Arcadia_SizeValue)hash;
-  return self->sign < 0 ? (Arcadia_SizeValue)0 - result : result;
+  return _Arcadia_integerHashFinish(hash, count > scalarLimps, self->sign < 0);
 }
 
 static void
@@ -263,7 +258,7 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
   Arcadia_ValueStack_popValues(thread, 2);
 
 static Arcadia_BooleanValue
-isEqualToFixedInteger
+isEqualToOtherNumeric
   (
     Arcadia_Thread* thread,
     Arcadia_BigInteger* self,
@@ -280,6 +275,8 @@ isEqualToFixedInteger
     case Arcadia_ValueTag_Natural32: return Arcadia_BigInteger_isEqualToNatural32(thread, self, Arcadia_Value_getNatural32Value(other));
     case Arcadia_ValueTag_Natural64: return Arcadia_BigInteger_isEqualToNatural64(thread, self, Arcadia_Value_getNatural64Value(other));
     case Arcadia_ValueTag_Size: return Arcadia_BigInteger_isEqualToSize(thread, self, Arcadia_Value_getSizeValue(other));
+    case Arcadia_ValueTag_Real32: return Arcadia_BigInteger_isEqualToReal32(thread, self, Arcadia_Value_getReal32Value(other));
+    case Arcadia_ValueTag_Real64: return Arcadia_BigInteger_isEqualToReal64(thread, self, Arcadia_Value_getReal64Value(other));
     default: return Arcadia_BooleanValue_False;
   }
 }
@@ -294,7 +291,7 @@ isEqualTo
   if (Arcadia_Value_isBigIntegerValue(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BigInteger_isEqualTo(thread, Arcadia_Value_getBigIntegerValue(&x),  Arcadia_Value_getBigIntegerValue(&y)));
   } else {
-    Arcadia_BooleanValue equal = isEqualToFixedInteger(thread, Arcadia_Value_getBigIntegerValue(&x), &y);
+    Arcadia_BooleanValue equal = isEqualToOtherNumeric(thread, Arcadia_Value_getBigIntegerValue(&x), &y);
     Arcadia_ValueStack_pushBooleanValue(thread, equal);
   }
 }
@@ -379,7 +376,7 @@ isNotEqualTo
   if (Arcadia_Value_isBigIntegerValue(&y)) {
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BigInteger_notEqualTo(thread, Arcadia_Value_getBigIntegerValue(&x), Arcadia_Value_getBigIntegerValue(&y)));
   } else {
-    Arcadia_BooleanValue equal = isEqualToFixedInteger(thread, Arcadia_Value_getBigIntegerValue(&x), &y);
+    Arcadia_BooleanValue equal = isEqualToOtherNumeric(thread, Arcadia_Value_getBigIntegerValue(&x), &y);
     Arcadia_ValueStack_pushBooleanValue(thread, !equal);
   }
 }

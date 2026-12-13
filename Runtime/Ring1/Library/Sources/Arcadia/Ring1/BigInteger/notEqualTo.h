@@ -30,6 +30,8 @@
 #include "Arcadia/Ring1/Natural32.h"
 #include "Arcadia/Ring1/Natural64.h"
 #include "Arcadia/Ring1/Natural8.h"
+#include "Arcadia/Ring1/Real32.h"
+#include "Arcadia/Ring1/Real64.h"
 #include "Arcadia/Ring1/Size.h"
 
 typedef struct Arcadia_BigInteger Arcadia_BigInteger;
@@ -124,6 +126,24 @@ Arcadia_BigInteger_notEqualToSize
     Arcadia_Thread* thread,
     Arcadia_BigInteger* self,
     Arcadia_SizeValue other
+  );
+
+// Exact comparison with a real, without allocating a temporary BigInteger.
+Arcadia_BooleanValue
+Arcadia_BigInteger_notEqualToReal32
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_Real32Value other
+  );
+
+// Exact comparison with a real, without allocating a temporary BigInteger.
+Arcadia_BooleanValue
+Arcadia_BigInteger_notEqualToReal64
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_Real64Value other
   );
 
 #endif // ARCADIA_RING1_BIGINTEGER_NOTEQUALTO_H_INCLUDED

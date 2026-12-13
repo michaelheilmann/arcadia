@@ -126,3 +126,25 @@ Arcadia_BigInteger_notEqualToSize
 {
   return !Arcadia_BigInteger_isEqualToNatural64(thread, self, (Arcadia_Natural64Value)other);
 }
+
+Arcadia_BooleanValue
+Arcadia_BigInteger_notEqualToReal32
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_Real32Value other
+  )
+{
+  return !Arcadia_BigInteger_isEqualToReal32(thread, self, other);
+}
+
+Arcadia_BooleanValue
+Arcadia_BigInteger_notEqualToReal64
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger* self,
+    Arcadia_Real64Value other
+  )
+{
+  return !Arcadia_BigInteger_isEqualToReal64(thread, self, other);
+}
