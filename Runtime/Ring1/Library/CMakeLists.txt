@@ -210,6 +210,7 @@ if (NOT TARGET ${this})
   OnHeaderFile(${this} Arcadia/Ring1/Numerics/hash.h)
   OnHeaderFile(${this} Arcadia/Ring1/Numerics/FixedIntegerEquality.h)
   OnHeaderFile(${this} Arcadia/Ring1/Numerics/RealValueSemantics.h)
+  OnHeaderFile(${this} Arcadia/Ring1/Numerics/IntegerHash.h)
 
   OnSourceFile(${this} Arcadia/Ring1/Numerics/Include.c)
   OnHeaderFile(${this} Arcadia/Ring1/Numerics/Include.h)
