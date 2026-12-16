@@ -16,6 +16,7 @@
 
 #define ARCADIA_ADL_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/ADL/Definitions/UI/LabelDefinition.h"
 #include "Arcadia/ADL/Definition.h"
 #include "Arcadia/ADL/Definitions.h"
@@ -387,9 +388,459 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_ADL_UI_LabelDefinition*)object)->left);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->left = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_ADL_UI_LabelDefinition*)object)->bottom);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->bottom = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_LabelDefinition*)object)->width);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->width = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_LabelDefinition*)object)->height);
+}
+
+static void
+fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->height = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_LabelDefinition*)object)->text);
+}
+
+static void
+fieldSet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->text = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_LabelDefinition*)object)->horizontalAlignment);
+}
+
+static void
+fieldSet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->horizontalAlignment = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_LabelDefinition*)object)->verticalAlignment);
+}
+
+static void
+fieldSet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->verticalAlignment = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_ADL_UI_LabelDefinition*)object)->red);
+}
+
+static void
+fieldSet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->red = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_ADL_UI_LabelDefinition*)object)->green);
+}
+
+static void
+fieldSet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->green = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_9
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_ADL_UI_LabelDefinition*)object)->blue);
+}
+
+static void
+fieldSet_9
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->blue = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_10
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_ADL_UI_LabelDefinition*)object)->alpha);
+}
+
+static void
+fieldSet_10
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->alpha = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_11
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_LabelDefinition*)object)->pixelSize);
+}
+
+static void
+fieldSet_11
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_LabelDefinition*)object)->pixelSize = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[12] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[12] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"left", sizeof(u8"left") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[0].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, left);
+    fields[0].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->left);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"bottom", sizeof(u8"bottom") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[1].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, bottom);
+    fields[1].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->bottom);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"width", sizeof(u8"width") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[2].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, width);
+    fields[2].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->width);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"height", sizeof(u8"height") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[3].name;
+    fields[3].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[3].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, height);
+    fields[3].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->height);
+    fields[3].get = &fieldGet_3;
+    fields[3].set = &fieldSet_3;
+    fields[4].name = Arcadia_Names_getOrCreateName(thread, u8"text", sizeof(u8"text") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[4].name;
+    fields[4].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[4].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, text);
+    fields[4].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->text);
+    fields[4].get = &fieldGet_4;
+    fields[4].set = &fieldSet_4;
+    fields[5].name = Arcadia_Names_getOrCreateName(thread, u8"horizontalAlignment", sizeof(u8"horizontalAlignment") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[5].name;
+    fields[5].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[5].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, horizontalAlignment);
+    fields[5].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->horizontalAlignment);
+    fields[5].get = &fieldGet_5;
+    fields[5].set = &fieldSet_5;
+    fields[6].name = Arcadia_Names_getOrCreateName(thread, u8"verticalAlignment", sizeof(u8"verticalAlignment") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[6].name;
+    fields[6].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[6].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, verticalAlignment);
+    fields[6].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->verticalAlignment);
+    fields[6].get = &fieldGet_6;
+    fields[6].set = &fieldSet_6;
+    fields[7].name = Arcadia_Names_getOrCreateName(thread, u8"red", sizeof(u8"red") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[7].name;
+    fields[7].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[7].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, red);
+    fields[7].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->red);
+    fields[7].get = &fieldGet_7;
+    fields[7].set = &fieldSet_7;
+    fields[8].name = Arcadia_Names_getOrCreateName(thread, u8"green", sizeof(u8"green") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[8].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[8].name;
+    fields[8].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[8].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, green);
+    fields[8].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->green);
+    fields[8].get = &fieldGet_8;
+    fields[8].set = &fieldSet_8;
+    fields[9].name = Arcadia_Names_getOrCreateName(thread, u8"blue", sizeof(u8"blue") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[9].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[9].name;
+    fields[9].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[9].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, blue);
+    fields[9].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->blue);
+    fields[9].get = &fieldGet_9;
+    fields[9].set = &fieldSet_9;
+    fields[10].name = Arcadia_Names_getOrCreateName(thread, u8"alpha", sizeof(u8"alpha") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[10].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[10].name;
+    fields[10].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[10].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, alpha);
+    fields[10].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->alpha);
+    fields[10].get = &fieldGet_10;
+    fields[10].set = &fieldSet_10;
+    fields[11].name = Arcadia_Names_getOrCreateName(thread, u8"pixelSize", sizeof(u8"pixelSize") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[11].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[11].name;
+    fields[11].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[11].offset = offsetof(Arcadia_ADL_UI_LabelDefinition, pixelSize);
+    fields[11].storageSize = sizeof(((Arcadia_ADL_UI_LabelDefinition*)0)->pixelSize);
+    fields[11].get = &fieldGet_11;
+    fields[11].set = &fieldSet_11;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 12, NULL, 0);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.ADL.UI.LabelDefinition", Arcadia_ADL_UI_LabelDefinition,

@@ -74,6 +74,8 @@ list(APPEND generatedSources "${generatedRoot}/Library/Sources/Test/OtherColor.c
 list(APPEND generatedHeaders "${generatedRoot}/Library/Sources/Test/OtherColor.h")
 list(APPEND generatedSources "${generatedRoot}/Library/Sources/Test/Optional.c")
 list(APPEND generatedHeaders "${generatedRoot}/Library/Sources/Test/Optional.h")
+list(APPEND generatedSources "${generatedRoot}/Library/Sources/Test/ReferenceIdentity.c")
+list(APPEND generatedHeaders "${generatedRoot}/Library/Sources/Test/ReferenceIdentity.h")
 list(APPEND generatedHeaders "${generatedRoot}/Library/Sources/NativeGenerated/Type.h")
 add_custom_command(
   OUTPUT ${generatedSources} ${generatedHeaders}

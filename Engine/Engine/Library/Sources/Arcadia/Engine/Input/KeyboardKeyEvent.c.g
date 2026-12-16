@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Input/KeyboardKeyEvent.h"
 #include "Arcadia/Engine/Event.h"
 #include "Arcadia/Engine/Input/KeyboardKey.h"
@@ -345,9 +346,156 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxNativeEnumeration(thread, _Arcadia_Engine_Input_KeyboardKey_getType(thread), ((Arcadia_Engine_Input_KeyboardKeyEvent*)object)->key);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Input_KeyboardKeyEvent*)object)->key = pdlAsNativeEnumeration_Arcadia_Engine_Input_KeyboardKey(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Input_KeyboardKeyAction_getType(thread), ((Arcadia_Engine_Input_KeyboardKeyEvent*)object)->action));
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Input_KeyboardKeyEvent*)object)->action = (Arcadia_Engine_Input_KeyboardKeyAction)pdlAsEnumeration(thread, value, _Arcadia_Engine_Input_KeyboardKeyAction_getType(thread));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Input_KeyboardKeyAction_getType(thread), Arcadia_Engine_Input_KeyboardKeyEvent_getAction(thread, (Arcadia_Engine_Input_KeyboardKeyEvent*)object)));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  return pdlBoxNativeEnumeration(thread, _Arcadia_Engine_Input_KeyboardKey_getType(thread), Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, (Arcadia_Engine_Input_KeyboardKeyEvent*)object));
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[4] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[2] = { 0 };
+    Arcadia_MethodSpecification methods[2] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"key", sizeof(u8"key") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Engine_Input_KeyboardKey_getType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Input_KeyboardKeyEvent, key);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Input_KeyboardKeyEvent*)0)->key);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"action", sizeof(u8"action") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Engine_Input_KeyboardKeyAction_getType(thread);
+    fields[1].offset = offsetof(Arcadia_Engine_Input_KeyboardKeyEvent, action);
+    fields[1].storageSize = sizeof(((Arcadia_Engine_Input_KeyboardKeyEvent*)0)->action);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"getAction", sizeof(u8"getAction") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = _Arcadia_Engine_Input_KeyboardKeyAction_getType(thread);
+    methods[0].numberOfParameters = 0;
+    methods[0].isVirtual = Arcadia_BooleanValue_False;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"getKey", sizeof(u8"getKey") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = _Arcadia_Engine_Input_KeyboardKey_getType(thread);
+    methods[1].numberOfParameters = 0;
+    methods[1].isVirtual = Arcadia_BooleanValue_False;
+    methods[1].invoke = &boxedMethodAdapter_1;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 2, methods, 2);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Input.KeyboardKeyEvent", Arcadia_Engine_Input_KeyboardKeyEvent,

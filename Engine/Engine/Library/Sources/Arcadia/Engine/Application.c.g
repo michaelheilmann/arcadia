@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Application.h"
 #include "Arcadia/DDL/Include.h"
 #include "Arcadia/Engine/Engine.h"
@@ -561,9 +562,354 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Application*)object)->quitRequested);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Application*)object)->quitRequested = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Application*)object)->engine);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Application*)object)->engine = (Arcadia_Engine*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Application*)object)->windows);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Application*)object)->windows = (Arcadia_List*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Application*)object)->configuration);
+}
+
+static void
+fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Application*)object)->configuration = (Arcadia_DDL_Node*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Application*)object)->configurationDirectoryName);
+}
+
+static void
+fieldSet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Application*)object)->configurationDirectoryName = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  return Arcadia_Value_makeBooleanValue(Arcadia_Engine_Application_getQuitRequested(thread, (Arcadia_Engine_Application*)object));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Application_setQuitRequested(thread, (Arcadia_Engine_Application*)object, (Arcadia_BooleanValue)pdlAsBoolean(thread, args[0]));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Application_setConfigurationDirectoryName(thread, (Arcadia_Engine_Application*)object, (Arcadia_String*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[13] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[5] = { 0 };
+    Arcadia_MethodSpecification methods[8] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"quitRequested", sizeof(u8"quitRequested") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Application, quitRequested);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Application*)0)->quitRequested);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"engine", sizeof(u8"engine") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Engine_getRegisteredType(thread);
+    fields[1].offset = offsetof(Arcadia_Engine_Application, engine);
+    fields[1].storageSize = sizeof(((Arcadia_Engine_Application*)0)->engine);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"windows", sizeof(u8"windows") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_List_getRegisteredType(thread);
+    fields[2].offset = offsetof(Arcadia_Engine_Application, windows);
+    fields[2].storageSize = sizeof(((Arcadia_Engine_Application*)0)->windows);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"configuration", sizeof(u8"configuration") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[3].name;
+    fields[3].valueType = _Arcadia_DDL_Node_getRegisteredType(thread);
+    fields[3].offset = offsetof(Arcadia_Engine_Application, configuration);
+    fields[3].storageSize = sizeof(((Arcadia_Engine_Application*)0)->configuration);
+    fields[3].get = &fieldGet_3;
+    fields[3].set = &fieldSet_3;
+    fields[4].name = Arcadia_Names_getOrCreateName(thread, u8"configurationDirectoryName", sizeof(u8"configurationDirectoryName") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[4].name;
+    fields[4].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[4].offset = offsetof(Arcadia_Engine_Application, configurationDirectoryName);
+    fields[4].storageSize = sizeof(((Arcadia_Engine_Application*)0)->configurationDirectoryName);
+    fields[4].get = &fieldGet_4;
+    fields[4].set = &fieldSet_4;
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"startup", sizeof(u8"startup") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = NULL;
+    methods[0].numberOfParameters = 0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"shutdown", sizeof(u8"shutdown") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = NULL;
+    methods[1].numberOfParameters = 0;
+    methods[1].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptorValue parameterTypes_2[1] = { _Arcadia_Engine_Visuals_ApplicationQuitRequestedEvent_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_2[1] = { 0 };
+    methods[2].name = Arcadia_Names_getOrCreateName(thread, u8"onApplicationQuitRequestedEvent", sizeof(u8"onApplicationQuitRequestedEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[2].name;
+    methods[2].returnType = NULL;
+    methods[2].numberOfParameters = 1;
+    methods[2].parameterTypes = parameterTypes_2;
+    methods[2].parameterQualifiers = parameterQualifiers_2;
+    methods[2].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptorValue parameterTypes_3[1] = { _Arcadia_Engine_Input_KeyboardKeyEvent_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_3[1] = { 0 };
+    methods[3].name = Arcadia_Names_getOrCreateName(thread, u8"onKeyboardKeyEvent", sizeof(u8"onKeyboardKeyEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[3].name;
+    methods[3].returnType = NULL;
+    methods[3].numberOfParameters = 1;
+    methods[3].parameterTypes = parameterTypes_3;
+    methods[3].parameterQualifiers = parameterQualifiers_3;
+    methods[3].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptorValue parameterTypes_4[1] = { _Arcadia_Engine_Visuals_WindowClosedEvent_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_4[1] = { 0 };
+    methods[4].name = Arcadia_Names_getOrCreateName(thread, u8"onWindowClosedEvent", sizeof(u8"onWindowClosedEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[4].name;
+    methods[4].returnType = NULL;
+    methods[4].numberOfParameters = 1;
+    methods[4].parameterTypes = parameterTypes_4;
+    methods[4].parameterQualifiers = parameterQualifiers_4;
+    methods[4].isVirtual = Arcadia_BooleanValue_True;
+    methods[5].name = Arcadia_Names_getOrCreateName(thread, u8"getQuitRequested", sizeof(u8"getQuitRequested") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[5].name;
+    methods[5].returnType = _Arcadia_BooleanValue_getType(thread);
+    methods[5].numberOfParameters = 0;
+    methods[5].isVirtual = Arcadia_BooleanValue_False;
+    methods[5].invoke = &boxedMethodAdapter_5;
+    Arcadia_TypeDescriptorValue parameterTypes_6[1] = { _Arcadia_BooleanValue_getType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_6[1] = { 0 };
+    methods[6].name = Arcadia_Names_getOrCreateName(thread, u8"setQuitRequested", sizeof(u8"setQuitRequested") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[6].name;
+    methods[6].returnType = NULL;
+    methods[6].numberOfParameters = 1;
+    methods[6].parameterTypes = parameterTypes_6;
+    methods[6].parameterQualifiers = parameterQualifiers_6;
+    methods[6].isVirtual = Arcadia_BooleanValue_False;
+    methods[6].invoke = &boxedMethodAdapter_6;
+    Arcadia_TypeDescriptorValue parameterTypes_7[1] = { _Arcadia_String_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_7[1] = { 0 };
+    methods[7].name = Arcadia_Names_getOrCreateName(thread, u8"setConfigurationDirectoryName", sizeof(u8"setConfigurationDirectoryName") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[7].name;
+    methods[7].returnType = NULL;
+    methods[7].numberOfParameters = 1;
+    methods[7].parameterTypes = parameterTypes_7;
+    methods[7].parameterQualifiers = parameterQualifiers_7;
+    methods[7].isVirtual = Arcadia_BooleanValue_False;
+    methods[7].invoke = &boxedMethodAdapter_7;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 5, methods, 8);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Application", Arcadia_Engine_Application,

@@ -159,10 +159,83 @@ typedef struct Arcadia_MethodSpecification {
   Arcadia_Method_InvokeCallbackFunction* invoke;
 } Arcadia_MethodSpecification;
 
-/// Called once the owning type identity exists, possibly while referenced
-/// types are still registering. A failed publication can be retried.
+/// Called while linking an already registered type. Referenced type identities
+/// must be registered before publication; their metadata need not be linked.
+/// A failed publication can be retried.
 typedef void
 Arcadia_TypeDescriptor_PublishMembersCallbackFunction
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  );
+
+/// Lifecycle state of a type. Only registered identities have a descriptor.
+/// Linking completes the available metadata; a type without a metadata
+/// provider has no declared-member collections even after linking.
+typedef enum Arcadia_TypeState {
+  Arcadia_TypeState_Unregistered,
+  Arcadia_TypeState_Registering,
+  Arcadia_TypeState_Registered,
+  Arcadia_TypeState_Linking,
+  Arcadia_TypeState_Linked
+} Arcadia_TypeState;
+
+/// Static storage for a type definition. pendingState is authoritative only
+/// before registration; afterwards the registered descriptor owns the state.
+typedef struct Arcadia_TypeRegistration {
+  Arcadia_TypeDescriptorValue descriptor;
+  Arcadia_TypeState pendingState;
+} Arcadia_TypeRegistration;
+
+/// The callback resolves structural dependencies and returns the identity
+/// produced by a registry registrar. It must not publish metadata.
+typedef Arcadia_TypeDescriptorValue
+Arcadia_TypeRegistration_RegisterCallbackFunction
+  (
+    Arcadia_Thread* thread
+  );
+
+/// Obtain an identity without linking its metadata.
+Arcadia_TypeDescriptorValue
+Arcadia_TypeRegistration_ensureRegistered
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeRegistration* registration,
+    Arcadia_TypeRegistration_RegisterCallbackFunction* registerType,
+    Arcadia_TypeDescriptor_PublishMembersCallbackFunction* publishMembers
+  );
+
+/// Obtain a registered and linked descriptor. Use ensureRegistered when
+/// only the identity is required, including during metadata publication.
+Arcadia_TypeDescriptorValue
+Arcadia_TypeRegistration_getType
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeRegistration* registration,
+    Arcadia_TypeRegistration_RegisterCallbackFunction* registerType,
+    Arcadia_TypeDescriptor_PublishMembersCallbackFunction* publishMembers
+  );
+
+/// Clear a static registration record when its registry is destroyed.
+void
+Arcadia_TypeRegistration_reset
+  (
+    Arcadia_TypeRegistration* registration
+  );
+
+/// Inspect the state of a registered descriptor.
+Arcadia_TypeState
+Arcadia_TypeDescriptor_getState
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  );
+
+/// Link the structural dependencies and available metadata of an identity.
+/// Raises NotInitialized on a recursive explicit request to complete linking.
+/// A failure leaves the identity registered and its metadata retryable.
+void
+Arcadia_TypeDescriptor_ensureLinked
   (
     Arcadia_Thread* thread,
     Arcadia_TypeDescriptorValue owner
@@ -195,9 +268,9 @@ Arcadia_TypeDescriptor_hasPublishedMembers
     Arcadia_TypeDescriptorValue owner
   );
 
-/// Used by object type identity getters to initialize optional native/PDLC
-/// metadata exactly once. Recursive identity resolution is permitted;
-/// the callback must publish both collections in one transaction.
+/// Compatibility API for explicit native publication callbacks. The descriptor
+/// owns the linking state; inProgress mirrors the active callback for legacy
+/// callers. The callback must publish both collections in one transaction.
 void
 Arcadia_TypeDescriptor_ensureMembers
   (
@@ -817,104 +890,98 @@ _Arcadia_AtomValue_getType
 #define Arcadia_declareInterfaceType(_cilName, _cName) \
   typedef struct _cName##Dispatch _cName##Dispatch; \
   Arcadia_TypeDescriptorValue \
+  _##_cName##_getRegisteredType \
+    ( \
+      Arcadia_Thread* thread \
+    ); \
+  Arcadia_TypeDescriptorValue \
   _##_cName##_getType \
     ( \
       Arcadia_Thread* thread \
     );
 
+/// Shared implementation of object and interface definition getters.
+/// Registration-only access is available through _getRegisteredType.
+#define Arcadia_defineTypeRegistration(_cName, _publishMembers) \
+  static Arcadia_TypeRegistration g_##_cName##_registration = { 0 }; \
+   \
+  static Arcadia_TypeDescriptorValue \
+  _##_cName##_registerType \
+    ( \
+      Arcadia_Thread* thread \
+    ); \
+   \
+  static void \
+  _##_cName##_typeDestructing \
+    ( \
+      void* context \
+    ) \
+  { \
+    (void)context; \
+    Arcadia_TypeRegistration_reset(&g_##_cName##_registration); \
+  } \
+   \
+  Arcadia_TypeDescriptorValue \
+  _##_cName##_getRegisteredType \
+    ( \
+      Arcadia_Thread* thread \
+    ) \
+  { \
+    return Arcadia_TypeRegistration_ensureRegistered \
+      ( \
+        thread, &g_##_cName##_registration, \
+        &_##_cName##_registerType, _publishMembers \
+      ); \
+  } \
+   \
+  Arcadia_TypeDescriptorValue \
+  _##_cName##_getType \
+    ( \
+      Arcadia_Thread* thread \
+    ) \
+  { \
+    return Arcadia_TypeRegistration_getType \
+      ( \
+        thread, &g_##_cName##_registration, \
+        &_##_cName##_registerType, _publishMembers \
+      ); \
+  }
+
 /// R(untime) ex(tension) macro.
 /// @brief Define an interface type.
 /// @param _cilName A UTF8 string literal for the Common Intermediate Language name of the type.
 /// @param _cName The C name of the type.
-/// @param ... The calls of the @c _getType functions of the extended interface types, followed by
+/// @param ... The calls of the @c _getRegisteredType functions of the extended interface types, followed by
 ///        @c NULL. Pass only @c NULL if the interface type extends no interface type.
 /// @note The dispatch size of the interface type is the size of the dispatch structure of the
 ///       interface type.
 #define Arcadia_defineInterfaceType(_cilName, _cName, ...) \
-  static Arcadia_TypeDescriptorValue g_##_cName##_type = NULL; \
-  \
-  static void \
-  _##_cName##_typeDestructing \
-    ( \
-      void* context \
-    ) \
-  { \
-    g_##_cName##_type = NULL; \
-  } \
-  \
-  Arcadia_TypeDescriptorValue \
-  _##_cName##_getType \
-    ( \
-      Arcadia_Thread* thread \
-    ) \
-  { \
-    if (!g_##_cName##_type) { \
-      Arcadia_TypeDescriptorValue extends[] = { __VA_ARGS__ }; \
-      size_t numberOfExtends = 0; \
-      while (extends[numberOfExtends]) { \
-        ++numberOfExtends; \
-      } \
-      g_##_cName##_type = Arcadia_registerInterfaceType \
-        ( \
-          thread, \
-          Arcadia_Names_getOrCreateName \
-            ( \
-              thread, \
-              _cilName, \
-              sizeof(_cilName) - 1 \
-            ), \
-          sizeof(_cName##Dispatch), \
-          numberOfExtends, \
-          extends, \
-          &_##_cName##_typeDestructing \
-        ); \
-    } \
-    return g_##_cName##_type; \
-  }
+  Arcadia_defineInterfaceTypeWithMembers(_cilName, _cName, NULL, __VA_ARGS__)
 
 /// Define an interface with transactional declared-operation metadata.
 #define Arcadia_defineInterfaceTypeWithMembers(_cilName, _cName, _publishMembers, ...) \
-  static Arcadia_TypeDescriptorValue g_##_cName##_type = NULL; \
-  static Arcadia_BooleanValue g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
-  \
-  static void \
-  _##_cName##_typeDestructing \
-    ( \
-      void* context \
-    ) \
-  { \
-    g_##_cName##_type = NULL; \
-  } \
-  \
-  Arcadia_TypeDescriptorValue \
-  _##_cName##_getType \
+  Arcadia_defineTypeRegistration(_cName, _publishMembers) \
+   \
+  static Arcadia_TypeDescriptorValue \
+  _##_cName##_registerType \
     ( \
       Arcadia_Thread* thread \
     ) \
   { \
-    if (!g_##_cName##_type) { \
-      Arcadia_TypeDescriptorValue extends[] = { __VA_ARGS__ }; \
-      size_t numberOfExtends = 0; \
-      while (extends[numberOfExtends]) { \
-        ++numberOfExtends; \
-      } \
-      g_##_cName##_type = Arcadia_registerInterfaceType \
-        ( \
-          thread, \
-          Arcadia_Names_getOrCreateName \
-            ( \
-              thread, \
-              _cilName, \
-              sizeof(_cilName) - 1 \
-            ), \
-          sizeof(_cName##Dispatch), \
-          numberOfExtends, \
-          extends, \
-          &_##_cName##_typeDestructing \
-        ); \
+    Arcadia_TypeDescriptorValue extends[] = { __VA_ARGS__ }; \
+    size_t numberOfExtends = 0; \
+    while (extends[numberOfExtends]) { \
+      ++numberOfExtends; \
     } \
-    Arcadia_TypeDescriptor_ensureMembers(thread, g_##_cName##_type, _publishMembers, &g_##_cName##_publishingMembers); \
-    return g_##_cName##_type; \
+    return Arcadia_registerInterfaceType \
+      ( \
+        thread, \
+        Arcadia_Names_getOrCreateName(thread, _cilName, sizeof(_cilName) - 1), \
+        sizeof(_cName##Dispatch), \
+        numberOfExtends, \
+        extends, \
+        &_##_cName##_typeDestructing \
+      ); \
   }
 
 /// R(untime) ex(tension) macro.
@@ -927,66 +994,41 @@ _Arcadia_AtomValue_getType
 /// @param _cTypeOperations A pointer to the type operations of the type.
 /// @param ... A comma separated list of brace enclosed initializers of
 ///        @c Arcadia_ObjectType_InterfaceSpecification, one for each implemented interface type.
-///        Do not enclose the list in a further pair of braces.
+///        Resolve interface identities using @c _getRegisteredType. Do not enclose
+///        the list in a further pair of braces.
 /// @note The type is declared by @c Arcadia_declareObjectType. Ancestor interface implementation
 ///       records are added automatically when an implemented interface type extends other interface
 ///       types.
 #define Arcadia_defineObjectTypeWithInterfaces(_cilName, _cName, _cilParentName, _cParentName, _cTypeOperations, ...) \
-  static Arcadia_TypeDescriptorValue g_##_cName##_type = NULL; \
-  static Arcadia_BooleanValue g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
-  \
-  static void \
-  _##_cName##_typeDestructing \
-    ( \
-      void* context \
-    ) \
-  { \
-    g_##_cName##_type = NULL; \
-    g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
-  } \
-  \
-  Arcadia_TypeDescriptorValue \
-  _##_cName##_getType \
+  Arcadia_defineTypeRegistration(_cName, (_cTypeOperations)->publishMembers) \
+   \
+  static Arcadia_TypeDescriptorValue \
+  _##_cName##_registerType \
     ( \
       Arcadia_Thread* thread \
     ) \
   { \
-    if (!g_##_cName##_type) { \
-      Arcadia_TypeDescriptorValue parentType = _##_cParentName##_getType(thread); \
-      Arcadia_ObjectType_InterfaceSpecification interfaceSpecifications[] = { \
-        __VA_ARGS__, \
-        { NULL, 0, NULL } \
-      }; \
-      size_t numberOfInterfaceSpecifications = 0; \
-      while (interfaceSpecifications[numberOfInterfaceSpecifications].interfaceType) { \
-        ++numberOfInterfaceSpecifications; \
-      } \
-      g_##_cName##_type = Arcadia_registerObjectTypeWithInterfaces \
-        ( \
-          thread, \
-          Arcadia_Names_getOrCreateName \
-            ( \
-              thread, \
-              _cilName, \
-              sizeof(_cilName) - 1 \
-            ), \
-          sizeof(_cName), \
-          parentType, \
-          sizeof(_cName##Dispatch), \
-          _cTypeOperations, \
-          interfaceSpecifications, \
-          numberOfInterfaceSpecifications, \
-          &_##_cName##_typeDestructing \
-        ); \
+    Arcadia_TypeDescriptorValue parentType = _##_cParentName##_getRegisteredType(thread); \
+    Arcadia_ObjectType_InterfaceSpecification interfaceSpecifications[] = { \
+      __VA_ARGS__, \
+      { NULL, 0, NULL } \
+    }; \
+    size_t numberOfInterfaceSpecifications = 0; \
+    while (interfaceSpecifications[numberOfInterfaceSpecifications].interfaceType) { \
+      ++numberOfInterfaceSpecifications; \
     } \
-    if ((_cTypeOperations)->publishMembers) { \
-      Arcadia_TypeDescriptor_ensureMembers \
-        ( \
-          thread, g_##_cName##_type, (_cTypeOperations)->publishMembers, \
-          &g_##_cName##_publishingMembers \
-        ); \
-    } \
-    return g_##_cName##_type; \
+    return Arcadia_registerObjectTypeWithInterfaces \
+      ( \
+        thread, \
+        Arcadia_Names_getOrCreateName(thread, _cilName, sizeof(_cilName) - 1), \
+        sizeof(_cName), \
+        parentType, \
+        sizeof(_cName##Dispatch), \
+        _cTypeOperations, \
+        interfaceSpecifications, \
+        numberOfInterfaceSpecifications, \
+        &_##_cName##_typeDestructing \
+      ); \
   }
 
 #endif // ARCADIA_RING1_TYPES_H_INCLUDED

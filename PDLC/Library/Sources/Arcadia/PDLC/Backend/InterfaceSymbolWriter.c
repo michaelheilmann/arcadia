@@ -531,7 +531,13 @@ writeTypeIdentity
   if (type->kind == Arcadia_PDLC_SymbolKind_PrimitiveType && !isGeneralValue(thread, type)) {
     Arcadia_StringBuilder_insertBackCxxString(thread, output, "Value");
   }
-  Arcadia_StringBuilder_insertBackCxxString(thread, output, "_getType(thread)");
+  // Referenced class/interface descriptors require registration, not linking.
+  Arcadia_StringBuilder_insertBackCxxString
+    (
+      thread, output,
+      type->kind == Arcadia_PDLC_SymbolKind_Class || type->kind == Arcadia_PDLC_SymbolKind_Interface
+        ? "_getRegisteredType(thread)" : "_getType(thread)"
+    );
 }
 
 // The runtime has already checked exact assignability. The suffix is the
@@ -769,7 +775,7 @@ onWriteInterfaceSourceFile
       Arcadia_PDLC_Backend_Implementation_getOrCreateInfo(thread, implementation, extendedInterfaceSymbol);
     Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "                         ,\n                         _");
     Arcadia_StringBuilder_insertBackString(thread, stringBuilder, Arcadia_PDLC_Backend_SymbolInfo_getCxxName(thread, extendedInterfaceSymbolInfo));
-    Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "_getType(thread)");
+    Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "_getRegisteredType(thread)");
   }
   Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "\n                         , NULL\n");
   Arcadia_StringBuilder_insertBackCxxString(thread, stringBuilder, "                         )\n");

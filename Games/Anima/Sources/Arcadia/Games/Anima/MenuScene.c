@@ -253,7 +253,7 @@ Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.Games.Anima.MenuScene", Arcadia_Games_Anima_MenuScene,
     u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene, &_typeOperations,
-    { .interfaceType = _Arcadia_Engine_SceneTextInput_getType(thread),
+    { .interfaceType = _Arcadia_Engine_SceneTextInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_SceneTextInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl }
   )

@@ -16,6 +16,7 @@
 
 #define ARCADIA_MEDIA_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Media/VertexDescriptorBuilder.h"
 #include "Arcadia/Collections/Include.h"
 #include "Arcadia/Media/VertexDescriptor.h"
@@ -90,6 +91,17 @@ pdlAsBoolean
   return Arcadia_Value_getBooleanValue(&v);
 }
 
+static Arcadia_Natural8Value
+pdlAsNatural8
+  (
+    Arcadia_Thread* t,
+    Arcadia_Value v
+  )
+{
+  pdlRequire(t, Arcadia_Value_isNatural8Value(&v));
+  return Arcadia_Value_getNatural8Value(&v);
+}
+
 static Arcadia_Natural64Value
 pdlAsNatural64
   (
@@ -99,6 +111,17 @@ pdlAsNatural64
 {
   pdlRequire(t, Arcadia_Value_isNatural64Value(&v));
   return Arcadia_Value_getNatural64Value(&v);
+}
+
+static Arcadia_SizeValue
+pdlAsSize
+  (
+    Arcadia_Thread* t,
+    Arcadia_Value v
+  )
+{
+  pdlRequire(t, Arcadia_Value_isSizeValue(&v));
+  return Arcadia_Value_getSizeValue(&v);
 }
 
 static void
@@ -338,9 +361,168 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_Media_VertexDescriptorBuilder*)object)->flags);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Media_VertexDescriptorBuilder*)object)->flags = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeSizeValue(((Arcadia_Media_VertexDescriptorBuilder*)object)->stride);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Media_VertexDescriptorBuilder*)object)->stride = (Arcadia_SizeValue)pdlAsSize(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Media_VertexDescriptorBuilder*)object)->vertexElementDescriptors);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Media_VertexDescriptorBuilder*)object)->vertexElementDescriptors = (Arcadia_List*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  return pdlBoxObjectReference(Arcadia_Media_VertexDescriptorBuilder_build(thread, (Arcadia_Media_VertexDescriptorBuilder*)object));
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[4] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[3] = { 0 };
+    Arcadia_MethodSpecification methods[1] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"flags", sizeof(u8"flags") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[0].offset = offsetof(Arcadia_Media_VertexDescriptorBuilder, flags);
+    fields[0].storageSize = sizeof(((Arcadia_Media_VertexDescriptorBuilder*)0)->flags);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"stride", sizeof(u8"stride") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_SizeValue_getType(thread);
+    fields[1].offset = offsetof(Arcadia_Media_VertexDescriptorBuilder, stride);
+    fields[1].storageSize = sizeof(((Arcadia_Media_VertexDescriptorBuilder*)0)->stride);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"vertexElementDescriptors", sizeof(u8"vertexElementDescriptors") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_List_getRegisteredType(thread);
+    fields[2].offset = offsetof(Arcadia_Media_VertexDescriptorBuilder, vertexElementDescriptors);
+    fields[2].storageSize = sizeof(((Arcadia_Media_VertexDescriptorBuilder*)0)->vertexElementDescriptors);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"build", sizeof(u8"build") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = _Arcadia_Media_VertexDescriptor_getRegisteredType(thread);
+    methods[0].numberOfParameters = 0;
+    methods[0].isVirtual = Arcadia_BooleanValue_False;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 3, methods, 1);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Media.VertexDescriptorBuilder", Arcadia_Media_VertexDescriptorBuilder,

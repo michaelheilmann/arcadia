@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Visuals/BackendContext.h"
 #include "Arcadia/Engine/BackendContext.h"
 #include "Arcadia/Engine/Visuals/BlendFunction.h"
@@ -497,9 +498,201 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Visuals_BackendContext*)object)->windows);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_BackendContext*)object)->windows = (Arcadia_List*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[12] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[1] = { 0 };
+    Arcadia_MethodSpecification methods[11] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"windows", sizeof(u8"windows") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_List_getRegisteredType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Visuals_BackendContext, windows);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Visuals_BackendContext*)0)->windows);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    Arcadia_TypeDescriptorValue parameterTypes_0[1] = { _Arcadia_Media_PixelBuffer_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_0[1] = { 0 };
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"createIcon", sizeof(u8"createIcon") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = _Arcadia_Engine_Visuals_Icon_getRegisteredType(thread);
+    methods[0].numberOfParameters = 1;
+    methods[0].parameterTypes = parameterTypes_0;
+    methods[0].parameterQualifiers = parameterQualifiers_0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"createWindow", sizeof(u8"createWindow") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = _Arcadia_Engine_Visuals_Window_getRegisteredType(thread);
+    methods[1].numberOfParameters = 0;
+    methods[1].isVirtual = Arcadia_BooleanValue_True;
+    methods[2].name = Arcadia_Names_getOrCreateName(thread, u8"getDisplayDevices", sizeof(u8"getDisplayDevices") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[2].name;
+    methods[2].returnType = _Arcadia_List_getRegisteredType(thread);
+    methods[2].numberOfParameters = 0;
+    methods[2].isVirtual = Arcadia_BooleanValue_True;
+    methods[3].name = Arcadia_Names_getOrCreateName(thread, u8"createConstantBufferResource", sizeof(u8"createConstantBufferResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[3].name;
+    methods[3].returnType = _Arcadia_Engine_Visuals_ConstantBufferResource_getRegisteredType(thread);
+    methods[3].numberOfParameters = 0;
+    methods[3].isVirtual = Arcadia_BooleanValue_True;
+    methods[4].name = Arcadia_Names_getOrCreateName(thread, u8"createFrameBufferResource", sizeof(u8"createFrameBufferResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[4].name;
+    methods[4].returnType = _Arcadia_Engine_Visuals_FrameBufferResource_getRegisteredType(thread);
+    methods[4].numberOfParameters = 0;
+    methods[4].isVirtual = Arcadia_BooleanValue_True;
+    methods[5].name = Arcadia_Names_getOrCreateName(thread, u8"createEnterPassResource", sizeof(u8"createEnterPassResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[5].name;
+    methods[5].returnType = _Arcadia_Engine_Visuals_EnterPassResource_getRegisteredType(thread);
+    methods[5].numberOfParameters = 0;
+    methods[5].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptorValue parameterTypes_6[6] = { _Arcadia_BooleanValue_getType(thread), _Arcadia_Engine_Visuals_BlendFunction_getType(thread), _Arcadia_Engine_Visuals_BlendFunction_getType(thread), _Arcadia_Engine_Visuals_ColorSource_getType(thread), _Arcadia_Engine_Visuals_TextureResource_getRegisteredType(thread), _Arcadia_Engine_Visuals_ProgramResource_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_6[6] = { 0, 0, 0, 0, 0, 0 };
+    methods[6].name = Arcadia_Names_getOrCreateName(thread, u8"createMaterialResource", sizeof(u8"createMaterialResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[6].name;
+    methods[6].returnType = _Arcadia_Engine_Visuals_MaterialResource_getRegisteredType(thread);
+    methods[6].numberOfParameters = 6;
+    methods[6].parameterTypes = parameterTypes_6;
+    methods[6].parameterQualifiers = parameterQualifiers_6;
+    methods[6].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptorValue parameterTypes_7[3] = { _Arcadia_Engine_Visuals_ConstantBufferResource_getRegisteredType(thread), _Arcadia_Engine_Visuals_VertexBufferResource_getRegisteredType(thread), _Arcadia_Engine_Visuals_MaterialResource_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_7[3] = { 0, 0, 0 };
+    methods[7].name = Arcadia_Names_getOrCreateName(thread, u8"createModelResource", sizeof(u8"createModelResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[7].name;
+    methods[7].returnType = _Arcadia_Engine_Visuals_ModelResource_getRegisteredType(thread);
+    methods[7].numberOfParameters = 3;
+    methods[7].parameterTypes = parameterTypes_7;
+    methods[7].parameterQualifiers = parameterQualifiers_7;
+    methods[7].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptorValue parameterTypes_8[1] = { _Arcadia_VPL_VerifiedModule_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_8[1] = { 0 };
+    methods[8].name = Arcadia_Names_getOrCreateName(thread, u8"createProgramResource", sizeof(u8"createProgramResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[8].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[8].name;
+    methods[8].returnType = _Arcadia_Engine_Visuals_ProgramResource_getRegisteredType(thread);
+    methods[8].numberOfParameters = 1;
+    methods[8].parameterTypes = parameterTypes_8;
+    methods[8].parameterQualifiers = parameterQualifiers_8;
+    methods[8].isVirtual = Arcadia_BooleanValue_True;
+    methods[9].name = Arcadia_Names_getOrCreateName(thread, u8"createTextureResource", sizeof(u8"createTextureResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[9].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[9].name;
+    methods[9].returnType = _Arcadia_Engine_Visuals_TextureResource_getRegisteredType(thread);
+    methods[9].numberOfParameters = 0;
+    methods[9].isVirtual = Arcadia_BooleanValue_True;
+    methods[10].name = Arcadia_Names_getOrCreateName(thread, u8"createVertexBufferResource", sizeof(u8"createVertexBufferResource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[10].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[10].name;
+    methods[10].returnType = _Arcadia_Engine_Visuals_VertexBufferResource_getRegisteredType(thread);
+    methods[10].numberOfParameters = 0;
+    methods[10].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 1, methods, 11);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Visuals.BackendContext", Arcadia_Engine_Visuals_BackendContext,

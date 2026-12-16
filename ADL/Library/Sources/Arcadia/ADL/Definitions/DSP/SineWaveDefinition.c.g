@@ -16,6 +16,7 @@
 
 #define ARCADIA_ADL_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/ADL/Definitions/DSP/SineWaveDefinition.h"
 #include "Arcadia/ADL/Definition.h"
 #include "Arcadia/ADL/Definitions.h"
@@ -313,9 +314,122 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_ADL_SineWaveDefinition*)object)->frequency);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_SineWaveDefinition*)object)->frequency = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  Arcadia_ADL_SineWaveDefinition_link(thread, (Arcadia_ADL_SineWaveDefinition*)object);
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  return Arcadia_Value_makeInteger32Value(Arcadia_ADL_SineWaveDefinition_getFrequency(thread, (Arcadia_ADL_SineWaveDefinition*)object));
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[3] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[1] = { 0 };
+    Arcadia_MethodSpecification methods[2] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"frequency", sizeof(u8"frequency") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[0].offset = offsetof(Arcadia_ADL_SineWaveDefinition, frequency);
+    fields[0].storageSize = sizeof(((Arcadia_ADL_SineWaveDefinition*)0)->frequency);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"link", sizeof(u8"link") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = NULL;
+    methods[0].numberOfParameters = 0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"getFrequency", sizeof(u8"getFrequency") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = _Arcadia_Integer32Value_getType(thread);
+    methods[1].numberOfParameters = 0;
+    methods[1].isVirtual = Arcadia_BooleanValue_False;
+    methods[1].invoke = &boxedMethodAdapter_1;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 1, methods, 2);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.ADL.SineWaveDefinition", Arcadia_ADL_SineWaveDefinition,

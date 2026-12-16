@@ -257,6 +257,10 @@ procedure externalRun(variable value : Test.External) : Arcadia.Natural64 {
 interface Test.Optional {
 }
 
+interface Test.ReferenceIdentity extends Test.Optional {
+  method resolve(variable value : Test.Base) : Test.ReferenceIdentity
+}
+
 class Test.OptionalContext {
   variable context : Test.Base
   variable optional : Test.Optional

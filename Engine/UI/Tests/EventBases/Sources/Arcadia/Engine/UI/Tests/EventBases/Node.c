@@ -194,7 +194,7 @@ Arcadia_defineObjectType(u8"Tests.NodeSearchWidget", NodeSearchWidget,
                          &widgetOperations);
 Arcadia_defineObjectTypeWithInterfaces(u8"Tests.NodeSearchBranch", NodeSearchBranch,
                                       u8"Arcadia.Object", Arcadia_Object, &branchOperations,
-  { .interfaceType = _Arcadia_Engine_UI_Container_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch),
+  { .interfaceType = _Arcadia_Engine_UI_Container_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch),
     .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeContainer })
 
 static NodeSearchBranch*

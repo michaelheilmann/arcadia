@@ -486,9 +486,9 @@ Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.Engine.UI.TabBarNode", Arcadia_Engine_UI_TabBarNode,
     u8"Arcadia.Engine.UI.LayoutPanelNode", Arcadia_Engine_UI_LayoutPanelNode, &typeOperations,
-    { .interfaceType = _Arcadia_Engine_UI_Container_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeContainerDispatchImpl },
-    { .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeKeyboardInputDispatchImpl },
-    { .interfaceType = _Arcadia_Engine_UI_PointerInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializePointerInputDispatchImpl }
+    { .interfaceType = _Arcadia_Engine_UI_Container_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeContainerDispatchImpl },
+    { .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeKeyboardInputDispatchImpl },
+    { .interfaceType = _Arcadia_Engine_UI_PointerInput_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializePointerInputDispatchImpl }
   )
 
 Arcadia_Engine_UI_TabBarNode*

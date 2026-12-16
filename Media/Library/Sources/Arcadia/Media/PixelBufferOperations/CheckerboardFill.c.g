@@ -16,6 +16,7 @@
 
 #define ARCADIA_MEDIA_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Media/PixelBufferOperations/CheckerboardFill.h"
 #include "Arcadia/ADL/Include.h"
 #include "Arcadia/Media/Include.h"
@@ -241,9 +242,102 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Media_PixelBufferOperations_CheckerboardFill*)object)->definition);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Media_PixelBufferOperations_CheckerboardFill*)object)->definition = (Arcadia_ADL_PixelBufferOperations_CheckerboardFillOperationDefinition*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Media_PixelBufferOperations_CheckerboardFill_apply(thread, (Arcadia_Media_PixelBufferOperations_CheckerboardFill*)object, (Arcadia_Media_PixelBuffer*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[2] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[1] = { 0 };
+    Arcadia_MethodSpecification methods[1] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"definition", sizeof(u8"definition") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_ADL_PixelBufferOperations_CheckerboardFillOperationDefinition_getRegisteredType(thread);
+    fields[0].offset = offsetof(Arcadia_Media_PixelBufferOperations_CheckerboardFill, definition);
+    fields[0].storageSize = sizeof(((Arcadia_Media_PixelBufferOperations_CheckerboardFill*)0)->definition);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    Arcadia_TypeDescriptorValue parameterTypes_0[1] = { _Arcadia_Media_PixelBuffer_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_0[1] = { 0 };
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"apply", sizeof(u8"apply") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = NULL;
+    methods[0].numberOfParameters = 1;
+    methods[0].parameterTypes = parameterTypes_0;
+    methods[0].parameterQualifiers = parameterQualifiers_0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 1, methods, 1);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Media.PixelBufferOperations.CheckerboardFill", Arcadia_Media_PixelBufferOperations_CheckerboardFill,
