@@ -26,9 +26,12 @@ Arcadia_TimeStamp_getNow
     Arcadia_Thread* thread
   )
 {
-  time_t t;
-  time(&t);
-  return t;
+  time_t t = time(NULL);
+  if (t == (time_t)-1) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  return (Arcadia_Integer64Value)t;
 }
 
 static void
@@ -77,6 +80,12 @@ Arcadia_PointInTime_constructImpl
     Arcadia_Thread_jump(thread);
   }
   self->timeStamp = Arcadia_ValueStack_getInteger64Value(thread, 1);
+  self->second = 0;
+  self->minute = 0;
+  self->hour = 0;
+  self->day = 0;
+  self->month = 0;
+  self->year = 0;
   Arcadia_LeaveConstructor(Arcadia_PointInTime);
 }
 
@@ -101,6 +110,46 @@ Arcadia_PointInTime_create
   _Arcadia_EndCreate(Arcadia_PointInTime);
 }
 
+static struct tm
+getCalendar
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PointInTime* self,
+    Arcadia_TimeSpecification timeSpecification
+  )
+{
+  if (timeSpecification != Arcadia_TimeSpecification_Utc &&
+      timeSpecification != Arcadia_TimeSpecification_LocalTime) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  time_t timestamp = (time_t)self->timeStamp;
+  if ((Arcadia_Integer64Value)timestamp != self->timeStamp) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  struct tm calendar;
+  bool success;
+#if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
+  if (timeSpecification == Arcadia_TimeSpecification_Utc) {
+    success = !gmtime_s(&calendar, &timestamp);
+  } else {
+    success = !localtime_s(&calendar, &timestamp);
+  }
+#else
+  if (timeSpecification == Arcadia_TimeSpecification_Utc) {
+    success = NULL != gmtime_r(&timestamp, &calendar);
+  } else {
+    success = NULL != localtime_r(&timestamp, &calendar);
+  }
+#endif
+  if (!success) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  return calendar;
+}
+
 Arcadia_Integer8Value
 Arcadia_PointInTime_getDayOfWeek
   (
@@ -109,44 +158,7 @@ Arcadia_PointInTime_getDayOfWeek
     Arcadia_TimeSpecification timeSpecification
   )
 {
-  switch (timeSpecification) {
-    case Arcadia_TimeSpecification_LocalTime: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-    #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (localtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #else
-      if (!localtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #endif
-      return t2.tm_wday;
-    } break;
-    case Arcadia_TimeSpecification_Utc: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-    #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (gmtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #else
-      if (!gmtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #endif
-      return t2.tm_wday;
-    } break;
-    default: {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-      Arcadia_Thread_jump(thread);
-    } break;
-  }
+  return getCalendar(thread, self, timeSpecification).tm_wday;
 }
 
 Arcadia_Integer8Value
@@ -157,44 +169,7 @@ Arcadia_PointInTime_getDayOfMonth
     Arcadia_TimeSpecification timeSpecification
   )
 {
-  switch (timeSpecification) {
-    case Arcadia_TimeSpecification_LocalTime: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-    #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (localtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #else
-      if (!localtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #endif
-      return t2.tm_mday - 1;
-    } break;
-    case Arcadia_TimeSpecification_Utc: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-    #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (gmtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #else
-      if (!gmtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #endif
-      return t2.tm_mday - 1;
-    } break;
-    default: {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-      Arcadia_Thread_jump(thread);
-    } break;
-  }
+  return getCalendar(thread, self, timeSpecification).tm_mday - 1;
 }
 
 Arcadia_Integer8Value
@@ -205,44 +180,7 @@ Arcadia_PointInTime_getMonth
     Arcadia_TimeSpecification timeSpecification
   )
 {
-  switch (timeSpecification) {
-    case Arcadia_TimeSpecification_LocalTime: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-  #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (localtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-  #else
-      if (!localtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-  #endif
-      return t2.tm_mon;
-    } break;
-    case Arcadia_TimeSpecification_Utc: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-    #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (gmtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #else
-      if (!gmtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #endif
-      return t2.tm_mon;
-    } break;
-    default: {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-      Arcadia_Thread_jump(thread);
-    } break;
-  }
+  return getCalendar(thread, self, timeSpecification).tm_mon;
 }
 
 Arcadia_Integer32Value
@@ -253,42 +191,38 @@ Arcadia_PointInTime_getYear
     Arcadia_TimeSpecification timeSpecification
   )
 {
-  switch (timeSpecification) {
-    case Arcadia_TimeSpecification_LocalTime: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-    #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (localtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #else
-      if (!localtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #endif
-      return t2.tm_year;
-    } break;
-    case Arcadia_TimeSpecification_Utc: {
-      time_t t1 = self->timeStamp;
-      struct tm t2;
-    #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
-      if (gmtime_s(&t2, &t1)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #else
-      if (!gmtime_r(&t1, &t2)) {
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_EnvironmentFailed);
-        Arcadia_Thread_jump(thread);
-      }
-    #endif
-      return t2.tm_year;
-    } break;
-    default: {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-      Arcadia_Thread_jump(thread);
-    } break;
-  }
+  return getCalendar(thread, self, timeSpecification).tm_year;
+}
+
+Arcadia_Integer8Value
+Arcadia_PointInTime_getHour
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PointInTime* self,
+    Arcadia_TimeSpecification timeSpecification
+  )
+{
+  return getCalendar(thread, self, timeSpecification).tm_hour;
+}
+
+Arcadia_Integer8Value
+Arcadia_PointInTime_getMinute
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PointInTime* self,
+    Arcadia_TimeSpecification timeSpecification
+  )
+{
+  return getCalendar(thread, self, timeSpecification).tm_min;
+}
+
+Arcadia_Integer8Value
+Arcadia_PointInTime_getSecond
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PointInTime* self,
+    Arcadia_TimeSpecification timeSpecification
+  )
+{
+  return getCalendar(thread, self, timeSpecification).tm_sec;
 }

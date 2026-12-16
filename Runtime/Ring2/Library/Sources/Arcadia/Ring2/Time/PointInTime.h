@@ -35,6 +35,8 @@ struct Arcadia_PointInTime {
   Arcadia_Object _parent;
   /// Timestamp since the start of the epoch.
   Arcadia_Integer64Value timeStamp;
+  // Legacy reserved storage retained for ABI compatibility. Initialized to zero,
+  // not populated with calendar values. Use the calendar getters instead.
   // @brief Second of minute [0,60] (60 for leap second).
   Arcadia_Integer8Value second;
   // @brief Minute of hour [0,59].
@@ -61,7 +63,7 @@ isLeapYear
 {
   if (year % 4 != 0) return false;
   if (year % 100 != 0) return true;
-  return (year % 100 == 0);
+  return (year % 400 == 0);
 }
 
 // The zero-based month (0,11) and the year.
@@ -79,7 +81,8 @@ getDaysInMonth
 
 /// @brief Get the timestamp of now.
 /// @param thread A pointer to this thread.
-/// @return The timestamp of now.
+/// @return The timestamp of now, in seconds since the epoch.
+/// @error Arcadia_Status_EnvironmentFailed The clock could not be read.
 Arcadia_Integer64Value
 Arcadia_TimeStamp_getNow
   (
@@ -96,9 +99,13 @@ Arcadia_PointInTime_create
     Arcadia_Integer64Value timeStamp
   );
 
+// Calendar getters interpret the timestamp using the requested time specification.
+// Invalid specifications raise Arcadia_Status_ArgumentValueInvalid; timestamps
+// that cannot be represented or converted raise Arcadia_Status_EnvironmentFailed.
+
 // @brief Get the day of the week [0,6].
 // @param thread A pointer to this thread.
-// @return The day of the month [0,6].
+// @return The day of the week [0,6], with Sunday equal to zero.
 Arcadia_Integer8Value
 Arcadia_PointInTime_getDayOfWeek
   (
@@ -129,11 +136,38 @@ Arcadia_PointInTime_getMonth
     Arcadia_TimeSpecification timeSpecification
   );
 
-// @brief Get the year since the start of the epoch.
+// @brief Get the year since 1900.
 // @param thread A pointer to this thread.
-// @return The year since the start of the epoch.
+// @return The year since 1900.
 Arcadia_Integer32Value
 Arcadia_PointInTime_getYear
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PointInTime* self,
+    Arcadia_TimeSpecification timeSpecification
+  );
+
+// @brief Get the hour of the day [0,23].
+Arcadia_Integer8Value
+Arcadia_PointInTime_getHour
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PointInTime* self,
+    Arcadia_TimeSpecification timeSpecification
+  );
+
+// @brief Get the minute of the hour [0,59].
+Arcadia_Integer8Value
+Arcadia_PointInTime_getMinute
+  (
+    Arcadia_Thread* thread,
+    Arcadia_PointInTime* self,
+    Arcadia_TimeSpecification timeSpecification
+  );
+
+// @brief Get the second of the minute [0,60] (60 for a leap second).
+Arcadia_Integer8Value
+Arcadia_PointInTime_getSecond
   (
     Arcadia_Thread* thread,
     Arcadia_PointInTime* self,
