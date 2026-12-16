@@ -317,7 +317,8 @@ Arcadia_DefaultFileSystem_initializeDispatchImpl
   ((Arcadia_FileSystemDispatch*)self)->createFileHandle = (Arcadia_FileHandle * (*)(Arcadia_Thread*, Arcadia_FileSystem*)) & Arcadia_DefaultFileSystem_createFileHandleImpl;
   ((Arcadia_FileSystemDispatch*)self)->createDirectoryIterator = (Arcadia_DirectoryIterator * (*)(Arcadia_Thread*, Arcadia_FileSystem*, Arcadia_FilePath*)) & Arcadia_DefaultFileSystem_createDirectoryIteratorImpl;
   ((Arcadia_FileSystemDispatch*)self)->createRegularFile = (void (*)(Arcadia_Thread*, Arcadia_FileSystem*, Arcadia_FilePath*)) & Arcadia_DefaultFileSystem_createRegularFileImpl;
-  ((Arcadia_FileSystemDispatch*)self)->createTemporaryFile = (Arcadia_FilePath * (*)(Arcadia_Thread*, Arcadia_FileSystem*)) & Arcadia_DefaultFileSystem_createTemporaryFile;
+  ((Arcadia_FileSystemDispatch*)self)->getTemporaryDirectory = (Arcadia_FilePath * (*)(Arcadia_Thread*, Arcadia_FileSystem*)) & Arcadia_DefaultFileSystem_getTemporaryDirectory;
+  ((Arcadia_FileSystemDispatch*)self)->createTemporaryFileInDirectory = (Arcadia_FilePath * (*)(Arcadia_Thread*, Arcadia_FileSystem*, Arcadia_FilePath*)) & Arcadia_DefaultFileSystem_createTemporaryFileInDirectory;
 
   ((Arcadia_FileSystemDispatch*)self)->deleteDirectoryFile = (void (*)(Arcadia_Thread*, Arcadia_FileSystem*, Arcadia_FilePath*)) & Arcadia_DefaultFileSystem_deleteDirectoryFileImpl;
   ((Arcadia_FileSystemDispatch*)self)->deleteFile = (void (*)(Arcadia_Thread*, Arcadia_FileSystem*, Arcadia_FilePath*)) & Arcadia_DefaultFileSystem_deleteFileImpl;

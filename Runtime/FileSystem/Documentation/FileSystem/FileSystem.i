@@ -18,6 +18,8 @@ On Windows, this operation identifies any reparse point, including junctions, ra
 
 @{include("FileSystem/FileSystem/createDirectoryIterator.i")}
 @{include("FileSystem/FileSystem/createFileHandle.i")}
+@{include("FileSystem/FileSystem/createTemporaryFile.i")}
+@{include("FileSystem/FileSystem/createTemporaryFileInDirectory.i")}
 
 @{include("FileSystem/FileSystem/deleteDirectoryFile.i")}
 @{include("FileSystem/FileSystem/deleteFile.i")}
@@ -30,6 +32,7 @@ On Windows, this operation identifies any reparse point, including junctions, ra
 @{include("FileSystem/FileSystem/getFileType.i")}
 @{include("FileSystem/FileSystem/getOrCreate.i")}
 @{include("FileSystem/FileSystem/getSaveDirectory.i")}
+@{include("FileSystem/FileSystem/getTemporaryDirectory.i")}
 @{include("FileSystem/FileSystem/getWorkingDirectory.i")}
 
 @{include("FileSystem/FileSystem/isSymbolicLink.i")}

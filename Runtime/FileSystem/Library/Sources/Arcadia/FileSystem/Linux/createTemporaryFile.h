@@ -29,15 +29,19 @@ typedef struct Arcadia_DefaultFileSystem Arcadia_DefaultFileSystem;
 #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Linux || \
     Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Cygwin
 
-/// @brief Create a temporary file and return the path to that file.
-/// @param thread A pointer to this thread.
-/// @param self A pointer to this default file system.
-/// @return The path.
 Arcadia_FilePath*
-Arcadia_DefaultFileSystem_createTemporaryFile
+Arcadia_DefaultFileSystem_getTemporaryDirectory
   (
     Arcadia_Thread* thread,
     Arcadia_DefaultFileSystem* self
+  );
+
+Arcadia_FilePath*
+Arcadia_DefaultFileSystem_createTemporaryFileInDirectory
+  (
+    Arcadia_Thread* thread,
+    Arcadia_DefaultFileSystem* self,
+    Arcadia_FilePath* directory
   );
 
 #endif
