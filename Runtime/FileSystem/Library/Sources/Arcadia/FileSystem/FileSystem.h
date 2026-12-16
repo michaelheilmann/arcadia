@@ -179,10 +179,18 @@ struct Arcadia_FileSystemDispatch {
     );
 
   Arcadia_FilePath*
-  (*createTemporaryFile)
+  (*getTemporaryDirectory)
     (
       Arcadia_Thread* thread,
       Arcadia_FileSystem* self
+    );
+
+  Arcadia_FilePath*
+  (*createTemporaryFileInDirectory)
+    (
+      Arcadia_Thread* thread,
+      Arcadia_FileSystem* self,
+      Arcadia_FilePath* directory
     );
 
 };
@@ -374,6 +382,24 @@ Arcadia_FileSystem_createDirectoryFiles
     Arcadia_FilePath* path
   );
 
+// https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_getTemporaryDirectory
+Arcadia_FilePath*
+Arcadia_FileSystem_getTemporaryDirectory
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self
+  );
+
+// https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_createTemporaryFileInDirectory
+Arcadia_FilePath*
+Arcadia_FileSystem_createTemporaryFileInDirectory
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* directory
+  );
+
+// https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_createTemporaryFile
 Arcadia_FilePath*
 Arcadia_FileSystem_createTemporaryFile
   (

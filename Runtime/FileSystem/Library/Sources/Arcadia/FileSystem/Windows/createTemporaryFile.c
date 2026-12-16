@@ -31,8 +31,43 @@
 
 #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
 
+static Arcadia_FilePath*
+parseWidePath
+  (
+    Arcadia_Thread* thread,
+    const WCHAR* path
+  )
+{
+  int length = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path, -1, NULL, 0, NULL, NULL);
+  if (!length) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  char* bytes = malloc(length);
+  if (!bytes) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path, -1, bytes, length, NULL, NULL)) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+      Arcadia_Thread_jump(thread);
+    }
+    Arcadia_FilePath* result = Arcadia_FilePath_parseWindows(thread, Arcadia_String_createFromCxxString(thread, bytes));
+    Arcadia_Thread_popJumpTarget(thread);
+    free(bytes);
+    return result;
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    free(bytes);
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 Arcadia_FilePath*
-Arcadia_DefaultFileSystem_createTemporaryFile
+Arcadia_DefaultFileSystem_getTemporaryDirectory
   (
     Arcadia_Thread* thread,
     Arcadia_DefaultFileSystem* self
@@ -43,61 +78,66 @@ Arcadia_DefaultFileSystem_createTemporaryFile
     Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
     Arcadia_Thread_jump(thread);
   }
-  WCHAR* temporaryDirectory = malloc(sizeof(WCHAR) * required);
-  if (!temporaryDirectory) {
+  WCHAR* path = malloc(sizeof(WCHAR) * required);
+  if (!path) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
     Arcadia_Thread_jump(thread);
   }
-  DWORD length = GetTempPathW(required, temporaryDirectory);
-  if (!length || length >= required) {
-    free(temporaryDirectory);
-    temporaryDirectory = NULL;
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
-    Arcadia_Thread_jump(thread);
-  }
-
-  WCHAR temporaryPath[MAX_PATH + 1];
-  if (!GetTempFileNameW(temporaryDirectory, L"Arc", 0, temporaryPath)) {
-    free(temporaryDirectory);
-    temporaryDirectory = NULL;
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
-    Arcadia_Thread_jump(thread);
-  }
-  free(temporaryDirectory);
-  temporaryDirectory = NULL;
-
-  int numberOfBytes = WideCharToMultiByte(CP_UTF8, 0, temporaryPath, -1, NULL, 0, NULL, NULL);
-  if (!numberOfBytes) {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
-    Arcadia_Thread_jump(thread);
-  }
-  char* utf8Path = malloc(sizeof(char) * numberOfBytes);
-  if (!utf8Path) {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
-    Arcadia_Thread_jump(thread);
-  }
-  if (!WideCharToMultiByte(CP_UTF8, 0, temporaryPath, -1, utf8Path, numberOfBytes, NULL, NULL)) {
-    free(utf8Path);
-    utf8Path = NULL;
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
-    Arcadia_Thread_jump(thread);
-  }
-
-  Arcadia_FilePath* filePath = NULL;
   Arcadia_JumpTarget jumpTarget;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
-    filePath = Arcadia_FilePath_parseWindows(thread, Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, utf8Path, numberOfBytes - 1))));
+    DWORD length = GetTempPathW(required, path);
+    if (!length || length >= required) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+      Arcadia_Thread_jump(thread);
+    }
+    Arcadia_FilePath* result = parseWidePath(thread, path);
     Arcadia_Thread_popJumpTarget(thread);
-    free(utf8Path);
-    utf8Path = NULL;
+    free(path);
+    return result;
   } else {
     Arcadia_Thread_popJumpTarget(thread);
-    free(utf8Path);
-    utf8Path = NULL;
+    free(path);
     Arcadia_Thread_jump(thread);
   }
-  return filePath;
+}
+
+Arcadia_FilePath*
+Arcadia_DefaultFileSystem_createTemporaryFileInDirectory
+  (
+    Arcadia_Thread* thread,
+    Arcadia_DefaultFileSystem* self,
+    Arcadia_FilePath* directory
+  )
+{
+  Arcadia_String* native = Arcadia_FilePath_toNative(thread, directory, Arcadia_BooleanValue_True);
+  const char* bytes = (const char*)Arcadia_String_getBytes(thread, native);
+  if (!bytes[0]) {
+    bytes = ".";
+  }
+  // GetTempFileNameW requires a directory no longer than MAX_PATH - 14.
+  WCHAR wideDirectory[MAX_PATH + 1];
+  int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, -1, wideDirectory, MAX_PATH + 1);
+  if (!length || length - 1 > MAX_PATH - 14) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  WCHAR path[MAX_PATH + 1];
+  if (!GetTempFileNameW(wideDirectory, L"Arc", 0, path)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_FilePath* result = parseWidePath(thread, path);
+    Arcadia_Thread_popJumpTarget(thread);
+    return result;
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    DeleteFileW(path);
+    Arcadia_Thread_jump(thread);
+  }
 }
 
 #endif
