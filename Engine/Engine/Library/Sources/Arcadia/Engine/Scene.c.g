@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Scene.h"
 #include "Arcadia/Engine/Engine.h"
 #include "Arcadia/Engine/Input/KeyboardKeyEvent.h"
@@ -577,9 +578,307 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Scene*)object)->engine);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Scene*)object)->engine = (Arcadia_Engine*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Scene*)object)->sceneManager);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Scene*)object)->sceneManager = (Arcadia_Engine_SceneManager*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Scene*)object)->applicationQuitRequestSignal);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Scene*)object)->applicationQuitRequestSignal = (Arcadia_Signal*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Scene_updateAudials(thread, (Arcadia_Engine_Scene*)object, (Arcadia_Real64Value)pdlAsReal64(thread, args[0]), (Arcadia_Integer32Value)pdlAsInteger32(thread, args[1]), (Arcadia_Integer32Value)pdlAsInteger32(thread, args[2]));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Scene_updateLogics(thread, (Arcadia_Engine_Scene*)object, (Arcadia_Real64Value)pdlAsReal64(thread, args[0]));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Scene_updateVisuals(thread, (Arcadia_Engine_Scene*)object, (Arcadia_Real64Value)pdlAsReal64(thread, args[0]), (Arcadia_Integer32Value)pdlAsInteger32(thread, args[1]), (Arcadia_Integer32Value)pdlAsInteger32(thread, args[2]));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Scene_handleKeyboardKeyEvent(thread, (Arcadia_Engine_Scene*)object, (Arcadia_Engine_Input_KeyboardKeyEvent*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Scene_handleMouseButtonEvent(thread, (Arcadia_Engine_Scene*)object, (Arcadia_Engine_Input_MouseButtonEvent*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_Scene_handleMousePointerEvent(thread, (Arcadia_Engine_Scene*)object, (Arcadia_Engine_Input_MousePointerEvent*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[9] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[3] = { 0 };
+    Arcadia_MethodSpecification methods[6] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"engine", sizeof(u8"engine") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Engine_getRegisteredType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Scene, engine);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Scene*)0)->engine);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"sceneManager", sizeof(u8"sceneManager") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Engine_SceneManager_getRegisteredType(thread);
+    fields[1].offset = offsetof(Arcadia_Engine_Scene, sceneManager);
+    fields[1].storageSize = sizeof(((Arcadia_Engine_Scene*)0)->sceneManager);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"applicationQuitRequestSignal", sizeof(u8"applicationQuitRequestSignal") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_Signal_getRegisteredType(thread);
+    fields[2].offset = offsetof(Arcadia_Engine_Scene, applicationQuitRequestSignal);
+    fields[2].storageSize = sizeof(((Arcadia_Engine_Scene*)0)->applicationQuitRequestSignal);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    Arcadia_TypeDescriptorValue parameterTypes_0[3] = { _Arcadia_Real64Value_getType(thread), _Arcadia_Integer32Value_getType(thread), _Arcadia_Integer32Value_getType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_0[3] = { 0, 0, 0 };
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"updateAudials", sizeof(u8"updateAudials") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = NULL;
+    methods[0].numberOfParameters = 3;
+    methods[0].parameterTypes = parameterTypes_0;
+    methods[0].parameterQualifiers = parameterQualifiers_0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    Arcadia_TypeDescriptorValue parameterTypes_1[1] = { _Arcadia_Real64Value_getType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_1[1] = { 0 };
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"updateLogics", sizeof(u8"updateLogics") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = NULL;
+    methods[1].numberOfParameters = 1;
+    methods[1].parameterTypes = parameterTypes_1;
+    methods[1].parameterQualifiers = parameterQualifiers_1;
+    methods[1].isVirtual = Arcadia_BooleanValue_True;
+    methods[1].invoke = &boxedMethodAdapter_1;
+    Arcadia_TypeDescriptorValue parameterTypes_2[3] = { _Arcadia_Real64Value_getType(thread), _Arcadia_Integer32Value_getType(thread), _Arcadia_Integer32Value_getType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_2[3] = { 0, 0, 0 };
+    methods[2].name = Arcadia_Names_getOrCreateName(thread, u8"updateVisuals", sizeof(u8"updateVisuals") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[2].name;
+    methods[2].returnType = NULL;
+    methods[2].numberOfParameters = 3;
+    methods[2].parameterTypes = parameterTypes_2;
+    methods[2].parameterQualifiers = parameterQualifiers_2;
+    methods[2].isVirtual = Arcadia_BooleanValue_True;
+    methods[2].invoke = &boxedMethodAdapter_2;
+    Arcadia_TypeDescriptorValue parameterTypes_3[1] = { _Arcadia_Engine_Input_KeyboardKeyEvent_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_3[1] = { 0 };
+    methods[3].name = Arcadia_Names_getOrCreateName(thread, u8"handleKeyboardKeyEvent", sizeof(u8"handleKeyboardKeyEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[3].name;
+    methods[3].returnType = NULL;
+    methods[3].numberOfParameters = 1;
+    methods[3].parameterTypes = parameterTypes_3;
+    methods[3].parameterQualifiers = parameterQualifiers_3;
+    methods[3].isVirtual = Arcadia_BooleanValue_True;
+    methods[3].invoke = &boxedMethodAdapter_3;
+    Arcadia_TypeDescriptorValue parameterTypes_4[1] = { _Arcadia_Engine_Input_MouseButtonEvent_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_4[1] = { 0 };
+    methods[4].name = Arcadia_Names_getOrCreateName(thread, u8"handleMouseButtonEvent", sizeof(u8"handleMouseButtonEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[4].name;
+    methods[4].returnType = NULL;
+    methods[4].numberOfParameters = 1;
+    methods[4].parameterTypes = parameterTypes_4;
+    methods[4].parameterQualifiers = parameterQualifiers_4;
+    methods[4].isVirtual = Arcadia_BooleanValue_True;
+    methods[4].invoke = &boxedMethodAdapter_4;
+    Arcadia_TypeDescriptorValue parameterTypes_5[1] = { _Arcadia_Engine_Input_MousePointerEvent_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_5[1] = { 0 };
+    methods[5].name = Arcadia_Names_getOrCreateName(thread, u8"handleMousePointerEvent", sizeof(u8"handleMousePointerEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[5].name;
+    methods[5].returnType = NULL;
+    methods[5].numberOfParameters = 1;
+    methods[5].parameterTypes = parameterTypes_5;
+    methods[5].parameterQualifiers = parameterQualifiers_5;
+    methods[5].isVirtual = Arcadia_BooleanValue_True;
+    methods[5].invoke = &boxedMethodAdapter_5;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 3, methods, 6);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene,

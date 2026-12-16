@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Visuals/CanvasActivationStateChangedEvent.h"
 #include "Arcadia/Engine/Visuals/CanvasEvent.h"
 
@@ -181,9 +182,74 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Visuals_CanvasActivationStateChangedEvent*)object)->active);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_CanvasActivationStateChangedEvent*)object)->active = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[1] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[1] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"active", sizeof(u8"active") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Visuals_CanvasActivationStateChangedEvent, active);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Visuals_CanvasActivationStateChangedEvent*)0)->active);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 1, NULL, 0);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Visuals.CanvasActivationStateChangedEvent", Arcadia_Engine_Visuals_CanvasActivationStateChangedEvent,

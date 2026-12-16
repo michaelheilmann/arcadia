@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Visuals/Resources/MaterialResource.h"
 #include "Arcadia/Engine/Visuals/BackendContext.h"
 #include "Arcadia/Engine/Visuals/BlendFunction.h"
@@ -240,9 +241,179 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Visuals_MaterialResource*)object)->blendEnabled);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_MaterialResource*)object)->blendEnabled = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), ((Arcadia_Engine_Visuals_MaterialResource*)object)->blendSourceFunction));
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_MaterialResource*)object)->blendSourceFunction = (Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, value, _Arcadia_Engine_Visuals_BlendFunction_getType(thread));
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), ((Arcadia_Engine_Visuals_MaterialResource*)object)->blendDestinationFunction));
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_MaterialResource*)object)->blendDestinationFunction = (Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, value, _Arcadia_Engine_Visuals_BlendFunction_getType(thread));
+}
+
+static Arcadia_Value
+fieldGet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), ((Arcadia_Engine_Visuals_MaterialResource*)object)->ambientColorSource));
+}
+
+static void
+fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_MaterialResource*)object)->ambientColorSource = (Arcadia_Engine_Visuals_ColorSource)pdlAsEnumeration(thread, value, _Arcadia_Engine_Visuals_ColorSource_getType(thread));
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[4] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[4] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"blendEnabled", sizeof(u8"blendEnabled") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, blendEnabled);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->blendEnabled);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"blendSourceFunction", sizeof(u8"blendSourceFunction") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Engine_Visuals_BlendFunction_getType(thread);
+    fields[1].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, blendSourceFunction);
+    fields[1].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->blendSourceFunction);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"blendDestinationFunction", sizeof(u8"blendDestinationFunction") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_Engine_Visuals_BlendFunction_getType(thread);
+    fields[2].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, blendDestinationFunction);
+    fields[2].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->blendDestinationFunction);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"ambientColorSource", sizeof(u8"ambientColorSource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[3].name;
+    fields[3].valueType = _Arcadia_Engine_Visuals_ColorSource_getType(thread);
+    fields[3].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, ambientColorSource);
+    fields[3].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->ambientColorSource);
+    fields[3].get = &fieldGet_3;
+    fields[3].set = &fieldSet_3;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 4, NULL, 0);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Visuals.MaterialResource", Arcadia_Engine_Visuals_MaterialResource,
