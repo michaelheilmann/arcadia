@@ -70,6 +70,83 @@ regressionTest1
   Arcadia_Tests_assertTrue(thread, Arcadia_Object_isEqualTo(thread, (Arcadia_Object*)u, &t));
 }
 
+static void
+assertNativeConversionFails
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FilePath* path,
+    Arcadia_BooleanValue appendZeroTerminator
+  )
+{
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_FilePath_toNative(thread, path, appendZeroTerminator);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
+  } else {
+    Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+    Arcadia_Tests_assertTrue(thread, status == Arcadia_Status_ConversionFailed);
+  }
+}
+
+static void
+nativeNulConversionTests
+  (
+    Arcadia_Thread* thread
+  )
+{
+  static const char inputs[][3] = {
+    { 0, 'a', 'b' },
+    { 'a', 0, 'b' },
+    { 'a', 'b', 0 },
+  };
+  for (size_t i = 0; i < sizeof(inputs) / sizeof(inputs[0]); ++i) {
+    Arcadia_String* input = Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, inputs[i], sizeof(inputs[i]))));
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)input);
+    Arcadia_FilePath* path = Arcadia_FilePath_parseGeneric(thread, input);
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)path);
+    Arcadia_String* generic = Arcadia_FilePath_toGeneric(thread, path);
+    Arcadia_Tests_assertTrue(thread, Arcadia_String_getNumberOfBytes(thread, generic) == sizeof(inputs[i]));
+    Arcadia_Tests_assertTrue(thread, !memcmp(Arcadia_String_getBytes(thread, generic), inputs[i], sizeof(inputs[i])));
+    assertNativeConversionFails(thread, path, Arcadia_BooleanValue_False);
+    assertNativeConversionFails(thread, path, Arcadia_BooleanValue_True);
+    Arcadia_ValueStack_popValues(thread, 1);
+
+    path = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"a.txt"));
+    Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)path);
+    Arcadia_FilePath_addOrReplaceExtension(thread, path, input);
+    generic = Arcadia_FilePath_toGeneric(thread, path);
+    char expected[] = { 'a', '.', inputs[i][0], inputs[i][1], inputs[i][2] };
+    Arcadia_Tests_assertTrue(thread, Arcadia_String_getNumberOfBytes(thread, generic) == sizeof(expected));
+    Arcadia_Tests_assertTrue(thread, !memcmp(Arcadia_String_getBytes(thread, generic), expected, sizeof(expected)));
+    assertNativeConversionFails(thread, path, Arcadia_BooleanValue_False);
+    assertNativeConversionFails(thread, path, Arcadia_BooleanValue_True);
+    Arcadia_ValueStack_popValues(thread, 2);
+  }
+
+  Arcadia_FilePath* path = Arcadia_FilePath_parseGeneric(thread, Arcadia_String_createFromCxxString(thread, u8"a.txt"));
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)path);
+  Arcadia_String* native = Arcadia_FilePath_toNative(thread, path, Arcadia_BooleanValue_False);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_getNumberOfBytes(thread, native) == 5);
+  Arcadia_Tests_assertTrue(thread, !memcmp(Arcadia_String_getBytes(thread, native), "a.txt", 5));
+  native = Arcadia_FilePath_toNative(thread, path, Arcadia_BooleanValue_True);
+  Arcadia_Tests_assertTrue(thread, Arcadia_String_getNumberOfBytes(thread, native) == 6);
+  Arcadia_Tests_assertTrue(thread, !memcmp(Arcadia_String_getBytes(thread, native), "a.txt", 6));
+  Arcadia_ValueStack_popValues(thread, 1);
+}
+
+static int
+runNativeNulConversion
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&nativeNulConversionTests) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 static int
 runNormalization
   (
@@ -98,6 +175,7 @@ main
   static const Arcadia_Testing_Case cases[] = {
     { "Normalization", &runNormalization },
     { "ParentTraversal", &runParentTraversal },
+    { "NativeNulConversion", &runNativeNulConversion },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }
