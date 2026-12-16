@@ -14,7 +14,7 @@
 - `Runtime/FileSystem/Tests/CMakeLists.txt` includes `FilePathTests`, `DirectoryIteratorTests`, and `FileContentsTests`.
 - Existing tests cover file path parsing/conversion, directory iteration assets, and temporary-file contents/lifecycle.
 - FilePathTests exposes `Normalization` and `ParentTraversal` through Arcadia.Testing; DirectoryIteratorTests exposes `Directory1` and `Directory2` over the existing asset directories. Omit arguments to run both in their original order, or use `--case NAME` to run one. Each case retains its safeExecute/process boundary; CTest discovers individual `Executable.Case` registrations through `--list`, retaining RUN_SERIAL and the suite's binary working directory. The former whole-suite selectors for these two suites are retired.
-- FileContentsTests exercises the native temporary-file API and overwrite/read/delete sequence. CTest gives it a unique build-tree working directory and TMP/TEMP/TMPDIR per case/configuration/session; this audited suite opts in to parallel execution. DirectoryIteratorTests and the remaining FileSystem suites retain serial scheduling. See Runtime/Testing/Isolation.md before changing output paths or scheduling.
+- FileContentsTests exercises temporary-directory discovery, explicit directory selection, uniqueness, missing and invalid directories, native temporary-file creation and overwrite/read/delete lifecycle. Linux environment discovery covers nonempty, empty and unset TMPDIR without creating files in the fallback /tmp. CTest gives it a unique build-tree working directory and TMP/TEMP/TMPDIR per case/configuration/session; this audited suite opts in to parallel execution. DirectoryIteratorTests and the remaining FileSystem suites retain serial scheduling. See Runtime/Testing/Isolation.md before changing output paths or scheduling.
 
 ## CMake Notes
 
@@ -33,7 +33,7 @@
 ## FileSystem Dispatch
 
 - `FileSystem.h` defines the virtual dispatch table for filesystem operations.
-- `FileSystem.c` public functions are thin virtual-call wrappers, for example `Arcadia_FileSystem_createTemporaryFile` dispatches to `createTemporaryFile`.
+- `FileSystem.c` dispatches `getTemporaryDirectory` and `createTemporaryFileInDirectory` separately. The nonvirtual `Arcadia_FileSystem_createTemporaryFile` convenience operation discovers the directory, roots it across creation, and releases the root on success or failure.
 - `Implementation/DefaultFileSystem.c` initializes `Arcadia_DefaultFileSystem` and wires function pointers in `Arcadia_DefaultFileSystem_initializeDispatchImpl`.
 - Platform helper functions must be included and assigned there when they implement a virtual operation.
 
