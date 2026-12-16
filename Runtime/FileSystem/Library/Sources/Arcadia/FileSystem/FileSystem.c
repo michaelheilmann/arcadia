@@ -257,6 +257,16 @@ Arcadia_FileSystem_regularFileExists
 { Arcadia_VirtualCallWithReturn(Arcadia_FileSystem, regularFileExists, self, path); }
 
 void
+Arcadia_FileSystem_replaceRegularFile
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* source,
+    Arcadia_FilePath* destination
+  )
+{ Arcadia_VirtualCall(Arcadia_FileSystem, replaceRegularFile, self, source, destination); }
+
+void
 Arcadia_FileSystem_setFileContents
   (
     Arcadia_Thread* thread,

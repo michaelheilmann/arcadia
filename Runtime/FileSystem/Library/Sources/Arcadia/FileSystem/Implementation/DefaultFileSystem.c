@@ -25,6 +25,9 @@
 #include "Arcadia/FileSystem/Implementation/deleteRegularFile.h"
 #include "Arcadia/FileSystem/Implementation/getFileType.h"
 
+#include <string.h>
+#include <stdlib.h>
+
 #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
 
   #include "Arcadia/FileSystem/Windows/DirectoryIteratorWindows.h"
@@ -52,6 +55,7 @@
       Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Cygwin
 
   #include <string.h> // strlen
+  #include <stdio.h> // rename
   #include <sys/stat.h> // stat
   #include <sys/types.h>
   #include <errno.h> // errno
@@ -229,6 +233,15 @@ Arcadia_DefaultFileSystem_regularFileExistsImpl
   );
 
 static void
+Arcadia_DefaultFileSystem_replaceRegularFileImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* source,
+    Arcadia_FilePath* destination
+  );
+
+static void
 Arcadia_DefaultFileSystem_setFileContentsImpl
   (
     Arcadia_Thread* thread,
@@ -337,6 +350,7 @@ Arcadia_DefaultFileSystem_initializeDispatchImpl
 
   ((Arcadia_FileSystemDispatch*)self)->regularFileExists = (Arcadia_BooleanValue(*)(Arcadia_Thread*, Arcadia_FileSystem*, Arcadia_FilePath*)) & Arcadia_DefaultFileSystem_regularFileExistsImpl;
 
+  ((Arcadia_FileSystemDispatch*)self)->replaceRegularFile = &Arcadia_DefaultFileSystem_replaceRegularFileImpl;
   ((Arcadia_FileSystemDispatch*)self)->setFileContents = (void (*)(Arcadia_Thread*, Arcadia_FileSystem*, Arcadia_FilePath*, Arcadia_ByteArrayBuilder*)) & Arcadia_DefaultFileSystem_setFileContentsImpl;
 }
 
@@ -837,6 +851,210 @@ Arcadia_DefaultFileSystem_setFileContentsImpl
   }
   Arcadia_FileHandle_close(thread, fileHandle);
   fileHandle = NULL;
+}
+
+// Convert and copy each path before converting the next managed path.
+static char*
+copyReplacementPath
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FilePath* path
+  )
+{
+  Arcadia_String* native = Arcadia_FilePath_toNative(thread, path, Arcadia_BooleanValue_True);
+  Arcadia_SizeValue size = Arcadia_String_getNumberOfBytes(thread, native);
+  const char* bytes = (const char*)Arcadia_String_getBytes(thread, native);
+  if (size < 2 || bytes[size - 1] || memchr(bytes, 0, size - 1)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  char* result = malloc(size);
+  if (!result) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  memcpy(result, bytes, size);
+  return result;
+}
+
+#if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Windows
+
+static Arcadia_BooleanValue
+isSupportedReplacementPath
+  (
+    const char* path
+  )
+{
+  // Reject UNC paths, device namespaces and alternate data streams.
+  if (path[0] == '\\' && path[1] == '\\') {
+    return Arcadia_BooleanValue_False;
+  }
+  const char* colon = strchr(path, ':');
+  if (colon && colon != path + 1) {
+    return Arcadia_BooleanValue_False;
+  }
+  if (colon && strchr(colon + 1, ':')) {
+    return Arcadia_BooleanValue_False;
+  }
+  return Arcadia_BooleanValue_True;
+}
+
+static Arcadia_BooleanValue
+isRegularFileAttributes
+  (
+    DWORD attributes
+  )
+{
+  DWORD invalidAttributes = FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DEVICE;
+  return attributes != INVALID_FILE_ATTRIBUTES && !(attributes & invalidAttributes);
+}
+
+static Arcadia_BooleanValue
+readRegularFileIdentity
+  (
+    const char* path,
+    BY_HANDLE_FILE_INFORMATION* identity
+  )
+{
+  HANDLE handle = CreateFileA(path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                              NULL, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+  if (handle == INVALID_HANDLE_VALUE) {
+    return Arcadia_BooleanValue_False;
+  }
+  Arcadia_BooleanValue result = Arcadia_BooleanValue_False;
+  if (GetFileType(handle) == FILE_TYPE_DISK) {
+    result = GetFileInformationByHandle(handle, identity)
+             ? Arcadia_BooleanValue_True : Arcadia_BooleanValue_False;
+  }
+  // Release the inspection handle before attempting publication.
+  if (!CloseHandle(handle)) {
+    return Arcadia_BooleanValue_False;
+  }
+  return result;
+}
+
+static Arcadia_BooleanValue
+areSameFileIdentities
+  (
+    const BY_HANDLE_FILE_INFORMATION* a,
+    const BY_HANDLE_FILE_INFORMATION* b
+  )
+{
+  return a->dwVolumeSerialNumber == b->dwVolumeSerialNumber &&
+         a->nFileIndexHigh == b->nFileIndexHigh &&
+         a->nFileIndexLow == b->nFileIndexLow;
+}
+
+static Arcadia_BooleanValue
+validateReplacementFiles
+  (
+    const char* source,
+    const char* destination
+  )
+{
+  if (!isRegularFileAttributes(GetFileAttributesA(source))) {
+    return Arcadia_BooleanValue_False;
+  }
+  BY_HANDLE_FILE_INFORMATION sourceIdentity;
+  if (!readRegularFileIdentity(source, &sourceIdentity)) {
+    return Arcadia_BooleanValue_False;
+  }
+
+  DWORD destinationAttributes = GetFileAttributesA(destination);
+  if (destinationAttributes == INVALID_FILE_ATTRIBUTES) {
+    // Only an absent final component permits publication without replacement.
+    return GetLastError() == ERROR_FILE_NOT_FOUND;
+  }
+  if (!isRegularFileAttributes(destinationAttributes)) {
+    return Arcadia_BooleanValue_False;
+  }
+  BY_HANDLE_FILE_INFORMATION destinationIdentity;
+  if (!readRegularFileIdentity(destination, &destinationIdentity)) {
+    return Arcadia_BooleanValue_False;
+  }
+  return !areSameFileIdentities(&sourceIdentity, &destinationIdentity);
+}
+
+static Arcadia_BooleanValue
+replaceNativeRegularFile
+  (
+    const char* source,
+    const char* destination
+  )
+{
+  if (!isSupportedReplacementPath(source)) {
+    return Arcadia_BooleanValue_False;
+  }
+  if (!isSupportedReplacementPath(destination)) {
+    return Arcadia_BooleanValue_False;
+  }
+  if (!validateReplacementFiles(source, destination)) {
+    return Arcadia_BooleanValue_False;
+  }
+  // No inspection handles remain open. Never request MOVEFILE_COPY_ALLOWED.
+  return MoveFileExA(source, destination, MOVEFILE_REPLACE_EXISTING)
+         ? Arcadia_BooleanValue_True : Arcadia_BooleanValue_False;
+}
+
+#else
+
+static Arcadia_BooleanValue
+replaceNativeRegularFile
+  (
+    const char* source,
+    const char* destination
+  )
+{
+  struct stat sourceStatus, destinationStatus;
+  if (lstat(source, &sourceStatus)) {
+    return Arcadia_BooleanValue_False;
+  }
+  if (!S_ISREG(sourceStatus.st_mode)) {
+    return Arcadia_BooleanValue_False;
+  }
+  if (!lstat(destination, &destinationStatus)) {
+    if (!S_ISREG(destinationStatus.st_mode)) {
+      return Arcadia_BooleanValue_False;
+    }
+    if (sourceStatus.st_dev == destinationStatus.st_dev &&
+        sourceStatus.st_ino == destinationStatus.st_ino) {
+      return Arcadia_BooleanValue_False;
+    }
+  } else if (errno != ENOENT) {
+    return Arcadia_BooleanValue_False;
+  }
+  return rename(source, destination) == 0 ? Arcadia_BooleanValue_True : Arcadia_BooleanValue_False;
+}
+
+#endif
+
+static void
+Arcadia_DefaultFileSystem_replaceRegularFileImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* source,
+    Arcadia_FilePath* destination
+  )
+{
+  char* sourceBytes = copyReplacementPath(thread, source);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    char* destinationBytes = copyReplacementPath(thread, destination);
+    Arcadia_BooleanValue result = replaceNativeRegularFile(sourceBytes, destinationBytes);
+    free(destinationBytes);
+    if (!result) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+      Arcadia_Thread_jump(thread);
+    }
+    Arcadia_Thread_popJumpTarget(thread);
+    free(sourceBytes);
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    free(sourceBytes);
+    Arcadia_Thread_jump(thread);
+  }
 }
 
 static Arcadia_DefaultFileSystem*

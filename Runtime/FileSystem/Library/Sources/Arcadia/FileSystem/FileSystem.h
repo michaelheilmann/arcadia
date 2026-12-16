@@ -170,6 +170,15 @@ struct Arcadia_FileSystemDispatch {
     );
 
   void
+  (*replaceRegularFile)
+    (
+      Arcadia_Thread* thread,
+      Arcadia_FileSystem* self,
+      Arcadia_FilePath* source,
+      Arcadia_FilePath* destination
+    );
+
+  void
   (*setFileContents)
     (
       Arcadia_Thread* thread,
@@ -355,6 +364,16 @@ Arcadia_FileSystem_regularFileExists
     Arcadia_Thread* thread,
     Arcadia_FileSystem* self,
     Arcadia_FilePath* path
+  );
+
+// https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_replaceRegularFile
+void
+Arcadia_FileSystem_replaceRegularFile
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* source,
+    Arcadia_FilePath* destination
   );
 
 // https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_FileSystem_setFileContents
