@@ -136,7 +136,7 @@ Arcadia_defineObjectTypeWithInterfaces
     Arcadia_Object,
     &_Arcadia_MyObjectY_typeOperations,
     {
-      .interfaceType = _Arcadia_MyInterfaceB_getType(thread),
+      .interfaceType = _Arcadia_MyInterfaceB_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_MyInterfaceBDispatch),
       .initializeDispatch =
         (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_MyObjectY_initializeMyInterfaceBDispatchImpl
@@ -242,7 +242,7 @@ Arcadia_defineObjectTypeWithInterfaces
     Arcadia_MyObjectY,
     &_Arcadia_MyObjectX_typeOperations,
     {
-      .interfaceType = _Arcadia_MyInterfaceB_getType(thread),
+      .interfaceType = _Arcadia_MyInterfaceB_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_MyInterfaceBDispatch),
       .initializeDispatch =
         (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_MyObjectX_initializeMyInterfaceBDispatchImpl

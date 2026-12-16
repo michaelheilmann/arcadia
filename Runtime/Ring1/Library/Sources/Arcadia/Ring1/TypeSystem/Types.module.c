@@ -838,7 +838,7 @@ validateMemberLookup
   if (!isRegisteredTypeNode((TypeNode*)owner)) {
     raiseInvalidMemberSpecification(thread);
   }
-  if (!((TypeNode*)owner)->members || ((TypeNode*)owner)->membersPublicationInProgress) {
+  if (!((TypeNode*)owner)->members || ((TypeNode*)owner)->state == Arcadia_TypeState_Linking) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NotInitialized);
     Arcadia_Thread_jump(thread);
   }
@@ -878,7 +878,7 @@ Arcadia_TypeDescriptor_getField
 {
   validateMemberLookup(thread, owner, name);
   for (TypeNode* node = (TypeNode*)owner; node; ) {
-    if (node->membersPublicationInProgress) {
+    if (node->state == Arcadia_TypeState_Linking) {
       Arcadia_Thread_setStatus(thread, Arcadia_Status_NotInitialized);
       Arcadia_Thread_jump(thread);
     }
@@ -904,7 +904,7 @@ findInterfaceMethod
     Arcadia_Name* name
   )
 {
-  if (!node->members || node->membersPublicationInProgress) {
+  if (!node->members || node->state == Arcadia_TypeState_Linking) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NotInitialized);
     Arcadia_Thread_jump(thread);
   }
@@ -939,7 +939,7 @@ Arcadia_TypeDescriptor_getMethod
     return findInterfaceMethod(thread, (TypeNode*)owner, name);
   }
   for (TypeNode* node = (TypeNode*)owner; node; ) {
-    if (node->membersPublicationInProgress) {
+    if (node->state == Arcadia_TypeState_Linking) {
       Arcadia_Thread_setStatus(thread, Arcadia_Status_NotInitialized);
       Arcadia_Thread_jump(thread);
     }
@@ -1172,6 +1172,9 @@ Arcadia_TypeDescriptor_publishMembers
   // Inside an ensure callback this store stages the validated collections.
   // Public readers cannot observe them until the callback succeeds.
   node->members = metadata;
+  if (node->state != Arcadia_TypeState_Linking) {
+    node->state = Arcadia_TypeState_Linked;
+  }
 }
 
 Arcadia_BooleanValue
@@ -1185,9 +1188,123 @@ Arcadia_TypeDescriptor_hasPublishedMembers
     raiseInvalidMemberSpecification(thread);
   }
   TypeNode* node = (TypeNode*)owner;
-  return node->members && !node->membersPublicationInProgress
+  return node->members && node->state == Arcadia_TypeState_Linked
     ? Arcadia_BooleanValue_True
     : Arcadia_BooleanValue_False;
+}
+
+static void
+ensureLinked
+  (
+    Arcadia_Thread* thread,
+    TypeNode* node
+  );
+
+static void
+linkType
+  (
+    Arcadia_Thread* thread,
+    TypeNode* node,
+    Arcadia_TypeDescriptor_PublishMembersCallbackFunction* callback,
+    Arcadia_BooleanValue* inProgress,
+    Arcadia_BooleanValue linkDependencies
+  )
+{
+  // Metadata is staged until this entire link operation succeeds.
+  node->state = Arcadia_TypeState_Linking;
+  if (inProgress) {
+    *inProgress = Arcadia_BooleanValue_True;
+  }
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    if (linkDependencies) {
+      if (node->kind == Arcadia_TypeKind_Object) {
+        ObjectTypeNode* objectNode = (ObjectTypeNode*)node;
+        if (objectNode->parentObjectType) {
+          ensureLinked(thread, objectNode->parentObjectType);
+        }
+        for (size_t i = 0; i < objectNode->interfaceImplementations.size; ++i) {
+          ensureLinked(thread, objectNode->interfaceImplementations.elements[i].interfaceType);
+        }
+      } else if (node->kind == Arcadia_TypeKind_Interface) {
+        InterfaceTypeNode* interfaceNode = (InterfaceTypeNode*)node;
+        for (size_t i = 0; i < interfaceNode->extends.size; ++i) {
+          ensureLinked(thread, interfaceNode->extends.elements[i]);
+        }
+      }
+    }
+    if (callback) {
+      (*callback)(thread, node);
+      if (!node->members) {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_NotInitialized);
+        Arcadia_Thread_jump(thread);
+      }
+    }
+    Arcadia_Thread_popJumpTarget(thread);
+    node->state = Arcadia_TypeState_Linked;
+    if (inProgress) {
+      *inProgress = Arcadia_BooleanValue_False;
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    // Keep the registered identity; only this type's staged metadata is lost.
+    Arcadia_MemberMetadata* metadata = node->members;
+    node->members = NULL;
+    destroyMemberMetadata(Arcadia_Thread_getProcess(thread), metadata);
+    node->state = Arcadia_TypeState_Registered;
+    if (inProgress) {
+      *inProgress = Arcadia_BooleanValue_False;
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
+static void
+ensureLinked
+  (
+    Arcadia_Thread* thread,
+    TypeNode* node
+  )
+{
+  if (node->state == Arcadia_TypeState_Linked) {
+    return;
+  }
+  if (node->state == Arcadia_TypeState_Linking) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_NotInitialized);
+    Arcadia_Thread_jump(thread);
+  }
+  if (node->state != Arcadia_TypeState_Registered) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  linkType(thread, node, node->publishMembers, NULL, Arcadia_BooleanValue_True);
+}
+
+Arcadia_TypeState
+Arcadia_TypeDescriptor_getState
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  if (!owner || !isRegisteredTypeNode((TypeNode*)owner)) {
+    raiseInvalidMemberSpecification(thread);
+  }
+  return ((TypeNode*)owner)->state;
+}
+
+void
+Arcadia_TypeDescriptor_ensureLinked
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  if (!owner || !isRegisteredTypeNode((TypeNode*)owner)) {
+    raiseInvalidMemberSpecification(thread);
+  }
+  ensureLinked(thread, (TypeNode*)owner);
 }
 
 void
@@ -1203,35 +1320,77 @@ Arcadia_TypeDescriptor_ensureMembers
     raiseInvalidMemberSpecification(thread);
   }
   TypeNode* node = (TypeNode*)owner;
-  if (node->members || node->membersPublicationInProgress || *inProgress) {
+  if (node->members || node->state == Arcadia_TypeState_Linking) {
     return;
   }
+  linkType(thread, node, callback, inProgress, Arcadia_BooleanValue_False);
+}
 
-  // The guard permits circular type identity references while preventing
-  // recursive publication of the same type. Failures clear it for retries.
-  *inProgress = Arcadia_BooleanValue_True;
-  node->membersPublicationInProgress = Arcadia_BooleanValue_True;
+void
+Arcadia_TypeRegistration_reset
+  (
+    Arcadia_TypeRegistration* registration
+  )
+{
+  registration->descriptor = NULL;
+  registration->pendingState = Arcadia_TypeState_Unregistered;
+}
+
+Arcadia_TypeDescriptorValue
+Arcadia_TypeRegistration_ensureRegistered
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeRegistration* registration,
+    Arcadia_TypeRegistration_RegisterCallbackFunction* registerType,
+    Arcadia_TypeDescriptor_PublishMembersCallbackFunction* publishMembers
+  )
+{
+  if (!registration || !registerType) {
+    raiseInvalidMemberSpecification(thread);
+  }
+  if (registration->descriptor) {
+    return registration->descriptor;
+  }
+  if (registration->pendingState != Arcadia_TypeState_Unregistered) {
+    // A structural cycle cannot be resolved to a usable type identity.
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+
+  registration->pendingState = Arcadia_TypeState_Registering;
   Arcadia_JumpTarget jumpTarget;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
-    (*callback)(thread, owner);
-    if (!node->members) {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_NotInitialized);
-      Arcadia_Thread_jump(thread);
+    Arcadia_TypeDescriptorValue descriptor = (*registerType)(thread);
+    if (!descriptor || !isRegisteredTypeNode((TypeNode*)descriptor)) {
+      raiseInvalidMemberSpecification(thread);
     }
+    ((TypeNode*)descriptor)->publishMembers = publishMembers;
+    registration->descriptor = descriptor;
+    // From here on, only the registered descriptor owns lifecycle state.
+    registration->pendingState = Arcadia_TypeState_Unregistered;
     Arcadia_Thread_popJumpTarget(thread);
-    node->membersPublicationInProgress = Arcadia_BooleanValue_False;
-    *inProgress = Arcadia_BooleanValue_False;
+    return descriptor;
   } else {
     Arcadia_Thread_popJumpTarget(thread);
-    // Roll back staged collections without exposing borrowed descriptors.
-    Arcadia_MemberMetadata* metadata = node->members;
-    node->members = NULL;
-    destroyMemberMetadata(Arcadia_Thread_getProcess(thread), metadata);
-    node->membersPublicationInProgress = Arcadia_BooleanValue_False;
-    *inProgress = Arcadia_BooleanValue_False;
+    Arcadia_TypeRegistration_reset(registration);
     Arcadia_Thread_jump(thread);
   }
+}
+
+Arcadia_TypeDescriptorValue
+Arcadia_TypeRegistration_getType
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeRegistration* registration,
+    Arcadia_TypeRegistration_RegisterCallbackFunction* registerType,
+    Arcadia_TypeDescriptor_PublishMembersCallbackFunction* publishMembers
+  )
+{
+  Arcadia_TypeDescriptorValue descriptor =
+    Arcadia_TypeRegistration_ensureRegistered(thread, registration, registerType, publishMembers);
+  ensureLinked(thread, (TypeNode*)descriptor);
+  return descriptor;
 }
 
 static Arcadia_BooleanValue
@@ -1617,6 +1776,7 @@ Arcadia_registerEnumerationType
     Arcadia_Thread_jump(thread);
   }
 
+  typeNode->state = Arcadia_TypeState_Registered;
   typeNode->next = g_typeNodes->buckets[index];
   g_typeNodes->buckets[index] = typeNode;
   g_typeNodes->size++;
@@ -1707,6 +1867,7 @@ Arcadia_registerInterfaceType
     }
 
     // All operations that can fail have completed; publish exactly once.
+    typeNode->state = Arcadia_TypeState_Registered;
     typeNode->next = g_typeNodes->buckets[index];
     g_typeNodes->buckets[index] = typeNode;
     ++g_typeNodes->size;
@@ -1755,6 +1916,7 @@ Arcadia_registerInternalType
     Arcadia_Thread_jump(thread);
   }
 
+  typeNode->state = Arcadia_TypeState_Registered;
   typeNode->next = g_typeNodes->buckets[index];
   g_typeNodes->buckets[index] = typeNode;
   g_typeNodes->size++;
@@ -1913,6 +2075,7 @@ Arcadia_registerObjectTypeWithInterfaces
     typeNode->kind = Arcadia_TypeKind_Object;
     typeNode->name = name;
     typeNode->typeOperations = typeOperations;
+    typeNode->publishMembers = typeOperations->publishMembers;
     typeNode->typeDestructing = typeDestructing;
     node->valueSize = valueSize;
     node->dispatchSize = dispatchSize;
@@ -2004,6 +2167,7 @@ Arcadia_registerObjectTypeWithInterfaces
       }
     }
     // No failure-capable work follows publication.
+    typeNode->state = Arcadia_TypeState_Registered;
     typeNode->next = g_typeNodes->buckets[index];
     g_typeNodes->buckets[index] = typeNode;
     ++g_typeNodes->size;
@@ -2059,6 +2223,7 @@ Arcadia_registerScalarType
     Arcadia_Thread_jump(thread);
   }
 
+  typeNode->state = Arcadia_TypeState_Registered;
   typeNode->next = g_typeNodes->buckets[index];
   g_typeNodes->buckets[index] = typeNode;
   g_typeNodes->size++;

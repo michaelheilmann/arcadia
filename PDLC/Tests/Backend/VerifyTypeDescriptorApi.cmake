@@ -74,6 +74,8 @@ set(descriptorFragments
   "Arcadia_MethodSpecification methods[4]"
   "offsetof(Test_Sized, length)"
   "fields[0].storageSize"
+  "fields[0].valueType = _Arcadia_SizeValue_getType(thread)"
+  "parameterTypes_3[1] = { _Test_Sized_getRegisteredType(thread) }"
   "methods[0].invokeSizeValue0 = &methodAdapter_0"
   "methods[2].invokeSizeValue1 = &methodAdapter_2"
   "Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 1, methods, 4)"
@@ -84,3 +86,31 @@ foreach(fragment IN LISTS descriptorFragments)
     message(FATAL_ERROR "Missing generated descriptor fragment '${fragment}' in Test.Sized")
   endif()
 endforeach()
+
+# Structural and reflected references must resolve registered identities.
+# Inspect the actual generated sources for both object and interface paths.
+function(requireDescriptorFragment relativePath fragment)
+  file(READ "${SOURCE_ROOT}/${relativePath}" contents)
+  string(FIND "${contents}" "${fragment}" index)
+  if(index EQUAL -1)
+    message(FATAL_ERROR
+      "Missing registration-only descriptor fragment '${fragment}' in ${relativePath}")
+  endif()
+endfunction()
+
+requireDescriptorFragment("Test/OptionalContext.c.g"
+  "fields[0].valueType = _Test_Base_getRegisteredType(thread)")
+requireDescriptorFragment("Test/OptionalContext.c.g"
+  "fields[1].valueType = _Test_Optional_getRegisteredType(thread)")
+requireDescriptorFragment("Test/OptionalContext.c.g"
+  ".returnType = _Test_Base_getRegisteredType(thread)")
+requireDescriptorFragment("Test/CounterImpl.c.g"
+  "{ _Test_Counter_getRegisteredType(thread), sizeof(")
+requireDescriptorFragment("Test/NativeCounterImpl.c.g"
+  "{ _Test_NativeCounter_getRegisteredType(thread), sizeof(")
+requireDescriptorFragment("Test/ReferenceIdentity.c"
+  "methods[0].returnType = _Test_ReferenceIdentity_getRegisteredType(thread)")
+requireDescriptorFragment("Test/ReferenceIdentity.c"
+  "parameterTypes_0[] = { _Test_Base_getRegisteredType(thread) }")
+requireDescriptorFragment("Test/ReferenceIdentity.c"
+  "_Test_Optional_getRegisteredType(thread)")

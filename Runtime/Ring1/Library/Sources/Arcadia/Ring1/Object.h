@@ -49,6 +49,12 @@ typedef struct Arcadia_ObjectDispatch {
 } Arcadia_ObjectDispatch;
 
 Arcadia_TypeDescriptorValue
+_Arcadia_Object_getRegisteredType
+  (
+    Arcadia_Thread* thread
+  );
+
+Arcadia_TypeDescriptorValue
 _Arcadia_Object_getType
   (
     Arcadia_Thread* thread
@@ -71,6 +77,11 @@ struct Arcadia_Object {
   typedef struct _cName##Dispatch _cName##Dispatch; \
   typedef struct _cName _cName; \
   Arcadia_TypeDescriptorValue \
+  _##_cName##_getRegisteredType \
+    ( \
+      Arcadia_Thread* thread \
+    ); \
+  Arcadia_TypeDescriptorValue \
   _##_cName##_getType \
     ( \
       Arcadia_Thread* thread \
@@ -79,51 +90,25 @@ struct Arcadia_Object {
 /// R(untime) ex(tension) macro.
 /// @param _cilName, _cilParentName UTF8 string literals for the Common Intermediate Language type names of the type and its parent type.
 #define Arcadia_defineObjectType(_cilName, _cName, _cilParentName, _cParentName, _cTypeOperations) \
-  static Arcadia_TypeDescriptorValue g_##_cName##_type = NULL; \
-  static Arcadia_BooleanValue g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
-  \
-  static void \
-  _##_cName##_typeDestructing \
-    ( \
-      void *context \
-    ) \
-  { \
-    g_##_cName##_type = NULL; \
-    g_##_cName##_publishingMembers = Arcadia_BooleanValue_False; \
-  } \
-  \
-  Arcadia_TypeDescriptorValue \
-  _##_cName##_getType \
+  Arcadia_defineTypeRegistration(_cName, (_cTypeOperations)->publishMembers) \
+   \
+  static Arcadia_TypeDescriptorValue \
+  _##_cName##_registerType \
     ( \
       Arcadia_Thread* thread \
     ) \
   { \
-    if (!g_##_cName##_type) { \
-      Arcadia_TypeDescriptorValue parentType = _##_cParentName##_getType(thread); \
-      g_##_cName##_type = Arcadia_registerObjectType \
-        ( \
-          thread, \
-          Arcadia_Names_getOrCreateName \
-            ( \
-              thread, \
-              _cilName, \
-              sizeof(_cilName) - 1 \
-            ), \
-          sizeof(_cName), \
-          parentType, \
-          sizeof(_cName##Dispatch), \
-          _cTypeOperations, \
-          &_##_cName##_typeDestructing \
-        ); \
-    } \
-    if ((_cTypeOperations)->publishMembers) { \
-      Arcadia_TypeDescriptor_ensureMembers \
-        ( \
-          thread, g_##_cName##_type, (_cTypeOperations)->publishMembers, \
-          &g_##_cName##_publishingMembers \
-        ); \
-    } \
-    return g_##_cName##_type; \
+    Arcadia_TypeDescriptorValue parentType = _##_cParentName##_getRegisteredType(thread); \
+    return Arcadia_registerObjectType \
+      ( \
+        thread, \
+        Arcadia_Names_getOrCreateName(thread, _cilName, sizeof(_cilName) - 1), \
+        sizeof(_cName), \
+        parentType, \
+        sizeof(_cName##Dispatch), \
+        _cTypeOperations, \
+        &_##_cName##_typeDestructing \
+      ); \
   }
 
 

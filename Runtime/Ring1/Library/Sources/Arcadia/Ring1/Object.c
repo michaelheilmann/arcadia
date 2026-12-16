@@ -372,6 +372,16 @@ _Arcadia_Object_typeDestructing
 { g__Arcadia_Object_type = NULL; }
 
 Arcadia_TypeDescriptorValue
+_Arcadia_Object_getRegisteredType
+  (
+    Arcadia_Thread* thread
+  )
+{
+  // Arcadia.Object has no structural dependencies or metadata provider.
+  return _Arcadia_Object_getType(thread);
+}
+
+Arcadia_TypeDescriptorValue
 _Arcadia_Object_getType
   (
     Arcadia_Thread* thread

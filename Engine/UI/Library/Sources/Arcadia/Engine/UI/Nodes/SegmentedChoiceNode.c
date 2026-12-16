@@ -205,12 +205,12 @@ Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.Engine.UI.SegmentedChoiceNode", Arcadia_Engine_UI_SegmentedChoiceNode,
     u8"Arcadia.Engine.UI.WidgetNode", Arcadia_Engine_UI_WidgetNode, &_typeOperations,
-    { .interfaceType = _Arcadia_Engine_UI_Renderable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_RenderableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeRenderableDispatchImpl },
-    { .interfaceType = _Arcadia_Engine_UI_Focusable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_FocusableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeFocusableDispatchImpl },
-    { .interfaceType = _Arcadia_Engine_UI_HitTestable_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_HitTestableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeHitTestableDispatchImpl },
-    { .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeKeyboardInputDispatchImpl },
-    { .interfaceType = _Arcadia_Engine_UI_PointerInput_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializePointerInputDispatchImpl },
-    { .interfaceType = _Arcadia_Engine_UI_ValueControl_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ValueControlDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeValueControlDispatchImpl }
+    { .interfaceType = _Arcadia_Engine_UI_Renderable_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_RenderableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeRenderableDispatchImpl },
+    { .interfaceType = _Arcadia_Engine_UI_Focusable_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_FocusableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeFocusableDispatchImpl },
+    { .interfaceType = _Arcadia_Engine_UI_HitTestable_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_HitTestableDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeHitTestableDispatchImpl },
+    { .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeKeyboardInputDispatchImpl },
+    { .interfaceType = _Arcadia_Engine_UI_PointerInput_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializePointerInputDispatchImpl },
+    { .interfaceType = _Arcadia_Engine_UI_ValueControl_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ValueControlDispatch), .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeValueControlDispatchImpl }
   )
 
 static void

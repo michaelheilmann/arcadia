@@ -1436,6 +1436,409 @@ testMethodParentFirst
   Arcadia_Object_unlock(thread, (Arcadia_Object*)baseObject);
 }
 
+Arcadia_declareObjectType(u8"Tests.LifecycleParent", LifecycleParent,
+                          u8"Arcadia.Object");
+Arcadia_declareObjectType(u8"Tests.LifecycleChild", LifecycleChild,
+                          u8"Tests.LifecycleParent");
+
+struct LifecycleParent { Arcadia_Object _parent; };
+struct LifecycleParentDispatch { Arcadia_ObjectDispatch _parent; };
+struct LifecycleChild { LifecycleParent _parent; };
+struct LifecycleChildDispatch { LifecycleParentDispatch _parent; };
+
+static Arcadia_SizeValue lifecycleParentPublications;
+static Arcadia_SizeValue lifecycleChildPublications;
+static Arcadia_BooleanValue lifecycleFailChild;
+
+static void
+publishLifecycleParent
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  ++lifecycleParentPublications;
+  // A metadata reference needs the child's identity, not its metadata.
+  Arcadia_TypeDescriptorValue child = _LifecycleChild_getRegisteredType(thread);
+  Arcadia_MethodSpecification method = {
+    .name = Arcadia_Names_getOrCreateName(thread, u8"derived", sizeof(u8"derived") - 1),
+    .returnType = child,
+    .isVirtual = Arcadia_BooleanValue_True
+  };
+  Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, &method, 1);
+}
+
+static void
+publishLifecycleChild
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  ++lifecycleChildPublications;
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, owner) == Arcadia_TypeState_Linking);
+  Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, NULL, 0);
+  Arcadia_Tests_assertFalse(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, owner));
+
+  // Identity access is permitted, but explicit recursive linking cannot
+  // promise that the staged metadata is complete.
+  Arcadia_Tests_assertTrue(thread, _LifecycleChild_getRegisteredType(thread) == owner);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    _LifecycleChild_getType(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, false);
+  } else {
+    Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+    Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_NotInitialized, status);
+  }
+
+  if (lifecycleFailChild) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+}
+
+static const Arcadia_TypeDescriptor_Operations lifecycleParentOperations = {
+  Arcadia_TypeDescriptor_Operations_Initializer,
+  .objectTypeOperations = &workingObjectOperations,
+  .publishMembers = &publishLifecycleParent,
+};
+
+static const Arcadia_TypeDescriptor_Operations lifecycleChildOperations = {
+  Arcadia_TypeDescriptor_Operations_Initializer,
+  .objectTypeOperations = &workingObjectOperations,
+  .publishMembers = &publishLifecycleChild,
+};
+
+Arcadia_defineObjectType(u8"Tests.LifecycleParent", LifecycleParent,
+                         u8"Arcadia.Object", Arcadia_Object,
+                         &lifecycleParentOperations);
+Arcadia_defineObjectType(u8"Tests.LifecycleChild", LifecycleChild,
+                         u8"Tests.LifecycleParent", LifecycleParent,
+                         &lifecycleChildOperations);
+
+static void
+resetLifecycleObjectFixture
+  (
+    void
+  )
+{
+  lifecycleParentPublications = 0;
+  lifecycleChildPublications = 0;
+  lifecycleFailChild = Arcadia_BooleanValue_False;
+}
+
+static void
+verifyLifecycleObjectIdentities
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue parent,
+    Arcadia_TypeDescriptorValue child
+  )
+{
+  Arcadia_Tests_assertTrue(thread, Arcadia_ObjectType_getParentObjectType(thread, child) == parent);
+  Arcadia_Tests_assertTrue(thread, Arcadia_ObjectType_getDispatch(child)->type == child);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_isDescendantType(thread, child, parent));
+  Arcadia_Name* name = Arcadia_Names_getOrCreateName(thread, u8"derived", sizeof(u8"derived") - 1);
+  Arcadia_MethodDescriptor const* method = Arcadia_TypeDescriptor_getDeclaredMethod(thread, parent, name);
+  Arcadia_Tests_assertTrue(thread, method && Arcadia_MethodDescriptor_getReturnType(method) == child);
+}
+
+static void
+testReentrantDerivedRegistration
+  (
+    Arcadia_Thread* thread
+  )
+{
+  resetLifecycleObjectFixture();
+  Arcadia_TypeDescriptorValue child = _LifecycleChild_getType(thread);
+  Arcadia_TypeDescriptorValue parent = _LifecycleParent_getRegisteredType(thread);
+  verifyLifecycleObjectIdentities(thread, parent, child);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, parent) == Arcadia_TypeState_Linked);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, child) == Arcadia_TypeState_Linked);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, child));
+  Arcadia_Tests_assertTrue(thread, _LifecycleChild_getType(thread) == child);
+  Arcadia_Tests_assertTrue(thread, _LifecycleParent_getType(thread) == parent);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleParentPublications);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleChildPublications);
+}
+
+static void
+testReentrantParentRegistration
+  (
+    Arcadia_Thread* thread
+  )
+{
+  resetLifecycleObjectFixture();
+  Arcadia_TypeDescriptorValue parent = _LifecycleParent_getType(thread);
+  Arcadia_TypeDescriptorValue child = _LifecycleChild_getRegisteredType(thread);
+  verifyLifecycleObjectIdentities(thread, parent, child);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, child) == Arcadia_TypeState_Registered);
+  Arcadia_Tests_assertFalse(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, child));
+  Arcadia_Tests_assertEqualSize(thread, 0, lifecycleChildPublications);
+  Arcadia_TypeDescriptor_ensureLinked(thread, child);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, child) == Arcadia_TypeState_Linked);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleParentPublications);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleChildPublications);
+}
+
+static void
+testTypeLifecycleLinkRetry
+  (
+    Arcadia_Thread* thread
+  )
+{
+  resetLifecycleObjectFixture();
+  Arcadia_TypeDescriptorValue child = _LifecycleChild_getRegisteredType(thread);
+  Arcadia_TypeDescriptorValue parent = _LifecycleParent_getRegisteredType(thread);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, parent) == Arcadia_TypeState_Registered);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, child) == Arcadia_TypeState_Registered);
+  Arcadia_Tests_assertEqualSize(thread, 0, lifecycleParentPublications);
+  Arcadia_Tests_assertEqualSize(thread, 0, lifecycleChildPublications);
+
+  lifecycleFailChild = Arcadia_BooleanValue_True;
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_TypeDescriptor_ensureLinked(thread, child);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, false);
+  } else {
+    Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+    Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_OperationFailed, status);
+  }
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, parent) == Arcadia_TypeState_Linked);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, child) == Arcadia_TypeState_Registered);
+  Arcadia_Tests_assertFalse(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, child));
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleParentPublications);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleChildPublications);
+
+  lifecycleFailChild = Arcadia_BooleanValue_False;
+  // The ordinary getter must resume linking after a failed publication.
+  Arcadia_Tests_assertTrue(thread, _LifecycleChild_getType(thread) == child);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, child) == Arcadia_TypeState_Linked);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, child));
+  verifyLifecycleObjectIdentities(thread, parent, child);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleParentPublications);
+  Arcadia_Tests_assertEqualSize(thread, 2, lifecycleChildPublications);
+}
+
+Arcadia_declareInterfaceType(u8"Tests.LifecycleInterface", LifecycleInterface);
+Arcadia_declareInterfaceType(u8"Tests.LifecycleDerivedInterface", LifecycleDerivedInterface);
+Arcadia_declareObjectType(u8"Tests.LifecycleImplementer", LifecycleImplementer,
+                          u8"Arcadia.Object");
+
+struct LifecycleInterfaceDispatch { Arcadia_InterfaceDispatch parent; };
+struct LifecycleDerivedInterfaceDispatch { Arcadia_InterfaceDispatch parent; };
+struct LifecycleImplementer { Arcadia_Object _parent; };
+struct LifecycleImplementerDispatch { Arcadia_ObjectDispatch _parent; };
+
+static Arcadia_SizeValue lifecycleInterfacePublications;
+static Arcadia_SizeValue lifecycleDerivedInterfacePublications;
+
+static void
+publishLifecycleInterface
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  ++lifecycleInterfacePublications;
+  Arcadia_TypeDescriptorValue derived = _LifecycleDerivedInterface_getRegisteredType(thread);
+  Arcadia_TypeDescriptorValue implementer = _LifecycleImplementer_getRegisteredType(thread);
+  Arcadia_MethodSpecification method = {
+    .name = Arcadia_Names_getOrCreateName(thread, u8"convert", sizeof(u8"convert") - 1),
+    .returnType = derived,
+    .numberOfParameters = 1,
+    .parameterTypes = &implementer,
+    .isVirtual = Arcadia_BooleanValue_True
+  };
+  Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, &method, 1);
+}
+
+static void
+publishLifecycleDerivedInterface
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  ++lifecycleDerivedInterfacePublications;
+  Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, NULL, 0);
+}
+
+Arcadia_defineInterfaceTypeWithMembers(u8"Tests.LifecycleInterface", LifecycleInterface,
+                                       &publishLifecycleInterface, NULL)
+Arcadia_defineInterfaceTypeWithMembers(u8"Tests.LifecycleDerivedInterface", LifecycleDerivedInterface,
+                                       &publishLifecycleDerivedInterface,
+                                       _LifecycleInterface_getRegisteredType(thread), NULL)
+Arcadia_defineObjectTypeWithInterfaces(u8"Tests.LifecycleImplementer", LifecycleImplementer,
+                                       u8"Arcadia.Object", Arcadia_Object,
+                                       &workingRegistrationOperations,
+  { .interfaceType = _LifecycleInterface_getRegisteredType(thread),
+    .dispatchSize = sizeof(LifecycleInterfaceDispatch),
+    .initializeDispatch = NULL })
+
+static void
+verifyLifecycleInterfaceIdentities
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue base,
+    Arcadia_TypeDescriptorValue derived,
+    Arcadia_TypeDescriptorValue implementer
+  )
+{
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_isDescendantType(thread, derived, base));
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_isDescendantType(thread, implementer, base));
+  Arcadia_InterfaceDispatch* dispatch = Arcadia_ObjectType_getInterfaceDispatch(thread, implementer, base);
+  Arcadia_Tests_assertTrue(thread, dispatch && dispatch->objectType == implementer && dispatch->interfaceType == base);
+  Arcadia_Name* name = Arcadia_Names_getOrCreateName(thread, u8"convert", sizeof(u8"convert") - 1);
+  Arcadia_MethodDescriptor const* method = Arcadia_TypeDescriptor_getDeclaredMethod(thread, base, name);
+  Arcadia_Tests_assertTrue(thread, method && Arcadia_MethodDescriptor_getReturnType(method) == derived);
+  Arcadia_Tests_assertTrue(thread, Arcadia_MethodDescriptor_getParameterType(method, 0) == implementer);
+}
+
+static void
+testReentrantImplementerRegistration
+  (
+    Arcadia_Thread* thread
+  )
+{
+  lifecycleInterfacePublications = lifecycleDerivedInterfacePublications = 0;
+  Arcadia_TypeDescriptorValue implementer = _LifecycleImplementer_getType(thread);
+  Arcadia_TypeDescriptorValue base = _LifecycleInterface_getRegisteredType(thread);
+  Arcadia_TypeDescriptorValue derived = _LifecycleDerivedInterface_getRegisteredType(thread);
+  verifyLifecycleInterfaceIdentities(thread, base, derived, implementer);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, implementer) == Arcadia_TypeState_Linked);
+  Arcadia_Tests_assertFalse(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, implementer));
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, derived) == Arcadia_TypeState_Registered);
+  Arcadia_Tests_assertEqualSize(thread, 0, lifecycleDerivedInterfacePublications);
+  Arcadia_Tests_assertTrue(thread, _LifecycleDerivedInterface_getType(thread) == derived);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleInterfacePublications);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleDerivedInterfacePublications);
+}
+
+static void
+testReentrantDerivedInterfaceRegistration
+  (
+    Arcadia_Thread* thread
+  )
+{
+  lifecycleInterfacePublications = lifecycleDerivedInterfacePublications = 0;
+  Arcadia_TypeDescriptorValue derived = _LifecycleDerivedInterface_getType(thread);
+  Arcadia_TypeDescriptorValue base = _LifecycleInterface_getRegisteredType(thread);
+  Arcadia_TypeDescriptorValue implementer = _LifecycleImplementer_getRegisteredType(thread);
+  verifyLifecycleInterfaceIdentities(thread, base, derived, implementer);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_hasPublishedMembers(thread, derived));
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, implementer) == Arcadia_TypeState_Registered);
+  Arcadia_Tests_assertTrue(thread, _LifecycleImplementer_getType(thread) == implementer);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleInterfacePublications);
+  Arcadia_Tests_assertEqualSize(thread, 1, lifecycleDerivedInterfacePublications);
+}
+
+Arcadia_declareInterfaceType(u8"Tests.LifecycleCycleA", LifecycleCycleA);
+Arcadia_declareInterfaceType(u8"Tests.LifecycleCycleB", LifecycleCycleB);
+
+struct LifecycleCycleADispatch { Arcadia_InterfaceDispatch parent; };
+struct LifecycleCycleBDispatch { Arcadia_InterfaceDispatch parent; };
+
+static Arcadia_BooleanValue lifecycleStructuralCycle;
+
+Arcadia_defineInterfaceType(u8"Tests.LifecycleCycleA", LifecycleCycleA,
+                            _LifecycleCycleB_getRegisteredType(thread), NULL)
+Arcadia_defineInterfaceType(u8"Tests.LifecycleCycleB", LifecycleCycleB,
+                            lifecycleStructuralCycle ? _LifecycleCycleA_getRegisteredType(thread) : NULL, NULL)
+
+static void
+testTypeLifecycleStructuralCycle
+  (
+    Arcadia_Thread* thread
+  )
+{
+  lifecycleStructuralCycle = Arcadia_BooleanValue_True;
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    _LifecycleCycleA_getType(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, false);
+  } else {
+    Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+    Arcadia_Tests_assertEqualStatus(thread, Arcadia_Status_OperationInvalid, status);
+  }
+
+  // Both registration records must have unwound so a valid dependency
+  // graph can register and link on retry.
+  lifecycleStructuralCycle = Arcadia_BooleanValue_False;
+  Arcadia_TypeDescriptorValue a = _LifecycleCycleA_getType(thread);
+  Arcadia_TypeDescriptorValue b = _LifecycleCycleB_getRegisteredType(thread);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_isDescendantType(thread, a, b));
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, a) == Arcadia_TypeState_Linked);
+  Arcadia_Tests_assertTrue(thread, Arcadia_TypeDescriptor_getState(thread, b) == Arcadia_TypeState_Linked);
+}
+
+static int
+runReentrantDerivedRegistration
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testReentrantDerivedRegistration) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+static int
+runReentrantParentRegistration
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testReentrantParentRegistration) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+static int
+runTypeLifecycleLinkRetry
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testTypeLifecycleLinkRetry) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+static int
+runReentrantImplementerRegistration
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testReentrantImplementerRegistration) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+static int
+runReentrantDerivedInterfaceRegistration
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testReentrantDerivedInterfaceRegistration) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
+static int
+runTypeLifecycleStructuralCycle
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&testTypeLifecycleStructuralCycle) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 static int
 runMethodParentFirst
   (
@@ -1492,6 +1895,12 @@ main
     { "MethodPublicationOrder", &runMethodPublicationOrder },
     { "MethodParentFirst", &runMethodParentFirst },
     { "MetadataFailureAndCycles", &runMetadataFailureAndCycles },
+    { "ReentrantDerivedRegistration", &runReentrantDerivedRegistration },
+    { "ReentrantParentRegistration", &runReentrantParentRegistration },
+    { "TypeLifecycleLinkRetry", &runTypeLifecycleLinkRetry },
+    { "ReentrantImplementerRegistration", &runReentrantImplementerRegistration },
+    { "ReentrantDerivedInterfaceRegistration", &runReentrantDerivedInterfaceRegistration },
+    { "TypeLifecycleStructuralCycle", &runTypeLifecycleStructuralCycle },
   };
   return Arcadia_Testing_runSuite(argc, argv, cases, sizeof(cases) / sizeof(cases[0]));
 }

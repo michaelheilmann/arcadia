@@ -621,32 +621,32 @@ Arcadia_defineObjectTypeWithInterfaces
     u8"Arcadia.Engine.UI.TextInputNode", Arcadia_Engine_UI_TextInputNode,
     u8"Arcadia.Engine.UI.WidgetNode", Arcadia_Engine_UI_WidgetNode, &typeOperations,
     {
-      .interfaceType = _Arcadia_Engine_UI_Focusable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_Focusable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_FocusableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initFocus
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_HitTestable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_HitTestable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_HitTestableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initHit
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_TextInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_TextInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_TextInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initTextInput
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initKeyboard
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_Renderable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_Renderable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_RenderableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initRender
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_PointerInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_PointerInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initPointer
     }
