@@ -88,7 +88,7 @@ The environment is not observably changed.
 This function fails only if <code>p</code> is a null pointer. In that case, it returns <code>Arcadia_ARMS_MemoryManager_Status_ArgumentValueInvalid</code>.
 </p>
 
-<h3>Default Memory Manager</h3>
+<h3 id="default-memory-manager">Default Memory Manager</h3>
 <p>
 Obtain a pointer to the <em>default memory manager</em> by a call to to the function
 </p>
@@ -100,7 +100,7 @@ This function always succeeds if Arcadia ARMS is initialized. Otherwise its beha
 The memory manager returned is valid as long as Arcadia ARMS is initialized.
 </p>
 
-<h3>Slab Memory Manager</h3>
+<h3 id="slab-memory-manager">Slab Memory Manager</h3>
 <p>
 Obtain a pointer to the <em>slab memory manager</em> by a call to to the function
 </p>

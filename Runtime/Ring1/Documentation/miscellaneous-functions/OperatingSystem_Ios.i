@@ -1,6 +1,6 @@
 <section class="cxx entity define">
 
-  <h1 id="Arcadia_Configuration_OperatingSystem_Mingw">Arcadia_Configuration_OperatingSystem_Ios</h1>
+  <h1 id="Arcadia_Configuration_OperatingSystem_Ios">Arcadia_Configuration_OperatingSystem_Ios</h1>
 
   <my-signature><code>
   #define Arcadia_Configuration_OperatingSystem_Ios /* implementation */
