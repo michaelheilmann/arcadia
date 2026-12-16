@@ -25,6 +25,7 @@
 <li><a href="@{siteAddress}/Arcadia/FileSystem/#Arcadia_FileSystem_isSymbolicLink">Arcadia_FileSystem_isSymbolicLink</a></li>
 <li><a href="@{siteAddress}/Arcadia/FileSystem/#Arcadia_FileSystem_regularFileExists">Arcadia_FileSystem_regularFileExists</a></li>
 
+<li><a href="@{siteAddress}/Arcadia/FileSystem/#Arcadia_FileSystem_replaceRegularFile">Arcadia_FileSystem_replaceRegularFile</a></li>
 <li><a href="@{siteAddress}/Arcadia/FileSystem/#Arcadia_FileSystem_setFileContents">Arcadia_FileSystem_setFileContents</a></li>
 
 <li><a href="@{siteAddress}/Arcadia/FileSystem/#Arcadia_FileSystem_getConfigurationDirectory">Arcadia_FileSystem_getConfigurationDirectory</a></li>
