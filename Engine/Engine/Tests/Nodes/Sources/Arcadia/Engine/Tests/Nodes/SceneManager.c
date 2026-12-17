@@ -23,6 +23,8 @@ struct SceneManagerABI {
   Arcadia_Object _parent;
   Arcadia_Engine* engine;
   Arcadia_Engine_Scene* scene;
+  Arcadia_ArrayList* history;
+  Arcadia_BooleanValue transitioning;
   Arcadia_Signal* sceneChangedEvent;
 };
 
@@ -34,11 +36,18 @@ _Static_assert(sizeof(Arcadia_Engine_SceneManagerDispatch) == sizeof(Arcadia_Obj
   _Static_assert(_Generic(((Arcadia_Engine_SceneManager*)0)->Name, Type*: 1, default: 0), #Name " type");
 FIELD(engine, Arcadia_Engine)
 FIELD(scene, Arcadia_Engine_Scene)
+FIELD(history, Arcadia_ArrayList)
 FIELD(sceneChangedEvent, Arcadia_Signal)
 #undef FIELD
+_Static_assert(offsetof(Arcadia_Engine_SceneManager, transitioning) == offsetof(struct SceneManagerABI, transitioning), "transitioning offset");
+_Static_assert(_Generic(((Arcadia_Engine_SceneManager*)0)->transitioning, Arcadia_BooleanValue: 1, default: 0), "transitioning type");
 _Static_assert(_Generic(&Arcadia_Engine_SceneManager_create, Arcadia_Engine_SceneManager* (*)(Arcadia_Thread*, Arcadia_Engine*): 1, default: 0), "factory signature");
 _Static_assert(_Generic(&Arcadia_Engine_SceneManager_getScene, Arcadia_Engine_Scene* (*)(Arcadia_Thread*, Arcadia_Engine_SceneManager*): 1, default: 0), "getter signature");
 _Static_assert(_Generic(&Arcadia_Engine_SceneManager_setScene, void (*)(Arcadia_Thread*, Arcadia_Engine_SceneManager*, Arcadia_Engine_Scene*): 1, default: 0), "setter signature");
+_Static_assert(_Generic(&Arcadia_Engine_SceneManager_pushScene, void (*)(Arcadia_Thread*, Arcadia_Engine_SceneManager*, Arcadia_Engine_Scene*): 1, default: 0), "push signature");
+_Static_assert(_Generic(&Arcadia_Engine_SceneManager_popScene, void (*)(Arcadia_Thread*, Arcadia_Engine_SceneManager*): 1, default: 0), "pop signature");
+_Static_assert(_Generic(&Arcadia_Engine_SceneManager_popToRootScene, void (*)(Arcadia_Thread*, Arcadia_Engine_SceneManager*): 1, default: 0), "pop to root signature");
+_Static_assert(_Generic(&Arcadia_Engine_SceneManager_getSceneCount, Arcadia_SizeValue (*)(Arcadia_Thread*, Arcadia_Engine_SceneManager*): 1, default: 0), "count signature");
 
 typedef struct SceneIdentityProbe SceneIdentityProbe;
 typedef struct SceneIdentityProbeDispatch SceneIdentityProbeDispatch;
@@ -322,6 +331,46 @@ testTransitions
   Arcadia_ValueStack_popValues(thread, 305);
 }
 
+static void
+testNavigationStack
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_Engine* engine = Arcadia_Engine_getOrCreate(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, engine);
+  Arcadia_Engine_SceneManager* manager = Arcadia_Engine_SceneManager_create(thread, engine);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, manager);
+  Arcadia_Engine_Scene* root = createScene(thread, engine, manager);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, root);
+  Arcadia_Engine_Scene* game = createScene(thread, engine, manager);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, game);
+  Arcadia_Engine_Scene* options = createScene(thread, engine, manager);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, options);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getSceneCount(thread, manager) == 0);
+  Arcadia_Engine_SceneManager_popScene(thread, manager);
+  Arcadia_Engine_SceneManager_pushScene(thread, manager, root);
+  Arcadia_Engine_SceneManager_popScene(thread, manager);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getScene(thread, manager) == root);
+  Arcadia_Engine_SceneManager_pushScene(thread, manager, game);
+  Arcadia_Engine_SceneManager_pushScene(thread, manager, options);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getSceneCount(thread, manager) == 3);
+  Arcadia_Engine_SceneManager_popScene(thread, manager);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getScene(thread, manager) == game);
+  Arcadia_Engine_SceneManager_pushScene(thread, manager, options);
+  Arcadia_Engine_SceneManager_popToRootScene(thread, manager);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getScene(thread, manager) == root);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getSceneCount(thread, manager) == 1);
+  Arcadia_Engine_SceneManager_pushScene(thread, manager, game);
+  Arcadia_Engine_SceneManager_setScene(thread, manager, game);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getSceneCount(thread, manager) == 1);
+  Arcadia_Engine_SceneManager_setScene(thread, manager, NULL);
+  Arcadia_Tests_assertTrue(thread, Arcadia_Engine_SceneManager_getSceneCount(thread, manager) == 0);
+  Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) == base + 5);
+  Arcadia_ValueStack_popValues(thread, 5);
+}
+
 static Arcadia_SizeValue destroyed[6];
 
 static void
@@ -510,6 +559,7 @@ Arcadia_Engine_Tests_Nodes_sceneManager
   )
 {
   if (!Arcadia_Tests_safeExecute(testTransitions)) { fprintf(stderr, "SceneManager transitions failed\n"); return EXIT_FAILURE; }
+  if (!Arcadia_Tests_safeExecute(testNavigationStack)) { fprintf(stderr, "SceneManager navigation stack failed\n"); return EXIT_FAILURE; }
   if (!Arcadia_Tests_safeExecute(testLifetime)) { fprintf(stderr, "SceneManager lifetime failed\n"); return EXIT_FAILURE; }
   if (!Arcadia_Tests_safeExecute(testConstructorErrors)) { fprintf(stderr, "SceneManager constructor errors failed\n"); return EXIT_FAILURE; }
   if (!Arcadia_Tests_safeExecute(testWrapperSafety)) { fprintf(stderr, "SceneManager wrapper safety failed\n"); return EXIT_FAILURE; }

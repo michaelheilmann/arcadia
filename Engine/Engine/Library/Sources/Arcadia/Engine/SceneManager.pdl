@@ -21,15 +21,14 @@ class Arcadia.Engine.SceneManager extends Arcadia.Object {
   variable engine : Arcadia.Engine
   /// Current scene, initially void.
   variable scene : Arcadia.Engine.Scene
+  /// Suspended scenes, root first.
+  variable history : Arcadia.ArrayList
+  /// Reject recursive navigation during lifecycle callbacks.
+  variable transitioning : Arcadia.Boolean
   /// Emitted only when the scene pointer truly changes.
   variable sceneChangedEvent : Arcadia.Signal
 
-  constructor(variable engine : Arcadia.Engine) {
-    call $0 Arcadia.Engine.createSceneManagerSignal engine
-    storeField self engine engine
-    storeField self scene void
-    storeField self sceneChangedEvent $0
-  }
+  constructor native "Arcadia_Engine_SceneManager_initializeNative"(variable engine : Arcadia.Engine)
 
   /// Return the active scene, or void if none is active.
   method nonvirtual getScene : Arcadia.Engine.Scene {
@@ -37,18 +36,19 @@ class Arcadia.Engine.SceneManager extends Arcadia.Object {
     return $0
   }
 
-  /// Activate a scene, or void to deactivate. Compare pointer identity, not
-  /// overridable equality. Publish the new state before notifying observers.
-  /// Reentrant changes are retained; notification errors do not roll back.
-  method nonvirtual setScene(variable scene : Arcadia.Engine.Scene) : Arcadia.Void {
-    loadField $0 self scene
-    call $1 Arcadia.Engine.scenesAreIdentical $0 scene
-    jumpIfTrue $1 done
-    storeField self scene scene
-    loadField $2 self sceneChangedEvent
-    call $3 Arcadia.Engine.emitSceneChanged $2 self $0 scene
-  done:
-  }
+  /// Reset navigation to one scene, or clear it with void.
+  method nonvirtual native "Arcadia_Engine_SceneManager_setSceneNative" setScene(variable scene : Arcadia.Engine.Scene) : Arcadia.Void
+
+  /// Suspend the current scene and activate a new one.
+  method nonvirtual native "Arcadia_Engine_SceneManager_pushSceneNative" pushScene(variable scene : Arcadia.Engine.Scene) : Arcadia.Void
+
+  /// Remove the active scene; empty and root-only stacks are unchanged.
+  method nonvirtual native "Arcadia_Engine_SceneManager_popSceneNative" popScene : Arcadia.Void
+
+  /// Remove all scenes above the root.
+  method nonvirtual native "Arcadia_Engine_SceneManager_popToRootSceneNative" popToRootScene : Arcadia.Void
+
+  method nonvirtual native "Arcadia_Engine_SceneManager_getSceneCountNative" getSceneCount : Arcadia.Size
 }
 
 // Native runtime boundaries: required-reference validation/Signal creation,

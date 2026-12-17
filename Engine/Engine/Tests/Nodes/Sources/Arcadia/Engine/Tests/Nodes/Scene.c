@@ -66,6 +66,13 @@ ScenePointer
     Arcadia_Engine_Input_MousePointerEvent* event
   );
 
+typedef void
+SceneLifecycle
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  );
+
 struct SceneDispatchABI {
   Arcadia_ObjectDispatch _parent;
   SceneTickSize* updateAudials;
@@ -74,6 +81,10 @@ struct SceneDispatchABI {
   SceneKey* handleKeyboardKeyEvent;
   SceneButton* handleMouseButtonEvent;
   ScenePointer* handleMousePointerEvent;
+  SceneLifecycle* enter;
+  SceneLifecycle* suspend;
+  SceneLifecycle* resume;
+  SceneLifecycle* leave;
 };
 
 _Static_assert(sizeof(Arcadia_Engine_Scene) == sizeof(struct SceneABI), "Scene size");
@@ -97,6 +108,10 @@ SLOT(updateVisuals, SceneTickSize)
 SLOT(handleKeyboardKeyEvent, SceneKey)
 SLOT(handleMouseButtonEvent, SceneButton)
 SLOT(handleMousePointerEvent, ScenePointer)
+SLOT(enter, SceneLifecycle)
+SLOT(suspend, SceneLifecycle)
+SLOT(resume, SceneLifecycle)
+SLOT(leave, SceneLifecycle)
 #undef SLOT
 
 enum { Audials, Logics, Visuals, Keyboard, Button, Pointer, OperationCount };

@@ -113,7 +113,7 @@ Prefix **E** = `Engine/Engine/Library/Sources/Arcadia/Engine/`.
 | `Engine` | `Engine.pdl` → `Engine.c.g`; qualified `getOrCreate`, `createTypeSet`, `createEventQueue` outputs; native `EngineSingleton.c` retains weak-cache/allocation boundary | `Nodes.Engine` | V | W for native boundary |
 | `Application` | Generated class + `requireConfigurationDirectoryName` procedure; native `ApplicationRuntime.c` validation | `Nodes.Application` | V | W |
 | `Scene` | Generated class + `createSceneQuitRequestSignal` procedure; native `SceneRuntime.c`; Signal opaque | `Nodes.Scene` | V | S for Signal |
-| `SceneManager` | Generated class + `createSceneManagerSignal`, `scenesAreIdentical`, `emitSceneChanged` procedures; native `SceneManagerRuntime.c` boundaries | `Nodes.SceneManager` | V | W |
+| `SceneManager` | Generated class with native constructor and nonvirtual navigation methods in `SceneManagerRuntime.c`; existing compatibility procedures `createSceneManagerSignal`, `scenesAreIdentical`, `emitSceneChanged` | `Nodes.SceneManager` | V | W |
 | `Node`, `NodeFactory` | Generated classes; `FactoryNativeNodes.pdl` opaque products; derived audials/visuals factories retain native creation helpers below | `Nodes.Node`, `Nodes.NodeFactory` / `FactoryFamilies.c` | V | S for products |
 | `Backend`, `BackendContext`, `Audials/Backend`, `Visuals/Backend` | Generated classes | `Backends.BackendBases` | V | — |
 | `Audials/BackendContext`, `Visuals/BackendContext` | Generated classes; latter's `createVisualsWindowsList` binding output stays under `Visuals/` | `Backends.AudialsBackendContext`, `Backends.VisualsBackendContext` | V | R for concrete resources |

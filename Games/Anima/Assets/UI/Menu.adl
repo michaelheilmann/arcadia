@@ -1,4 +1,15 @@
 [
+  {type : "Color", name : "Anima.Game.White", red : 255, green : 255, blue : 255},
+  {type : "Color", name : "Anima.Game.Dark", red : 35, green : 70, blue : 80},
+  {type : "PixelBufferOperations.CheckerboardFillOperation", name : "Anima.Game.Checker", checkerWidth : 32, checkerHeight : 32, firstCheckerColor : "Anima.Game.White", secondCheckerColor : "Anima.Game.Dark"},
+  {type : "PixelBuffer", name : "Anima.Game.Pixels", width : 256, height : 256, operations : ["Anima.Game.Checker"]},
+  {type : "Texture", name : "Anima.Game.Texture", pixelBuffer : "Anima.Game.Pixels"},
+  {type : "Material", name : "Anima.Game.Material", materialType : "Blinn-Phong", ambientColorSource : "Texture", ambientColorTexture : "Anima.Game.Texture"},
+  {type : "BoxMeshGenerator", name : "Anima.Game.Mesh", width : 2, height : 2, depth : 2, ambientColor : "Anima.Game.White"},
+  {type : "Model", name : "Anima.Game.Cube", mesh : "Anima.Game.Mesh", material : "Anima.Game.Material"},
+  {type : "UI.Button", name : "Anima.Game.Options", left : 16, bottom : 16, width : 200, height : 48, text : "Options", horizontalAlignment : "Center", verticalAlignment : "Center", backgroundColor : "Anima.Button.Normal", hoveredBackgroundColor : "Anima.Button.Hovered", pressedBackgroundColor : "Anima.Button.Pressed", disabledBackgroundColor : "Anima.Button.Disabled", focusedBackgroundColor : "Anima.Button.Focused"},
+  {type : "UI.Button", name : "Anima.Game.Quit", left : 228, bottom : 16, width : 200, height : 48, text : "Quit to Start Menu", horizontalAlignment : "Center", verticalAlignment : "Center", backgroundColor : "Anima.Button.Normal", hoveredBackgroundColor : "Anima.Button.Hovered", pressedBackgroundColor : "Anima.Button.Pressed", disabledBackgroundColor : "Anima.Button.Disabled", focusedBackgroundColor : "Anima.Button.Focused"},
+  {type : "UI.Label", name : "Anima.Label.SaveStatus", left : 0, bottom : 0, width : 350, height : 24, text : "", horizontalAlignment : "Center", verticalAlignment : "Center", red : 240, green : 155, blue : 120, alpha : 255, pixelSize : 14},
   { type : "DSP.SineWave", name : "Anima.DSP.ShipHum55", frequency : 55 },
   { type : "DSP.SineWave", name : "Anima.DSP.ShipHum110", frequency : 110 },
   { type : "DSP.Gain", name : "Anima.DSP.ShipHum55Gain", input : "Anima.DSP.ShipHum55", gain : 0.10 },
@@ -76,6 +87,7 @@
       "Anima.Button.NewGame",
       "Anima.Button.Options",
       "Anima.Button.Exit",
+      "Anima.Label.SaveStatus",
     ],
   },
   {
