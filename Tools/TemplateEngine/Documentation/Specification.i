@@ -110,6 +110,159 @@
   In particular, <code>..</code> is a distinct concatenation token,
   not two member-access dots.</p>
 
+  <h4 id="HighLevelLanguageGrammar">Formal lexical and syntactical productions (working grammar)</h4>
+  <p>These productions refine the design above. Following PDL notation,
+  quoted terminals denote literal symbols, juxtaposition denotes sequence,
+  parentheses group alternatives, a vertical bar separates alternatives,
+  and the suffixes *, + and ? denote zero or more, one or more, and zero
+  or one occurrences. References beginning with Lexical. denote common
+  lexical productions. This working grammar is for review, not a claim
+  that the current scanner or parser accepts it.</p>
+
+  <h5>Computational lexical translation</h5>
+  <p>Decode UTF-8 into Unicode scalar values. Invalid input is a lexical
+  error. In computational mode, whitespace, end-of-line words and comments
+  separate tokens and are otherwise ignored. Line endings do not terminate
+  statements; semicolons do. No special line continuation is needed.
+  In template mode these characters remain literal text.</p>
+  <pre><code>whiteSpace : Lexical.Whitespace
+endOfLine : Lexical.EndOfLine
+comment : Lexical.Comment
+endOfInput : Lexical.EndOfInput
+startOfInput : Lexical.StartOfInput
+period : Lexical.Period
+leftParenthesis : Lexical.LeftParenthesis
+rightParenthesis : Lexical.RightParenthesis
+leftCurlyBracket : Lexical.LeftCurlyBracket
+rightCurlyBracket : Lexical.RightCurlyBracket
+leftSquareBracket : Lexical.LeftSquareBracket
+rightSquareBracket : Lexical.RightSquareBracket
+colon : Lexical.Colon
+comma : Lexical.Comma
+booleanLiteral : Lexical.Boolean
+voidLiteral : Lexical.Void
+stringLiteral : Lexical.DoubleQuotedString
+digit : Lexical.DecimalDigit
+integerLiteral : digit+
+name : (Lexical.Alphabetic | Lexical.Underscore)
+       Lexical.NameSuffixCharacter*
+keyword : 'var' | 'procedure' | 'return'
+        | 'if' | 'else' | 'while' | 'for' | 'in'
+        | 'break' | 'continue' | 'and' | 'or' | 'not'
+operator : '+' | '-' | '*' | '/' | '%' | '..'
+         | '&lt;' | '&lt;=' | '&gt;' | '&gt;=' | '==' | '!=' | '='
+semicolon : ';'
+word : whiteSpace | endOfLine | comment
+     | booleanLiteral | voidLiteral | stringLiteral | integerLiteral
+     | keyword | name | operator | semicolon
+     | period | leftParenthesis | rightParenthesis
+     | leftCurlyBracket | rightCurlyBracket
+     | leftSquareBracket | rightSquareBracket | colon | comma
+computationalInput : startOfInput word* endOfInput</code></pre>
+  <p>Use longest matching tokens; classify a complete name spelling as a
+  keyword or Boolean/Void literal only on an exact match. For example,
+  <code>notable</code> remains a name. The name refinement permits an
+  underscore-only name, as in PDL. The integer production selects the
+  unsigned decimal portion of Lexical.IntegerNumber; the sign is an
+  independent operator, not part of a token. Unary negation normalizes its
+  result, including the minimum Integer64 value. Real and exponent forms
+  are not accepted as numeric literals. A comment opener takes priority over
+  a single solidus. String and comment contents do not trigger template
+  mode transitions. The common double-quoted string decoding rules apply;
+  compatibility of previously accepted raw control characters and escapes
+  must be audited before switching the implementation.</p>
+
+  <h5>Computational syntactical translation</h5>
+  <pre><code>program : statement* endOfInput
+statement : variableDeclaration | procedureDeclaration
+          | assignmentStatement | expressionStatement | block
+          | ifStatement | whileStatement | forStatement
+          | breakStatement | continueStatement | returnStatement
+variableDeclaration : 'var' name ('=' expression)? ';'
+procedureDeclaration : 'procedure' name parameters block
+parameters : '(' (name (',' name)*)? ')'
+assignmentStatement : assignmentTarget '=' expression ';'
+assignmentTarget : postfixExpression
+expressionStatement : expression ';'
+block : '{' statement* '}'
+ifStatement : 'if' '(' expression ')' block
+              ('else' (ifStatement | block))?
+whileStatement : 'while' '(' expression ')' block
+forStatement : 'for' '(' 'var' name 'in' expression ')' block
+breakStatement : 'break' ';'
+continueStatement : 'continue' ';'
+returnStatement : 'return' expression? ';'
+
+expression : disjunction
+disjunction : conjunction ('or' conjunction)*
+conjunction : equality ('and' equality)*
+equality : relation (('==' | '!=') relation)?
+relation : concatenation (('&lt;' | '&lt;=' | '&gt;' | '&gt;=') concatenation)?
+concatenation : additive ('..' concatenation)?
+additive : multiplicative (('+' | '-') multiplicative)*
+multiplicative : unary (('*' | '/' | '%') unary)*
+unary : ('-' | 'not') unary | postfixExpression
+postfixExpression : primary postfixSuffix*
+postfixSuffix : '(' arguments? ')' | '[' expression ']' | '.' name
+arguments : expression (',' expression)*
+primary : name | integerLiteral | stringLiteral
+        | booleanLiteral | voidLiteral | '(' expression ')'
+        | listLiteral | mapLiteral | procedureExpression
+listLiteral : '[' arguments? ']'
+mapLiteral : '{' (mapEntry (',' mapEntry)*)? '}'
+mapEntry : expression ':' expression
+procedureExpression : 'procedure' parameters block</code></pre>
+  <p>The grammar is refined by syntactical constraints. An assignment target
+  must be a name, an indexing expression or a member access; a bare
+  invocation, literal or other computed value is not assignable.
+  String elements are not writable. Named procedure declarations and
+  anonymous procedure expressions are distinguished by the presence of a
+  name after the procedure keyword. At statement start an opening curly
+  bracket selects a block, not a map expression; a map expression statement
+  may be parenthesized. Parameter names must be distinct. Return and loop
+  control must satisfy the enclosing-procedure and loop rules above.
+  The parser must reject incomplete input rather than accept a partial AST.</p>
+  <p>New syntax decisions proposed here for review are mandatory comma
+  separators without trailing commas, expression-valued map keys checked
+  at runtime as strings, and block priority at statement start. Legacy
+  directive argument parsing may retain its existing permissive behavior
+  in compatibility mode until consumer migration is verified.
+  Evaluation order for assignment targets and collection construction,
+  duplicate map literal keys and keyword compatibility require confirmation.</p>
+
+  <h5>Template syntactical translation</h5>
+  <p>Template mode produces literal text, an escaped at sign, an expression
+  directive opening or a computational region opening. The intended
+  abstract parser interface is:</p>
+  <pre><code>templateInput : startOfInput templateProgram endOfInput
+templateProgram : /* computational statement stream with emission nodes */
+literalEmission : templateText | '@@@@'
+expressionEmission : '@@(' expression ')'
+legacyEmission : '@@{' legacyExpression '}'
+legacyExpression : name ('(' legacyArguments? ')')?
+legacyArguments : stringLiteral (',' stringLiteral)*
+regionOpening : '@@{'
+regionClosing : '}'</code></pre>
+  <p>The last two productions identify delimiters, not a complete grammar
+  for region boundaries. The parser, not the scanner alone, controls mode
+  changes. Literal text and expression directives contribute emission
+  statements to the computational stream. Region contents contribute
+  ordinary computational tokens; a block may span regions. The intended
+  example below must be accepted without a separate template loop.</p>
+  <pre><code>@@{for (var e in l) {}
+&lt;p&gt;@@(e)&lt;/p&gt;
+@@{}}</code></pre>
+  <p>A deterministic region-termination rule is still required: a closing
+  curly bracket at a computational statement boundary may be either a
+  block terminator or a region terminator. For example, an empty block
+  followed by a region close and a block containing literal text beginning
+  with a curly bracket may share a source spelling. Parser-controlled
+  switching is the implementation mechanism, not by itself a complete
+  disambiguation rule. No extra delimiters or line-sensitive rule are
+  adopted here. The exact region grammar and compatibility handling of
+  legacy expression directives remain open. The computational productions
+  above do not depend on resolving this template-specific issue.</p>
+
   <h4>Values and types</h4>
   <p>The language is dynamically typed and uses Arcadia runtime values.
   Bindings have no declared type; values retain their types. There is no
