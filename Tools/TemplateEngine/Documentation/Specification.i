@@ -456,6 +456,108 @@ odd = procedure(n) {
   behavior must be preserved unless explicitly revised. Include control
   transfer boundaries and its concrete invocation contract remain open.</p>
 
+  <h4 id="HighLevelLanguageStandardProcedures">Standard procedures (proposed contracts)</h4>
+  <p>The following contracts are proposed for review. Type annotations in
+  signatures describe the accepted argument and result categories; they
+  are specification notation, not new language syntax. Value denotes any
+  supported language value, and Integer denotes the mathematical integer
+  domain described above. All procedures have the listed arity. An invalid
+  argument count, type, range or conversion causes a runtime error.
+  Mutating procedures return Void unless otherwise specified. These are
+  ordinary procedure values, not keywords or implicitly resolved methods.</p>
+
+  <h5>Core conversions and strings</h5>
+  <table>
+    <thead><tr><th>Signature</th><th>Contract</th></tr></thead>
+    <tbody>
+      <tr><td><code>string(value: String | Integer | Boolean): String</code></td><td>Return a string unchanged, an integer in canonical decimal notation, or the exact lowercase spelling true or false.</td></tr>
+      <tr><td><code>integer(value: String | Integer): Integer</code></td><td>Return the normalized mathematical integer. Parse a string according to the conversion grammar below.</td></tr>
+      <tr><td><code>boolean(value: String | Boolean): Boolean</code></td><td>Return a Boolean unchanged, or parse exactly true or false; other strings fail.</td></tr>
+      <tr><td><code>length(value: String | List | Map): Integer</code></td><td>Count Unicode code points, list elements, or present map entries, respectively.</td></tr>
+      <tr><td><code>substring(value: String, start: Integer, end: Integer): String</code></td><td>Return the half-open code point range; require 0 &lt;= start &lt;= end &lt;= length(value).</td></tr>
+    </tbody>
+  </table>
+  <p>Canonical decimal notation uses ASCII digits, no leading zeros except
+  for zero itself, and a minus sign only for negative values.
+  Integer conversion accepts the entire decoded string, with an optional
+  ASCII sign followed by one or more ASCII decimal digits:</p>
+  <pre><code>integerConversionInput : ('+' | '-')? Lexical.DecimalDigit+ endOfInput</code></pre>
+  <p>Leading zeros are permitted on input. No whitespace trimming, radix
+  prefixes, digit separators, fractional or exponent forms are accepted.
+  The result is normalized to Integer64 or BigInteger. Boolean conversion
+  is case-sensitive and does not trim whitespace. Void, collections and
+  procedures have no default string conversion; emitting Void is a
+  separate hosting operation. No implicit conversions are introduced.</p>
+  <table>
+    <thead><tr><th>Example</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>integer("-00042")</code></td><td>-42</td></tr>
+      <tr><td><code>integer("9223372036854775808")</code></td><td>BigInteger 9223372036854775808</td></tr>
+      <tr><td><code>integer(" 42")</code></td><td>Error</td></tr>
+      <tr><td><code>string(true)</code></td><td>"true"</td></tr>
+      <tr><td><code>boolean("False")</code></td><td>Error</td></tr>
+      <tr><td><code>length("A😀")</code></td><td>2</td></tr>
+      <tr><td><code>substring("A😀", 1, 2)</code></td><td>"😀"</td></tr>
+    </tbody>
+  </table>
+
+  <h5>Collection procedures</h5>
+  <table>
+    <thead><tr><th>Signature</th><th>Contract</th></tr></thead>
+    <tbody>
+      <tr><td><code>append(list: List, value: Value): Void</code></td><td>Insert at the end of the list.</td></tr>
+      <tr><td><code>insert(list: List, index: Integer, value: Value): Void</code></td><td>Insert before the indicated index, allowing index equal to length for append.</td></tr>
+      <tr><td><code>remove(list: List, index: Integer): Void</code></td><td>Remove one existing element, shifting later elements down.</td></tr>
+      <tr><td><code>remove(map: Map, key: String): Void</code></td><td>Remove the entry if present; otherwise do nothing.</td></tr>
+      <tr><td><code>keys(map: Map): List</code></td><td>Return a fresh shallow snapshot of present keys in unspecified order.</td></tr>
+      <tr><td><code>values(map: Map): List</code></td><td>Return a fresh shallow snapshot of present values in unspecified order.</td></tr>
+    </tbody>
+  </table>
+  <p>The two remove signatures describe one procedure dispatching by
+  argument type. List insertion requires 0 &lt;= index &lt;= length;
+  removal and indexed replacement require 0 &lt;= index &lt; length.
+  Check mathematical indices before converting to runtime size values;
+  never truncate an oversized integer. Void is an ordinary list element.
+  Map removal is equivalent to assigning Void to the key. Map snapshots
+  are independent collections but retain reference-valued elements.
+  Separate calls to keys and values do not promise corresponding order.
+  Indexed assignment supplies replacement; no additional set procedure
+  is required initially. Map presence may be tested by comparing lookup
+  with Void, since a present map entry cannot contain Void.</p>
+  <p>The current Arcadia List interface exposes get, insert and remove,
+  including typed Void insertion declarations, but no replacement
+  operation. The implementation must provide replacement with the agreed
+  semantics rather than silently assume such an API exists. Verify actual
+  runtime behavior and resource-error handling before implementation.
+  The Map interface already exposes key and value snapshots.</p>
+
+  <h5>Template hosting procedures</h5>
+  <table>
+    <thead><tr><th>Signature</th><th>Contract</th></tr></thead>
+    <tbody>
+      <tr><td><code>emit(value: Value): Void</code></td><td>Append verbatim string contents, canonical decimal integer text, lowercase Boolean text, or nothing for Void. Other types fail.</td></tr>
+      <tr><td><code>include(path: String): Void</code></td><td>Execute the referenced template in a fresh nested environment, writing to the current output destination. Preserve current path resolution, cycle detection and dependency tracking.</td></tr>
+    </tbody>
+  </table>
+  <p>These procedures belong to the template host, not the reusable
+  computational core. The proposed implicit emission operation is
+  intrinsic: rebinding the ordinary name emit cannot suppress literal
+  template text or expression emission. Explicit calls to emit use
+  ordinary lexical lookup. The include contract requires access to the
+  current invocation environment and output context; an ordinary native
+  function pointer alone does not establish how that context is supplied.
+  Preserve existing include behavior during migration. The existing
+  date procedures retain their names, zero argument count, UTC behavior
+  and observable output. Their native integer return representations
+  require the native boundary policy described below.</p>
+  <p>Neither generic emission nor string conversion performs HTML escaping.
+  Context-specific escaping and the definition/reference facility belong
+  to the documentation hosting extension, not the core language.
+  The reference facility's exact signatures, registration, forward
+  resolution and cross-document lifecycle are governed by its separate
+  design task. Do not prescribe def or ref signatures here before that
+  contract is agreed.</p>
+
   <h4>Interpreter execution model</h4>
   <p>The initial implementation is a direct AST interpreter. It uses
   Environment and Binding abstractions rather than a separate Scope object.
