@@ -63,6 +63,16 @@ Arcadia_BigInteger_create
     Arcadia_Thread* thread
   );
 
+/// Hash the mathematical value, not its address.
+/// Do not modify a BigInteger while it is used as a hash collection key.
+/// Concrete hash values are not a persistent representation.
+Arcadia_SizeValue
+Arcadia_BigInteger_getHash
+  (
+    Arcadia_Thread* thread,
+    Arcadia_BigInteger const* self
+  );
+
 void
 Arcadia_BigInteger_swap
   (
