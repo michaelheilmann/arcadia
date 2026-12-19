@@ -291,6 +291,71 @@ runFileHandleTests
   return Arcadia_Tests_safeExecute(&fileHandleTests) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+expectReplacementFailure
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* source,
+    Arcadia_FilePath* destination
+  )
+{
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_FileSystem_replaceRegularFile(thread, self, source, destination);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, Arcadia_BooleanValue_False);
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Tests_assertTrue(thread, Arcadia_Status_OperationFailed == Arcadia_Thread_getStatus(thread));
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+  }
+}
+
+static void
+replacementTests
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_FileSystem* fileSystem = Arcadia_FileSystem_getOrCreate(thread);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)fileSystem);
+  Arcadia_FilePath* directory = Arcadia_FileSystem_getWorkingDirectory(thread, fileSystem);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)directory);
+  Arcadia_FilePath* source = Arcadia_FileSystem_createTemporaryFileInDirectory(thread, fileSystem, directory);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)source);
+  Arcadia_FilePath* destination = Arcadia_FileSystem_createTemporaryFileInDirectory(thread, fileSystem, directory);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)destination);
+
+  setAndAssertFileContents(thread, fileSystem, source, "new contents");
+  setAndAssertFileContents(thread, fileSystem, destination, "old contents, longer");
+  expectReplacementFailure(thread, fileSystem, source, directory);
+  assertFileContents(thread, fileSystem, source, "new contents");
+  assertFileContents(thread, fileSystem, destination, "old contents, longer");
+  expectReplacementFailure(thread, fileSystem, source, source);
+  assertFileContents(thread, fileSystem, source, "new contents");
+  Arcadia_FileSystem_replaceRegularFile(thread, fileSystem, source, destination);
+  Arcadia_Tests_assertTrue(thread, !Arcadia_FileSystem_regularFileExists(thread, fileSystem, source));
+  assertFileContents(thread, fileSystem, destination, "new contents");
+  expectReplacementFailure(thread, fileSystem, source, destination);
+  assertFileContents(thread, fileSystem, destination, "new contents");
+  Arcadia_FileSystem_replaceRegularFile(thread, fileSystem, destination, source);
+  Arcadia_Tests_assertTrue(thread, !Arcadia_FileSystem_regularFileExists(thread, fileSystem, destination));
+  assertFileContents(thread, fileSystem, source, "new contents");
+  Arcadia_FileSystem_deleteRegularFile(thread, fileSystem, source);
+  Arcadia_ValueStack_popValues(thread, 4);
+}
+
+static int
+runReplacementTests
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&replacementTests) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 static int
 runTests
   (
@@ -311,6 +376,7 @@ main
   )
 {
   static const Arcadia_Testing_Case cases[] = {
+    { "AtomicRegularFileReplacement", &runReplacementTests },
     { "FileContentsTests", &runTests },
     { "FileHandleLifecycle", &runFileHandleTests },
     { "FileHandleDestruction", &runHandleDestructionTests },

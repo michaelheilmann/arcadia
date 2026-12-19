@@ -115,6 +115,8 @@
 
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_createDirectoryIterator">Arcadia_FileSystem_createDirectoryIterator</a></li>
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_createFileHandle">Arcadia_FileSystem_createFileHandle</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_createTemporaryFile">Arcadia_FileSystem_createTemporaryFile</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_createTemporaryFileInDirectory">Arcadia_FileSystem_createTemporaryFileInDirectory</a></li>
 
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_deleteDirectoryFile">Arcadia_FileSystem_deleteDirectoryFile</a></li>
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_deleteRegularFile">Arcadia_FileSystem_deleteRegularFile</a></li>
@@ -130,10 +132,12 @@
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_isSymbolicLink">Arcadia_FileSystem_isSymbolicLink</a></li>
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_regularFileExists">Arcadia_FileSystem_regularFileExists</a></li>
 
+<li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_replaceRegularFile">Arcadia_FileSystem_replaceRegularFile</a></li>
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_setFileContents">Arcadia_FileSystem_setFileContents</a></li>
 
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_getConfigurationDirectory">Arcadia_FileSystem_getConfigurationDirectory</a></li>
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_getSaveDirectory">Arcadia_FileSystem_getSaveDirectory</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_getTemporaryDirectory">Arcadia_FileSystem_getTemporaryDirectory</a></li>
 <li><a href="https://michaelheilmann.com/Arcadia/FileSystem/#Arcadia_FileSystem_getWorkingDirectory">Arcadia_FileSystem_getWorkingDirectory</a></li>
 
 
@@ -715,6 +719,7 @@ The enumeration elements can be combined.
 <h1 id="Arcadia_FilePath">Arcadia_FilePath</h1>
 <p><code>Arcadia_FilePath</code> extends <code>Arcadia_Object</code>.</p>
 <p><code>Arcadia_FilePath</code> represents a file path.</p>
+<p>The generic representation supports Unicode scalar values, including U+0000 in path components. Native conversion rejects U+0000 because native file systems cannot represent it in path components.</p>
 </section>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
@@ -947,7 +952,8 @@ The enumeration elements can be combined.
   Arcadia_FilePath_toNative<br>
   &nbsp;&nbsp;(<br>
   &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
-  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FilePath* self<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FilePath* self,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_BooleanValue appendZeroTerminator<br>
   &nbsp;&nbsp;)
   </code></my-signature>
 
@@ -965,11 +971,20 @@ The enumeration elements can be combined.
       <div>self</div>
       <div>A pointer to this file path.</div>
     </div>
+    <div>
+      <div><code>appendZeroTerminator</code></div>
+      <div>Whether to append a single NUL terminator.</div>
+    </div>
   </section>
 
   <section class="cxx return-value">
     <h1>Return value</h1>
-    <p>A pointer to the string.</p>
+    <p>A pointer to the native path string. It contains no NUL bytes unless <code>appendZeroTerminator</code> is true, in which case exactly one NUL byte is appended at the end.</p>
+  </section>
+
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <p><code>Arcadia_Status_ConversionFailed</code> if a path component contains U+0000.</p>
   </section>
 
 </section>
@@ -1090,6 +1105,113 @@ On Windows, this operation identifies any reparse point, including junctions, ra
       <div>Arcadia_Status_ArgumentValueInvalid</div>
       <div><code>self</code> is a null pointer.</div>
     </div>
+  </section>
+
+</section>
+
+<section class="cxx entity method">
+
+  <h1 id="Arcadia_FileSystem_createTemporaryFile">Arcadia_FileSystem_createTemporaryFile</h1>
+
+  <my-signature><code>
+  Arcadia_FilePath*<br>
+  Arcadia_FileSystem_createTemporaryFile<br>
+  &nbsp;&nbsp;(<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FileSystem* self<br>
+  &nbsp;&nbsp;)
+  </code></my-signature>
+
+  <my-summary>
+  Create a uniquely named, empty regular file in the default temporary directory.
+  </my-summary>
+
+  <section class="cxx parameters">
+    <h1>Parameters</h1>
+    <div>
+      <div><code>Arcadia_Thread* thread</code></div>
+      <div>The current thread.</div>
+    </div>
+    <div>
+      <div><code>Arcadia_FileSystem* self</code></div>
+      <div>The file-system instance.</div>
+    </div>
+  </section>
+
+  <section class="cxx return-value">
+    <h1>Return value</h1>
+    <p>A pointer to the <a href="#Arcadia_FilePath"><code>Arcadia_FilePath</code></a> of the created file.</p>
+  </section>
+
+  <section class="cxx remarks">
+    <h1>Remarks</h1>
+    <p>This nonvirtual convenience operation calls <a href="#Arcadia_FileSystem_getTemporaryDirectory"><code>Arcadia_FileSystem_getTemporaryDirectory</code></a> and then <a href="#Arcadia_FileSystem_createTemporaryFileInDirectory"><code>Arcadia_FileSystem_createTemporaryFileInDirectory</code></a> with the discovered path. The file ownership, permissions, native path restrictions, and cleanup semantics are those of the latter operation. The caller must delete the file when it is no longer needed.</p>
+  </section>
+
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <p>Errors from <a href="#Arcadia_FileSystem_getTemporaryDirectory"><code>Arcadia_FileSystem_getTemporaryDirectory</code></a> and <a href="#Arcadia_FileSystem_createTemporaryFileInDirectory"><code>Arcadia_FileSystem_createTemporaryFileInDirectory</code></a> are propagated.</p>
+  </section>
+
+</section>
+
+<section class="cxx entity method">
+
+  <h1 id="Arcadia_FileSystem_createTemporaryFileInDirectory">Arcadia_FileSystem_createTemporaryFileInDirectory</h1>
+
+  <my-signature><code>
+  Arcadia_FilePath*<br>
+  Arcadia_FileSystem_createTemporaryFileInDirectory<br>
+  &nbsp;&nbsp;(<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FileSystem* self,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FilePath* directory<br>
+  &nbsp;&nbsp;)
+  </code></my-signature>
+
+  <my-summary>
+  Exclusively create a uniquely named, empty regular file in the specified directory.
+  </my-summary>
+
+  <section class="cxx parameters">
+    <h1>Parameters</h1>
+    <div>
+      <div><code>Arcadia_Thread* thread</code></div>
+      <div>The current thread.</div>
+    </div>
+    <div>
+      <div><code>Arcadia_FileSystem* self</code></div>
+      <div>The file-system instance.</div>
+    </div>
+    <div>
+      <div><code>Arcadia_FilePath* directory</code></div>
+      <div>The path of the directory in which to create the file.</div>
+    </div>
+  </section>
+
+  <section class="cxx return-value">
+    <h1>Return value</h1>
+    <p>A pointer to the <a href="#Arcadia_FilePath"><code>Arcadia_FilePath</code></a> of the created file. No native file handle is retained by this operation.</p>
+  </section>
+
+  <section class="cxx remarks">
+    <h1>Remarks</h1>
+    <p>This is a virtual operation. The directory must already exist and permit file creation. Relative directory paths are resolved by the native file system relative to the process working directory, subject to native path semantics. The operation does not create missing directories or fall back to the default temporary directory.</p>
+    <p>The default Linux implementation uses <code>mkstemp</code>, which creates a file with owner read and write permissions (mode 0600, subject to the process file mode creation mask). The default Windows implementation uses <code>GetTempFileNameW</code> with a zero uniqueness argument, creating the file with the default security descriptor. Its directory path is limited to <code>MAX_PATH - 14</code> wide characters, excluding the terminating zero. Other native path restrictions also apply.</p>
+    <p>The caller is responsible for deleting the created file, for example using  <a href="#Arcadia_FileSystem_deleteRegularFile"><code>Arcadia_FileSystem_deleteRegularFile</code></a>. The file persists until explicitly deleted. On failure after native creation, the default implementation attempts to remove the created file and preserves the primary error; cleanup cannot be guaranteed if the operating system refuses deletion.</p>
+  </section>
+
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <div>
+      <div><code>Arcadia_Status_OperationFailed</code></div>
+      <div>The directory is missing or inaccessible, native path conversion or creation failed, or a native resource could not be closed.</div>
+    </div>
+    <div>
+      <div><code>Arcadia_Status_AllocationFailed</code></div>
+      <div>Memory allocation failed.</div>
+    </div>
+    <p>Errors from path conversion and other runtime operations are propagated.</p>
   </section>
 
 </section>
@@ -1678,6 +1800,61 @@ On Windows, this operation identifies any reparse point, including junctions, ra
 
 <section class="cxx entity method">
 
+  <h1 id="Arcadia_FileSystem_getTemporaryDirectory">Arcadia_FileSystem_getTemporaryDirectory</h1>
+
+  <my-signature><code>
+  Arcadia_FilePath*<br>
+  Arcadia_FileSystem_getTemporaryDirectory<br>
+  &nbsp;&nbsp;(<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FileSystem* self<br>
+  &nbsp;&nbsp;)
+  </code></my-signature>
+
+  <my-summary>
+  Discover the default temporary directory without creating a file or directory.
+  </my-summary>
+
+  <section class="cxx parameters">
+    <h1>Parameters</h1>
+    <div>
+      <div><code>Arcadia_Thread* thread</code></div>
+      <div>The current thread.</div>
+    </div>
+    <div>
+      <div><code>Arcadia_FileSystem* self</code></div>
+      <div>The file-system instance.</div>
+    </div>
+  </section>
+
+  <section class="cxx return-value">
+    <h1>Return value</h1>
+    <p>A pointer to the <a href="#Arcadia_FilePath"><code>Arcadia_FilePath</code></a> representing the selected directory.</p>
+  </section>
+
+  <section class="cxx remarks">
+    <h1>Remarks</h1>
+    <p>This is a virtual operation. The default Linux implementation selects the value of the <code>TMPDIR</code> environment variable if it is nonempty, and <code>/tmp</code> otherwise. The default Windows implementation obtains the path using <code>GetTempPathW</code>.</p>
+    <p>The operation does not guarantee that the directory exists or is accessible for writing. The returned path may be relative. To create a temporary file in this directory, use <a href="#Arcadia_FileSystem_createTemporaryFileInDirectory"><code>Arcadia_FileSystem_createTemporaryFileInDirectory</code></a>, or use <a href="#Arcadia_FileSystem_createTemporaryFile"><code>Arcadia_FileSystem_createTemporaryFile</code></a> to perform both operations.</p>
+  </section>
+
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <div>
+      <div><code>Arcadia_Status_OperationFailed</code></div>
+      <div>Native discovery or conversion failed.</div>
+    </div>
+    <div>
+      <div><code>Arcadia_Status_AllocationFailed</code></div>
+      <div>Memory allocation failed.</div>
+    </div>
+    <p>Errors from path conversion and other runtime operations are propagated.</p>
+  </section>
+
+</section>
+
+<section class="cxx entity method">
+
   <h1 id="Arcadia_FileSystem_getWorkingDirectory">Arcadia_FileSystem_getWorkingDirectory</h1>
 
   <my-summary><code>
@@ -1933,6 +2110,42 @@ On Windows, this operation identifies any reparse point, including junctions, ra
 
 
 <section class="cxx entity method">
+  <h1 id="Arcadia_FileSystem_replaceRegularFile">Arcadia_FileSystem_replaceRegularFile</h1>
+  <my-signature><code>
+  void<br>
+  Arcadia_FileSystem_replaceRegularFile<br>
+  &nbsp;&nbsp;(<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FileSystem* self,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FilePath* source,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_FilePath* destination<br>
+  &nbsp;&nbsp;)
+  </code></my-signature>
+  <my-summary>Atomically publish a prepared regular file at a different path.</my-summary>
+  <section class="cxx parameters">
+    <h1>Parameters</h1>
+    <div><div><code>Arcadia_Thread* thread</code></div><div>The current thread.</div></div>
+    <div><div><code>Arcadia_FileSystem* self</code></div><div>The file-system instance.</div></div>
+    <div><div><code>Arcadia_FilePath* source</code></div><div>The prepared regular file.</div></div>
+    <div><div><code>Arcadia_FilePath* destination</code></div><div>The publication path.</div></div>
+  </section>
+  <section class="cxx remarks">
+    <h1>Remarks</h1>
+    <p>This virtual operation moves the source directory entry to the destination, replacing an existing regular file or creating the destination entry if absent. The source and destination must be distinct files, not aliases or hard links to the same file. On success the source name is consumed. Other hard links to either file are unaffected. The source file must be fully prepared and closed by the caller before publication.</p>
+    <p>The default implementation uses POSIX <code>rename</code> or Windows <code>MoveFileExW</code> with <code>MOVEFILE_REPLACE_EXISTING</code>. No copy or delete-first fallback is used. Cross-filesystem moves are not supported. Atomic visibility is subject to native filesystem support; network filesystems and exceptional I/O failures may have weaker failure guarantees. Windows sharing restrictions can prevent replacement. Windows device namespace, UNC and alternate data stream paths are not supported by this implementation.</p>
+    <p>The final source and destination components must not be symbolic links, reparse points, directories or special files. These checks are not race-free: callers must control the paths and parent directories, keep the process working directory stable for relative paths, and prevent conflicting namespace changes during the call. Concurrent readers may retain old open handles where supported; no writer serialization is provided.</p>
+    <p>On ordinary failure neither entry is removed; the caller retains responsibility for the source, including temporary-file cleanup. This operation does not write or synchronize data, preserve the replaced file's metadata, or guarantee persistence after power loss.</p>
+  </section>
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <div><div><code>Arcadia_Status_OperationFailed</code></div><div>Invalid path or file type, alias, unsupported movement, native error or native path conversion failure.</div></div>
+    <div><div><code>Arcadia_Status_AllocationFailed</code></div><div>Allocation of a native path copy failed.</div></div>
+    <p>Other errors from runtime path conversion propagate.</p>
+  </section>
+</section>
+
+
+<section class="cxx entity method">
 
   <h1 id="Arcadia_FileSystem_setFileContents">Arcadia_FileSystem_setFileContents</h1>
 
@@ -2079,7 +2292,7 @@ The enumeration elements cannot be combined.
   <div class="left-column">
     <div>
     <div>Website maintained by Michael Heilmann.</div>
-    <div>Last modified on 15 December 2026.</div>
+    <div>Last modified on 16 December 2026.</div>
     </div>
   </div>
   <div class="center-column">

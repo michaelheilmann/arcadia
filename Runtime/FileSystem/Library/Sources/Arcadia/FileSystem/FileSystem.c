@@ -257,6 +257,16 @@ Arcadia_FileSystem_regularFileExists
 { Arcadia_VirtualCallWithReturn(Arcadia_FileSystem, regularFileExists, self, path); }
 
 void
+Arcadia_FileSystem_replaceRegularFile
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* source,
+    Arcadia_FilePath* destination
+  )
+{ Arcadia_VirtualCall(Arcadia_FileSystem, replaceRegularFile, self, source, destination); }
+
+void
 Arcadia_FileSystem_setFileContents
   (
     Arcadia_Thread* thread,
@@ -311,9 +321,41 @@ Arcadia_FileSystem_createDirectoryFiles
 }
 
 Arcadia_FilePath*
+Arcadia_FileSystem_getTemporaryDirectory
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self
+  )
+{ Arcadia_VirtualCallWithReturn(Arcadia_FileSystem, getTemporaryDirectory, self); }
+
+Arcadia_FilePath*
+Arcadia_FileSystem_createTemporaryFileInDirectory
+  (
+    Arcadia_Thread* thread,
+    Arcadia_FileSystem* self,
+    Arcadia_FilePath* directory
+  )
+{ Arcadia_VirtualCallWithReturn(Arcadia_FileSystem, createTemporaryFileInDirectory, self, directory); }
+
+Arcadia_FilePath*
 Arcadia_FileSystem_createTemporaryFile
   (
     Arcadia_Thread* thread,
     Arcadia_FileSystem* self
   )
-{ Arcadia_VirtualCallWithReturn(Arcadia_FileSystem, createTemporaryFile, self); }
+{
+  Arcadia_FilePath* directory = Arcadia_FileSystem_getTemporaryDirectory(thread, self);
+  Arcadia_Object_lock(thread, (Arcadia_Object*)directory);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_FilePath* result = Arcadia_FileSystem_createTemporaryFileInDirectory(thread, self, directory);
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Object_unlock(thread, (Arcadia_Object*)directory);
+    return result;
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Object_unlock(thread, (Arcadia_Object*)directory);
+    Arcadia_Thread_jump(thread);
+  }
+}

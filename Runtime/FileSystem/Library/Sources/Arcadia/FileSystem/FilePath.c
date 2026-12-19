@@ -633,6 +633,23 @@ Arcadia_FilePath_parseNative
 #endif
 }
 
+static void
+validateNativeComponent
+  (
+    Arcadia_Thread* thread,
+    Arcadia_String* component
+  )
+{
+  Arcadia_SizeValue n = Arcadia_String_getNumberOfBytes(thread, component);
+  const char* bytes = (const char*)Arcadia_String_getBytes(thread, component);
+  for (Arcadia_SizeValue i = 0; i < n; ++i) {
+    if (!bytes[i]) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_ConversionFailed);
+      Arcadia_Thread_jump(thread);
+    }
+  }
+}
+
 Arcadia_String*
 Arcadia_FilePath_toNative
   (
@@ -641,6 +658,13 @@ Arcadia_FilePath_toNative
     Arcadia_BooleanValue appendZeroTerminator
   )
 {
+  if (self->root) {
+    validateNativeComponent(thread, self->root);
+  }
+  for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)self->fileNames); i < n; ++i) {
+    Arcadia_Value value = Arcadia_List_getAt(thread, self->fileNames, i);
+    validateNativeComponent(thread, (Arcadia_String*)Arcadia_Value_getObjectReferenceValue(&value));
+  }
   Arcadia_ByteArrayBuilder* temporaryBuffer = Arcadia_ByteArrayBuilder_create(thread);
   Arcadia_Unicode_Encoder* temporary = (Arcadia_Unicode_Encoder*)Arcadia_Unicode_UTF8Encoder_create(thread);
 #if Arcadia_Configuration_OperatingSystem_Windows == Arcadia_Configuration_OperatingSystem

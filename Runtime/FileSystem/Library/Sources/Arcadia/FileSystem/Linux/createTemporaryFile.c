@@ -22,6 +22,7 @@
 #if Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Linux || \
     Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Cygwin
 
+  #include <stdint.h> // SIZE_MAX
   #include <stdlib.h> // getenv, malloc, free
   #include <string.h> // memcpy, strlen
   #include <sys/stat.h> // stat
@@ -38,60 +39,71 @@
     Arcadia_Configuration_OperatingSystem == Arcadia_Configuration_OperatingSystem_Cygwin
 
 Arcadia_FilePath*
-Arcadia_DefaultFileSystem_createTemporaryFile
+Arcadia_DefaultFileSystem_getTemporaryDirectory
   (
     Arcadia_Thread* thread,
     Arcadia_DefaultFileSystem* self
   )
 {
-  static const char suffix[] = "/Arcadia.XXXXXX";
-  const char* temporaryDirectory = getenv("TMPDIR");
-  if (!temporaryDirectory || !temporaryDirectory[0]) {
-    temporaryDirectory = "/tmp";
+  const char* directory = getenv("TMPDIR");
+  if (!directory || !directory[0]) {
+    directory = "/tmp";
   }
-  size_t temporaryDirectoryLength = strlen(temporaryDirectory);
-  size_t suffixLength = sizeof(suffix); // Includes the zero terminator.
-  char* path = malloc(temporaryDirectoryLength + suffixLength);
+  return Arcadia_FilePath_parseUnix(thread, Arcadia_String_createFromCxxString(thread, directory));
+}
+
+Arcadia_FilePath*
+Arcadia_DefaultFileSystem_createTemporaryFileInDirectory
+  (
+    Arcadia_Thread* thread,
+    Arcadia_DefaultFileSystem* self,
+    Arcadia_FilePath* directory
+  )
+{
+  static const char suffix[] = "/Arcadia.XXXXXX";
+  Arcadia_String* native = Arcadia_FilePath_toNative(thread, directory, Arcadia_BooleanValue_True);
+  const char* bytes = (const char*)Arcadia_String_getBytes(thread, native);
+  size_t length = strlen(bytes);
+  if (!length) {
+    bytes = ".";
+    length = 1;
+  }
+  if (length > SIZE_MAX - sizeof(suffix)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
+    Arcadia_Thread_jump(thread);
+  }
+  char* path = malloc(length + sizeof(suffix));
   if (!path) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
     Arcadia_Thread_jump(thread);
   }
-  memcpy(path, temporaryDirectory, temporaryDirectoryLength);
-  memcpy(path + temporaryDirectoryLength, suffix, suffixLength);
-
+  memcpy(path, bytes, length);
+  memcpy(path + length, suffix, sizeof(suffix));
   int fileDescriptor = mkstemp(path);
   if (-1 == fileDescriptor) {
     free(path);
-    path = NULL;
     Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
     Arcadia_Thread_jump(thread);
   }
-
-  Arcadia_FilePath* filePath = NULL;
+  if (-1 == close(fileDescriptor)) {
+    unlink(path);
+    free(path);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
+    Arcadia_Thread_jump(thread);
+  }
   Arcadia_JumpTarget jumpTarget;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
-    Arcadia_String* filePathString = Arcadia_String_create(thread, Arcadia_Value_makeRuntimeUTF8StringValue(Arcadia_RuntimeUTF8String_create(thread, path, strlen(path))));
-    filePath = Arcadia_FilePath_parseUnix(thread, filePathString);
+    Arcadia_FilePath* result = Arcadia_FilePath_parseUnix(thread, Arcadia_String_createFromCxxString(thread, path));
     Arcadia_Thread_popJumpTarget(thread);
-    if (-1 == close(fileDescriptor)) {
-      free(path);
-      path = NULL;
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationFailed);
-      Arcadia_Thread_jump(thread);
-    }
-    fileDescriptor = -1;
     free(path);
-    path = NULL;
+    return result;
   } else {
     Arcadia_Thread_popJumpTarget(thread);
-    close(fileDescriptor);
-    fileDescriptor = -1;
+    unlink(path);
     free(path);
-    path = NULL;
     Arcadia_Thread_jump(thread);
   }
-  return filePath;
 }
 
 #endif
