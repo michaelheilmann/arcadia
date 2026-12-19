@@ -151,9 +151,9 @@ static const Arcadia_TypeDescriptor_Operations probeOperations = { Arcadia_TypeD
 
 Arcadia_defineObjectTypeWithInterfaces(u8"Tests.PopulateProbe", PopulateProbe,
                                       u8"Arcadia.Object", Arcadia_Object, &probeOperations,
-  { .interfaceType = _Arcadia_ADL_UI_ContainerDefinition_getType(thread), .dispatchSize = sizeof(Arcadia_ADL_UI_ContainerDefinitionDispatch),
+  { .interfaceType = _Arcadia_ADL_UI_ContainerDefinition_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_ADL_UI_ContainerDefinitionDispatch),
     .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeSource },
-  { .interfaceType = _Arcadia_Engine_UI_Container_getType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch),
+  { .interfaceType = _Arcadia_Engine_UI_Container_getRegisteredType(thread), .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch),
     .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTarget })
 
 static PopulateProbe*

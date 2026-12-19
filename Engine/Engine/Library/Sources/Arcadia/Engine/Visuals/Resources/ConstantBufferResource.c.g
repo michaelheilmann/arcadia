@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Visuals/Resources/ConstantBufferResource.h"
 #include "Arcadia/Engine/Visuals/BackendContext.h"
 #include "Arcadia/Engine/Visuals/Resource.h"

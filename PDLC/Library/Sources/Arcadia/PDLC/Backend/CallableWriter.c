@@ -1733,7 +1733,10 @@ descriptorTypeExpression
   } else {
     string(w, cname(w, type));
   }
-  text(w, "_getType(thread)");
+  // Only class/interface getters perform metadata linking. Scalar, enum and
+  // general-value getters already resolve identities without linking.
+  text(w, type->kind == Arcadia_PDLC_SymbolKind_Class || type->kind == Arcadia_PDLC_SymbolKind_Interface
+    ? "_getRegisteredType(thread)" : "_getType(thread)");
 }
 
 static Arcadia_Natural8Value
@@ -2259,7 +2262,7 @@ classSource
   for (Arcadia_SizeValue i = 0; i < size(w, interfaces); ++i) {
     Arcadia_PDLC_InterfaceSymbol* interface = at(w, interfaces, i);
     text(w, ",\n                         { _"); string(w, cname(w, (void*)interface));
-    text(w, "_getType(thread), sizeof("); string(w, cname(w, (void*)interface));
+    text(w, "_getRegisteredType(thread), sizeof("); string(w, cname(w, (void*)interface));
     text(w, "Dispatch), (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)initializeInterface_");
     string(w, cname(w, (void*)interface)); text(w, " }");
   }

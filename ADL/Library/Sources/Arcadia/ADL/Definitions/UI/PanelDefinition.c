@@ -120,7 +120,7 @@ Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.ADL.UI.PanelDefinition", Arcadia_ADL_UI_PanelDefinition,
     u8"Arcadia.ADL.Definition", Arcadia_ADL_Definition, &typeOperations,
-    { .interfaceType = _Arcadia_ADL_UI_ContainerDefinition_getType(thread),
+    { .interfaceType = _Arcadia_ADL_UI_ContainerDefinition_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_ADL_UI_ContainerDefinitionDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeContainerDefinitionDispatchImpl }
   )

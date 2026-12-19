@@ -178,7 +178,7 @@ Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Arcadia.Engine.UI.Examples.Controls.ControlsScene", Arcadia_Engine_UI_Examples_Controls_ControlsScene,
     u8"Arcadia.Engine.Scene", Arcadia_Engine_Scene, &_typeOperations,
-    { .interfaceType = _Arcadia_Engine_SceneTextInput_getType(thread),
+    { .interfaceType = _Arcadia_Engine_SceneTextInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_SceneTextInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl }
   )

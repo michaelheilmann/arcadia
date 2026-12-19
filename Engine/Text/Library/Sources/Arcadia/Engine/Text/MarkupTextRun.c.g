@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_TEXT_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Text/MarkupTextRun.h"
 #include "Arcadia/Engine/Text/TextAlignment.h"
 #include "Arcadia/Engine/Text/requireRunStrings.h"
@@ -96,6 +97,17 @@ pdlAsBoolean
 {
   pdlRequire(t, Arcadia_Value_isBooleanValue(&v));
   return Arcadia_Value_getBooleanValue(&v);
+}
+
+static Arcadia_Integer32Value
+pdlAsInteger32
+  (
+    Arcadia_Thread* t,
+    Arcadia_Value v
+  )
+{
+  pdlRequire(t, Arcadia_Value_isInteger32Value(&v));
+  return Arcadia_Value_getInteger32Value(&v);
 }
 
 static Arcadia_Natural32Value
@@ -309,9 +321,494 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Text_MarkupTextRun*)object)->text);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->text = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Text_MarkupTextRun*)object)->glyphSource);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->glyphSource = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Text_MarkupTextRun*)object)->dynamicToken);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->dynamicToken = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_Engine_Text_MarkupTextRun*)object)->pixelSize);
+}
+
+static void
+fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->pixelSize = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Text_MarkupTextRun*)object)->colorName);
+}
+
+static void
+fieldSet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->colorName = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Text_TextAlignment_getType(thread), ((Arcadia_Engine_Text_MarkupTextRun*)object)->alignment));
+}
+
+static void
+fieldSet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->alignment = (Arcadia_Engine_Text_TextAlignment)pdlAsEnumeration(thread, value, _Arcadia_Engine_Text_TextAlignment_getType(thread));
+}
+
+static Arcadia_Value
+fieldGet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Text_MarkupTextRun*)object)->hasRectangle);
+}
+
+static void
+fieldSet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->hasRectangle = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleLeft);
+}
+
+static void
+fieldSet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleLeft = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleBottom);
+}
+
+static void
+fieldSet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleBottom = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_9
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleWidth);
+}
+
+static void
+fieldSet_9
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleWidth = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_10
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleHeight);
+}
+
+static void
+fieldSet_10
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->rectangleHeight = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_11
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Text_MarkupTextRun*)object)->lineBreakBefore);
+}
+
+static void
+fieldSet_11
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->lineBreakBefore = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_12
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Text_MarkupTextRun*)object)->fixedPlacement);
+}
+
+static void
+fieldSet_12
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Text_MarkupTextRun*)object)->fixedPlacement = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[13] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[13] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"text", sizeof(u8"text") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, text);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->text);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"glyphSource", sizeof(u8"glyphSource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[1].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, glyphSource);
+    fields[1].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->glyphSource);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"dynamicToken", sizeof(u8"dynamicToken") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[2].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, dynamicToken);
+    fields[2].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->dynamicToken);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"pixelSize", sizeof(u8"pixelSize") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[3].name;
+    fields[3].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[3].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, pixelSize);
+    fields[3].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->pixelSize);
+    fields[3].get = &fieldGet_3;
+    fields[3].set = &fieldSet_3;
+    fields[4].name = Arcadia_Names_getOrCreateName(thread, u8"colorName", sizeof(u8"colorName") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[4].name;
+    fields[4].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[4].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, colorName);
+    fields[4].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->colorName);
+    fields[4].get = &fieldGet_4;
+    fields[4].set = &fieldSet_4;
+    fields[5].name = Arcadia_Names_getOrCreateName(thread, u8"alignment", sizeof(u8"alignment") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[5].name;
+    fields[5].valueType = _Arcadia_Engine_Text_TextAlignment_getType(thread);
+    fields[5].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, alignment);
+    fields[5].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->alignment);
+    fields[5].get = &fieldGet_5;
+    fields[5].set = &fieldSet_5;
+    fields[6].name = Arcadia_Names_getOrCreateName(thread, u8"hasRectangle", sizeof(u8"hasRectangle") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[6].name;
+    fields[6].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[6].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, hasRectangle);
+    fields[6].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->hasRectangle);
+    fields[6].get = &fieldGet_6;
+    fields[6].set = &fieldSet_6;
+    fields[7].name = Arcadia_Names_getOrCreateName(thread, u8"rectangleLeft", sizeof(u8"rectangleLeft") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[7].name;
+    fields[7].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[7].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, rectangleLeft);
+    fields[7].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->rectangleLeft);
+    fields[7].get = &fieldGet_7;
+    fields[7].set = &fieldSet_7;
+    fields[8].name = Arcadia_Names_getOrCreateName(thread, u8"rectangleBottom", sizeof(u8"rectangleBottom") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[8].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[8].name;
+    fields[8].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[8].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, rectangleBottom);
+    fields[8].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->rectangleBottom);
+    fields[8].get = &fieldGet_8;
+    fields[8].set = &fieldSet_8;
+    fields[9].name = Arcadia_Names_getOrCreateName(thread, u8"rectangleWidth", sizeof(u8"rectangleWidth") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[9].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[9].name;
+    fields[9].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[9].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, rectangleWidth);
+    fields[9].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->rectangleWidth);
+    fields[9].get = &fieldGet_9;
+    fields[9].set = &fieldSet_9;
+    fields[10].name = Arcadia_Names_getOrCreateName(thread, u8"rectangleHeight", sizeof(u8"rectangleHeight") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[10].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[10].name;
+    fields[10].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[10].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, rectangleHeight);
+    fields[10].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->rectangleHeight);
+    fields[10].get = &fieldGet_10;
+    fields[10].set = &fieldSet_10;
+    fields[11].name = Arcadia_Names_getOrCreateName(thread, u8"lineBreakBefore", sizeof(u8"lineBreakBefore") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[11].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[11].name;
+    fields[11].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[11].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, lineBreakBefore);
+    fields[11].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->lineBreakBefore);
+    fields[11].get = &fieldGet_11;
+    fields[11].set = &fieldSet_11;
+    fields[12].name = Arcadia_Names_getOrCreateName(thread, u8"fixedPlacement", sizeof(u8"fixedPlacement") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[12].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[12].name;
+    fields[12].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[12].offset = offsetof(Arcadia_Engine_Text_MarkupTextRun, fixedPlacement);
+    fields[12].storageSize = sizeof(((Arcadia_Engine_Text_MarkupTextRun*)0)->fixedPlacement);
+    fields[12].get = &fieldGet_12;
+    fields[12].set = &fieldSet_12;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 13, NULL, 0);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Text.MarkupTextRun", Arcadia_Engine_Text_MarkupTextRun,

@@ -125,7 +125,7 @@ Arcadia_defineObjectTypeWithInterfaces
     Arcadia_Object,
     &_Arcadia_MyObjectA_typeOperations,
     {
-      .interfaceType = _Arcadia_MyInterfaceA_getType(thread),
+      .interfaceType = _Arcadia_MyInterfaceA_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_MyInterfaceADispatch),
       .initializeDispatch =
         (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_MyObjectA_initializeMyInterfaceADispatchImpl

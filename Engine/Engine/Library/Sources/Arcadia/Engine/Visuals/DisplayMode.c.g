@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Visuals/DisplayMode.h"
 
 static Arcadia_Value
@@ -235,9 +236,89 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[5] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_MethodSpecification methods[5] = { 0 };
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"getHorizontalResolution", sizeof(u8"getHorizontalResolution") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = _Arcadia_Integer32Value_getType(thread);
+    methods[0].numberOfParameters = 0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"getVerticalResolution", sizeof(u8"getVerticalResolution") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = _Arcadia_Integer32Value_getType(thread);
+    methods[1].numberOfParameters = 0;
+    methods[1].isVirtual = Arcadia_BooleanValue_True;
+    methods[2].name = Arcadia_Names_getOrCreateName(thread, u8"getColorDepth", sizeof(u8"getColorDepth") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[2].name;
+    methods[2].returnType = _Arcadia_Integer32Value_getType(thread);
+    methods[2].numberOfParameters = 0;
+    methods[2].isVirtual = Arcadia_BooleanValue_True;
+    methods[3].name = Arcadia_Names_getOrCreateName(thread, u8"getFrequency", sizeof(u8"getFrequency") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[3].name;
+    methods[3].returnType = _Arcadia_Integer32Value_getType(thread);
+    methods[3].numberOfParameters = 0;
+    methods[3].isVirtual = Arcadia_BooleanValue_True;
+    methods[4].name = Arcadia_Names_getOrCreateName(thread, u8"apply", sizeof(u8"apply") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[4].name;
+    methods[4].returnType = NULL;
+    methods[4].numberOfParameters = 0;
+    methods[4].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, methods, 5);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Visuals.DisplayMode", Arcadia_Engine_Visuals_DisplayMode,

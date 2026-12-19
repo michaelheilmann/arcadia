@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Engine.h"
 #include "Arcadia/Collections/Include.h"
 #include "Arcadia/Engine/BackendContext.h"
@@ -607,9 +608,415 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->visualsBackendTypes);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->visualsBackendTypes = (Arcadia_Set*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->visualsNodeFactoryTypes);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->visualsNodeFactoryTypes = (Arcadia_Set*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->audialsBackendTypes);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->audialsBackendTypes = (Arcadia_Set*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->audialsNodeFactoryTypes);
+}
+
+static void
+fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->audialsNodeFactoryTypes = (Arcadia_Set*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->visualsBackendContext);
+}
+
+static void
+fieldSet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->visualsBackendContext = (Arcadia_Engine_BackendContext*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->visualsNodeFactory);
+}
+
+static void
+fieldSet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->visualsNodeFactory = (Arcadia_Engine_NodeFactory*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->audialsBackendContext);
+}
+
+static void
+fieldSet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->audialsBackendContext = (Arcadia_Engine_BackendContext*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->audialsNodeFactory);
+}
+
+static void
+fieldSet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->audialsNodeFactory = (Arcadia_Engine_NodeFactory*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine*)object)->events);
+}
+
+static void
+fieldSet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine*)object)->events = (Arcadia_Deque*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  Arcadia_Engine_enqueEvent(thread, (Arcadia_Engine*)object, (Arcadia_Engine_Event*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])));
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  return pdlBoxObjectReference(Arcadia_Engine_dequeEvent(thread, (Arcadia_Engine*)object));
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[12] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[9] = { 0 };
+    Arcadia_MethodSpecification methods[3] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"visualsBackendTypes", sizeof(u8"visualsBackendTypes") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Set_getRegisteredType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine, visualsBackendTypes);
+    fields[0].storageSize = sizeof(((Arcadia_Engine*)0)->visualsBackendTypes);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"visualsNodeFactoryTypes", sizeof(u8"visualsNodeFactoryTypes") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Set_getRegisteredType(thread);
+    fields[1].offset = offsetof(Arcadia_Engine, visualsNodeFactoryTypes);
+    fields[1].storageSize = sizeof(((Arcadia_Engine*)0)->visualsNodeFactoryTypes);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"audialsBackendTypes", sizeof(u8"audialsBackendTypes") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_Set_getRegisteredType(thread);
+    fields[2].offset = offsetof(Arcadia_Engine, audialsBackendTypes);
+    fields[2].storageSize = sizeof(((Arcadia_Engine*)0)->audialsBackendTypes);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"audialsNodeFactoryTypes", sizeof(u8"audialsNodeFactoryTypes") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[3].name;
+    fields[3].valueType = _Arcadia_Set_getRegisteredType(thread);
+    fields[3].offset = offsetof(Arcadia_Engine, audialsNodeFactoryTypes);
+    fields[3].storageSize = sizeof(((Arcadia_Engine*)0)->audialsNodeFactoryTypes);
+    fields[3].get = &fieldGet_3;
+    fields[3].set = &fieldSet_3;
+    fields[4].name = Arcadia_Names_getOrCreateName(thread, u8"visualsBackendContext", sizeof(u8"visualsBackendContext") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[4].name;
+    fields[4].valueType = _Arcadia_Engine_BackendContext_getRegisteredType(thread);
+    fields[4].offset = offsetof(Arcadia_Engine, visualsBackendContext);
+    fields[4].storageSize = sizeof(((Arcadia_Engine*)0)->visualsBackendContext);
+    fields[4].get = &fieldGet_4;
+    fields[4].set = &fieldSet_4;
+    fields[5].name = Arcadia_Names_getOrCreateName(thread, u8"visualsNodeFactory", sizeof(u8"visualsNodeFactory") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[5].name;
+    fields[5].valueType = _Arcadia_Engine_NodeFactory_getRegisteredType(thread);
+    fields[5].offset = offsetof(Arcadia_Engine, visualsNodeFactory);
+    fields[5].storageSize = sizeof(((Arcadia_Engine*)0)->visualsNodeFactory);
+    fields[5].get = &fieldGet_5;
+    fields[5].set = &fieldSet_5;
+    fields[6].name = Arcadia_Names_getOrCreateName(thread, u8"audialsBackendContext", sizeof(u8"audialsBackendContext") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[6].name;
+    fields[6].valueType = _Arcadia_Engine_BackendContext_getRegisteredType(thread);
+    fields[6].offset = offsetof(Arcadia_Engine, audialsBackendContext);
+    fields[6].storageSize = sizeof(((Arcadia_Engine*)0)->audialsBackendContext);
+    fields[6].get = &fieldGet_6;
+    fields[6].set = &fieldSet_6;
+    fields[7].name = Arcadia_Names_getOrCreateName(thread, u8"audialsNodeFactory", sizeof(u8"audialsNodeFactory") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[7].name;
+    fields[7].valueType = _Arcadia_Engine_NodeFactory_getRegisteredType(thread);
+    fields[7].offset = offsetof(Arcadia_Engine, audialsNodeFactory);
+    fields[7].storageSize = sizeof(((Arcadia_Engine*)0)->audialsNodeFactory);
+    fields[7].get = &fieldGet_7;
+    fields[7].set = &fieldSet_7;
+    fields[8].name = Arcadia_Names_getOrCreateName(thread, u8"events", sizeof(u8"events") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[8].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[8].name;
+    fields[8].valueType = _Arcadia_Deque_getRegisteredType(thread);
+    fields[8].offset = offsetof(Arcadia_Engine, events);
+    fields[8].storageSize = sizeof(((Arcadia_Engine*)0)->events);
+    fields[8].get = &fieldGet_8;
+    fields[8].set = &fieldSet_8;
+    Arcadia_TypeDescriptorValue parameterTypes_0[1] = { _Arcadia_Engine_Event_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_0[1] = { 0 };
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"enqueEvent", sizeof(u8"enqueEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = NULL;
+    methods[0].numberOfParameters = 1;
+    methods[0].parameterTypes = parameterTypes_0;
+    methods[0].parameterQualifiers = parameterQualifiers_0;
+    methods[0].isVirtual = Arcadia_BooleanValue_False;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"dequeEvent", sizeof(u8"dequeEvent") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = _Arcadia_Engine_Event_getRegisteredType(thread);
+    methods[1].numberOfParameters = 0;
+    methods[1].isVirtual = Arcadia_BooleanValue_False;
+    methods[1].invoke = &boxedMethodAdapter_1;
+    methods[2].name = Arcadia_Names_getOrCreateName(thread, u8"update", sizeof(u8"update") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[2].name;
+    methods[2].returnType = NULL;
+    methods[2].numberOfParameters = 0;
+    methods[2].isVirtual = Arcadia_BooleanValue_True;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 9, methods, 3);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine", Arcadia_Engine,

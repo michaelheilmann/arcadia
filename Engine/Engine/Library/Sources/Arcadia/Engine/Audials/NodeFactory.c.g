@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Audials/NodeFactory.h"
 #include "Arcadia/ADL/Include.h"
 #include "Arcadia/Engine/Audials/BackendContext.h"
@@ -350,9 +351,117 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  return pdlBoxObjectReference(Arcadia_Engine_Audials_NodeFactory_createSoundSourceNode(thread, (Arcadia_Engine_Audials_NodeFactory*)object, (Arcadia_Engine_Audials_BackendContext*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])), (Arcadia_ADL_SampleBufferDefinition*)(Arcadia_Value_isVoidValue(&args[1]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[1]))));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  return pdlBoxObjectReference(Arcadia_Engine_Audials_NodeFactory_createSoundSourceNodeFromDefinition(thread, (Arcadia_Engine_Audials_NodeFactory*)object, (Arcadia_Engine_Audials_BackendContext*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])), (Arcadia_ADL_SoundSourceNodeDefinition*)(Arcadia_Value_isVoidValue(&args[1]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[1]))));
+}
+
+static Arcadia_Value
+boxedMethodAdapter_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  return pdlBoxObjectReference(Arcadia_Engine_Audials_NodeFactory_createStreamingSoundSourceNodeFromDefinition(thread, (Arcadia_Engine_Audials_NodeFactory*)object, (Arcadia_Engine_Audials_BackendContext*)(Arcadia_Value_isVoidValue(&args[0]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[0])), (Arcadia_ADL_StreamingSoundSourceNodeDefinition*)(Arcadia_Value_isVoidValue(&args[1]) ? NULL : Arcadia_Value_getObjectReferenceValue(&args[1]))));
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[3] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_MethodSpecification methods[3] = { 0 };
+    Arcadia_TypeDescriptorValue parameterTypes_0[2] = { _Arcadia_Engine_Audials_BackendContext_getRegisteredType(thread), _Arcadia_ADL_SampleBufferDefinition_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_0[2] = { 0, 0 };
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"createSoundSourceNode", sizeof(u8"createSoundSourceNode") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = _Arcadia_Engine_Audials_SoundSourceNode_getRegisteredType(thread);
+    methods[0].numberOfParameters = 2;
+    methods[0].parameterTypes = parameterTypes_0;
+    methods[0].parameterQualifiers = parameterQualifiers_0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    Arcadia_TypeDescriptorValue parameterTypes_1[2] = { _Arcadia_Engine_Audials_BackendContext_getRegisteredType(thread), _Arcadia_ADL_SoundSourceNodeDefinition_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_1[2] = { 0, 0 };
+    methods[1].name = Arcadia_Names_getOrCreateName(thread, u8"createSoundSourceNodeFromDefinition", sizeof(u8"createSoundSourceNodeFromDefinition") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[1].name;
+    methods[1].returnType = _Arcadia_Engine_Audials_SoundSourceNode_getRegisteredType(thread);
+    methods[1].numberOfParameters = 2;
+    methods[1].parameterTypes = parameterTypes_1;
+    methods[1].parameterQualifiers = parameterQualifiers_1;
+    methods[1].isVirtual = Arcadia_BooleanValue_True;
+    methods[1].invoke = &boxedMethodAdapter_1;
+    Arcadia_TypeDescriptorValue parameterTypes_2[2] = { _Arcadia_Engine_Audials_BackendContext_getRegisteredType(thread), _Arcadia_ADL_StreamingSoundSourceNodeDefinition_getRegisteredType(thread) };
+    Arcadia_Natural8Value parameterQualifiers_2[2] = { 0, 0 };
+    methods[2].name = Arcadia_Names_getOrCreateName(thread, u8"createStreamingSoundSourceNodeFromDefinition", sizeof(u8"createStreamingSoundSourceNodeFromDefinition") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[2].name;
+    methods[2].returnType = _Arcadia_Engine_Audials_StreamingSoundSourceNode_getRegisteredType(thread);
+    methods[2].numberOfParameters = 2;
+    methods[2].parameterTypes = parameterTypes_2;
+    methods[2].parameterQualifiers = parameterQualifiers_2;
+    methods[2].isVirtual = Arcadia_BooleanValue_True;
+    methods[2].invoke = &boxedMethodAdapter_2;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, NULL, 0, methods, 3);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Audials.NodeFactory", Arcadia_Engine_Audials_NodeFactory,

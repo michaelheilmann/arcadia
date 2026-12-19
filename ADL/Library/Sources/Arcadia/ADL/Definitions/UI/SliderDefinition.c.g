@@ -16,6 +16,7 @@
 
 #define ARCADIA_ADL_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/ADL/Definitions/UI/SliderDefinition.h"
 #include "Arcadia/ADL/Definition.h"
 #include "Arcadia/ADL/Definitions.h"
@@ -304,9 +305,319 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_ADL_UI_SliderDefinition*)object)->left);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->left = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_ADL_UI_SliderDefinition*)object)->bottom);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->bottom = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_SliderDefinition*)object)->width);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->width = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_SliderDefinition*)object)->height);
+}
+
+static void
+fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->height = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeReal64Value(((Arcadia_ADL_UI_SliderDefinition*)object)->minimum);
+}
+
+static void
+fieldSet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->minimum = (Arcadia_Real64Value)pdlAsReal64(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeReal64Value(((Arcadia_ADL_UI_SliderDefinition*)object)->maximum);
+}
+
+static void
+fieldSet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->maximum = (Arcadia_Real64Value)pdlAsReal64(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeReal64Value(((Arcadia_ADL_UI_SliderDefinition*)object)->value);
+}
+
+static void
+fieldSet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->value = (Arcadia_Real64Value)pdlAsReal64(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeReal64Value(((Arcadia_ADL_UI_SliderDefinition*)object)->step);
+}
+
+static void
+fieldSet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_SliderDefinition*)object)->step = (Arcadia_Real64Value)pdlAsReal64(thread, value);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[8] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[8] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"left", sizeof(u8"left") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[0].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, left);
+    fields[0].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->left);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"bottom", sizeof(u8"bottom") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[1].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, bottom);
+    fields[1].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->bottom);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"width", sizeof(u8"width") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[2].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, width);
+    fields[2].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->width);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"height", sizeof(u8"height") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[3].name;
+    fields[3].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[3].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, height);
+    fields[3].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->height);
+    fields[3].get = &fieldGet_3;
+    fields[3].set = &fieldSet_3;
+    fields[4].name = Arcadia_Names_getOrCreateName(thread, u8"minimum", sizeof(u8"minimum") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[4].name;
+    fields[4].valueType = _Arcadia_Real64Value_getType(thread);
+    fields[4].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, minimum);
+    fields[4].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->minimum);
+    fields[4].get = &fieldGet_4;
+    fields[4].set = &fieldSet_4;
+    fields[5].name = Arcadia_Names_getOrCreateName(thread, u8"maximum", sizeof(u8"maximum") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[5].name;
+    fields[5].valueType = _Arcadia_Real64Value_getType(thread);
+    fields[5].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, maximum);
+    fields[5].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->maximum);
+    fields[5].get = &fieldGet_5;
+    fields[5].set = &fieldSet_5;
+    fields[6].name = Arcadia_Names_getOrCreateName(thread, u8"value", sizeof(u8"value") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[6].name;
+    fields[6].valueType = _Arcadia_Real64Value_getType(thread);
+    fields[6].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, value);
+    fields[6].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->value);
+    fields[6].get = &fieldGet_6;
+    fields[6].set = &fieldSet_6;
+    fields[7].name = Arcadia_Names_getOrCreateName(thread, u8"step", sizeof(u8"step") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[7].name;
+    fields[7].valueType = _Arcadia_Real64Value_getType(thread);
+    fields[7].offset = offsetof(Arcadia_ADL_UI_SliderDefinition, step);
+    fields[7].storageSize = sizeof(((Arcadia_ADL_UI_SliderDefinition*)0)->step);
+    fields[7].get = &fieldGet_7;
+    fields[7].set = &fieldSet_7;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 8, NULL, 0);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.ADL.UI.SliderDefinition", Arcadia_ADL_UI_SliderDefinition,

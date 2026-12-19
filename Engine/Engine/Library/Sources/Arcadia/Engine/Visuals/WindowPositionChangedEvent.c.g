@@ -16,6 +16,7 @@
 
 #define ARCADIA_ENGINE_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/Engine/Visuals/WindowPositionChangedEvent.h"
 #include "Arcadia/Engine/Event.h"
 #include "Arcadia/Engine/Visuals/Window.h"
@@ -222,9 +223,144 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)object)->window);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)object)->window = (Arcadia_Engine_Visuals_Window*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)object)->horizontalPosition);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)object)->horizontalPosition = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)object)->verticalPosition);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)object)->verticalPosition = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[3] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[3] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"window", sizeof(u8"window") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Engine_Visuals_Window_getRegisteredType(thread);
+    fields[0].offset = offsetof(Arcadia_Engine_Visuals_WindowPositionChangedEvent, window);
+    fields[0].storageSize = sizeof(((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)0)->window);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"horizontalPosition", sizeof(u8"horizontalPosition") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[1].offset = offsetof(Arcadia_Engine_Visuals_WindowPositionChangedEvent, horizontalPosition);
+    fields[1].storageSize = sizeof(((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)0)->horizontalPosition);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"verticalPosition", sizeof(u8"verticalPosition") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[2].offset = offsetof(Arcadia_Engine_Visuals_WindowPositionChangedEvent, verticalPosition);
+    fields[2].storageSize = sizeof(((Arcadia_Engine_Visuals_WindowPositionChangedEvent*)0)->verticalPosition);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 3, NULL, 0);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.Engine.Visuals.WindowPositionChangedEvent", Arcadia_Engine_Visuals_WindowPositionChangedEvent,

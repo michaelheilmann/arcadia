@@ -223,22 +223,22 @@ Arcadia_defineObjectTypeWithInterfaces
     Arcadia_Engine_UI_WidgetNode,
     &_typeOperations,
     {
-      .interfaceType = _Arcadia_Engine_UI_Container_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_Container_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_ContainerDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_CanvasNode_initializeContainerDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_TextInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_TextInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_TextInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeTextInputDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_CanvasNode_initializeKeyboardInputDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_PointerInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_PointerInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_CanvasNode_initializePointerInputDispatchImpl
     }

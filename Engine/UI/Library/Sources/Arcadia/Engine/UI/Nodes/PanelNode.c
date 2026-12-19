@@ -100,7 +100,7 @@ Arcadia_defineObjectTypeWithInterfaces
     Arcadia_Engine_UI_WidgetNode,
     &_typeOperations,
     {
-      .interfaceType = _Arcadia_Engine_UI_Renderable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_Renderable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_RenderableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_PanelNode_initializeRenderableDispatchImpl
     }

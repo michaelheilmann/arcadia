@@ -50,8 +50,10 @@ struct TypeNode {
   Arcadia_TypeDescriptor_DestructingCallbackFunction* typeDestructing;
   /// Owned member metadata, staged or published (NULL before construction).
   Arcadia_MemberMetadata* members;
-  /// Staged metadata participates in validation but is invisible to public lookup.
-  Arcadia_BooleanValue membersPublicationInProgress;
+  /// The registered descriptor owns the lifecycle state after registration.
+  Arcadia_TypeState state;
+  /// Optional provider of declared-member metadata.
+  Arcadia_TypeDescriptor_PublishMembersCallbackFunction* publishMembers;
 
 };
 

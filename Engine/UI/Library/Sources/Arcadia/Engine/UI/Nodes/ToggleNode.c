@@ -227,37 +227,37 @@ Arcadia_defineObjectTypeWithInterfaces
     Arcadia_Engine_UI_WidgetNode,
     &_typeOperations,
     {
-      .interfaceType = _Arcadia_Engine_UI_Renderable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_Renderable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_RenderableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_ToggleNode_initializeRenderableDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_Activatable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_Activatable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_ActivatableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_ToggleNode_initializeActivatableDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_Focusable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_Focusable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_FocusableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_ToggleNode_initializeFocusableDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_HitTestable_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_HitTestable_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_HitTestableDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_ToggleNode_initializeHitTestableDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_KeyboardInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_KeyboardInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_ToggleNode_initializeKeyboardInputDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_PointerInput_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_PointerInput_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_PointerInputDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_ToggleNode_initializePointerInputDispatchImpl
     },
     {
-      .interfaceType = _Arcadia_Engine_UI_ValueControl_getType(thread),
+      .interfaceType = _Arcadia_Engine_UI_ValueControl_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_ValueControlDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&Arcadia_Engine_UI_ToggleNode_initializeValueControlDispatchImpl
     }

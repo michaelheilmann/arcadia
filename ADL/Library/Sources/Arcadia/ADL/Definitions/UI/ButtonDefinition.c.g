@@ -16,6 +16,7 @@
 
 #define ARCADIA_ADL_PRIVATE (1)
 #include "Arcadia/Ring1/Include.h"
+#include <stddef.h>
 #include "Arcadia/ADL/Definitions/UI/ButtonDefinition.h"
 #include "Arcadia/ADL/Definition.h"
 #include "Arcadia/ADL/Definitions.h"
@@ -579,9 +580,659 @@ static const Arcadia_ObjectType_Operations objectOperations = {
   .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)initializeDispatchImpl,
 };
 
+static Arcadia_Value
+fieldGet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->left);
+}
+
+static void
+fieldSet_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->left = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeInteger32Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->bottom);
+}
+
+static void
+fieldSet_1
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->bottom = (Arcadia_Integer32Value)pdlAsInteger32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->width);
+}
+
+static void
+fieldSet_2
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->width = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->height);
+}
+
+static void
+fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->height = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->text);
+}
+
+static void
+fieldSet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->text = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->horizontalAlignment);
+}
+
+static void
+fieldSet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->horizontalAlignment = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->verticalAlignment);
+}
+
+static void
+fieldSet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->verticalAlignment = (Arcadia_String*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->backgroundColor);
+}
+
+static void
+fieldSet_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->backgroundColor = (Arcadia_ADL_Reference*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->hoveredBackgroundColor);
+}
+
+static void
+fieldSet_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->hoveredBackgroundColor = (Arcadia_ADL_Reference*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_9
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->pressedBackgroundColor);
+}
+
+static void
+fieldSet_9
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->pressedBackgroundColor = (Arcadia_ADL_Reference*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_10
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->disabledBackgroundColor);
+}
+
+static void
+fieldSet_10
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->disabledBackgroundColor = (Arcadia_ADL_Reference*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_11
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return pdlBoxObjectReference(((Arcadia_ADL_UI_ButtonDefinition*)object)->focusedBackgroundColor);
+}
+
+static void
+fieldSet_11
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->focusedBackgroundColor = (Arcadia_ADL_Reference*)(Arcadia_Value_isVoidValue(&value) ? NULL : Arcadia_Value_getObjectReferenceValue(&value));
+}
+
+static Arcadia_Value
+fieldGet_12
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->pixelSize);
+}
+
+static void
+fieldSet_12
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->pixelSize = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_13
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural32Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->borderWidth);
+}
+
+static void
+fieldSet_13
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->borderWidth = (Arcadia_Natural32Value)pdlAsNatural32(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_14
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->borderRed);
+}
+
+static void
+fieldSet_14
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->borderRed = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_15
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->borderGreen);
+}
+
+static void
+fieldSet_15
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->borderGreen = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_16
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeNatural8Value(((Arcadia_ADL_UI_ButtonDefinition*)object)->borderBlue);
+}
+
+static void
+fieldSet_16
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_ADL_UI_ButtonDefinition*)object)->borderBlue = (Arcadia_Natural8Value)pdlAsNatural8(thread, value);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_0
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  Arcadia_ADL_UI_ButtonDefinition_link(thread, (Arcadia_ADL_UI_ButtonDefinition*)object);
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static void
+publishMembersImpl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TypeDescriptorValue owner
+  )
+{
+  Arcadia_Name* volatile lockedNames[18] = { 0 };
+  volatile Arcadia_SizeValue lockedCount = 0;
+  Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
+  Arcadia_JumpTarget jumpTarget;
+  Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
+  if (Arcadia_JumpTarget_save(&jumpTarget)) {
+    Arcadia_Status lockStatus;
+    Arcadia_FieldSpecification fields[17] = { 0 };
+    Arcadia_MethodSpecification methods[1] = { 0 };
+    fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"left", sizeof(u8"left") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[0].name;
+    fields[0].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[0].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, left);
+    fields[0].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->left);
+    fields[0].get = &fieldGet_0;
+    fields[0].set = &fieldSet_0;
+    fields[1].name = Arcadia_Names_getOrCreateName(thread, u8"bottom", sizeof(u8"bottom") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[1].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[1].name;
+    fields[1].valueType = _Arcadia_Integer32Value_getType(thread);
+    fields[1].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, bottom);
+    fields[1].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->bottom);
+    fields[1].get = &fieldGet_1;
+    fields[1].set = &fieldSet_1;
+    fields[2].name = Arcadia_Names_getOrCreateName(thread, u8"width", sizeof(u8"width") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[2].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[2].name;
+    fields[2].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[2].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, width);
+    fields[2].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->width);
+    fields[2].get = &fieldGet_2;
+    fields[2].set = &fieldSet_2;
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"height", sizeof(u8"height") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[3].name;
+    fields[3].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[3].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, height);
+    fields[3].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->height);
+    fields[3].get = &fieldGet_3;
+    fields[3].set = &fieldSet_3;
+    fields[4].name = Arcadia_Names_getOrCreateName(thread, u8"text", sizeof(u8"text") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[4].name;
+    fields[4].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[4].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, text);
+    fields[4].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->text);
+    fields[4].get = &fieldGet_4;
+    fields[4].set = &fieldSet_4;
+    fields[5].name = Arcadia_Names_getOrCreateName(thread, u8"horizontalAlignment", sizeof(u8"horizontalAlignment") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[5].name;
+    fields[5].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[5].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, horizontalAlignment);
+    fields[5].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->horizontalAlignment);
+    fields[5].get = &fieldGet_5;
+    fields[5].set = &fieldSet_5;
+    fields[6].name = Arcadia_Names_getOrCreateName(thread, u8"verticalAlignment", sizeof(u8"verticalAlignment") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[6].name;
+    fields[6].valueType = _Arcadia_String_getRegisteredType(thread);
+    fields[6].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, verticalAlignment);
+    fields[6].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->verticalAlignment);
+    fields[6].get = &fieldGet_6;
+    fields[6].set = &fieldSet_6;
+    fields[7].name = Arcadia_Names_getOrCreateName(thread, u8"backgroundColor", sizeof(u8"backgroundColor") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[7].name;
+    fields[7].valueType = _Arcadia_ADL_Reference_getRegisteredType(thread);
+    fields[7].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, backgroundColor);
+    fields[7].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->backgroundColor);
+    fields[7].get = &fieldGet_7;
+    fields[7].set = &fieldSet_7;
+    fields[8].name = Arcadia_Names_getOrCreateName(thread, u8"hoveredBackgroundColor", sizeof(u8"hoveredBackgroundColor") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[8].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[8].name;
+    fields[8].valueType = _Arcadia_ADL_Reference_getRegisteredType(thread);
+    fields[8].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, hoveredBackgroundColor);
+    fields[8].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->hoveredBackgroundColor);
+    fields[8].get = &fieldGet_8;
+    fields[8].set = &fieldSet_8;
+    fields[9].name = Arcadia_Names_getOrCreateName(thread, u8"pressedBackgroundColor", sizeof(u8"pressedBackgroundColor") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[9].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[9].name;
+    fields[9].valueType = _Arcadia_ADL_Reference_getRegisteredType(thread);
+    fields[9].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, pressedBackgroundColor);
+    fields[9].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->pressedBackgroundColor);
+    fields[9].get = &fieldGet_9;
+    fields[9].set = &fieldSet_9;
+    fields[10].name = Arcadia_Names_getOrCreateName(thread, u8"disabledBackgroundColor", sizeof(u8"disabledBackgroundColor") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[10].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[10].name;
+    fields[10].valueType = _Arcadia_ADL_Reference_getRegisteredType(thread);
+    fields[10].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, disabledBackgroundColor);
+    fields[10].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->disabledBackgroundColor);
+    fields[10].get = &fieldGet_10;
+    fields[10].set = &fieldSet_10;
+    fields[11].name = Arcadia_Names_getOrCreateName(thread, u8"focusedBackgroundColor", sizeof(u8"focusedBackgroundColor") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[11].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[11].name;
+    fields[11].valueType = _Arcadia_ADL_Reference_getRegisteredType(thread);
+    fields[11].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, focusedBackgroundColor);
+    fields[11].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->focusedBackgroundColor);
+    fields[11].get = &fieldGet_11;
+    fields[11].set = &fieldSet_11;
+    fields[12].name = Arcadia_Names_getOrCreateName(thread, u8"pixelSize", sizeof(u8"pixelSize") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[12].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[12].name;
+    fields[12].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[12].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, pixelSize);
+    fields[12].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->pixelSize);
+    fields[12].get = &fieldGet_12;
+    fields[12].set = &fieldSet_12;
+    fields[13].name = Arcadia_Names_getOrCreateName(thread, u8"borderWidth", sizeof(u8"borderWidth") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[13].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[13].name;
+    fields[13].valueType = _Arcadia_Natural32Value_getType(thread);
+    fields[13].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, borderWidth);
+    fields[13].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->borderWidth);
+    fields[13].get = &fieldGet_13;
+    fields[13].set = &fieldSet_13;
+    fields[14].name = Arcadia_Names_getOrCreateName(thread, u8"borderRed", sizeof(u8"borderRed") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[14].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[14].name;
+    fields[14].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[14].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, borderRed);
+    fields[14].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->borderRed);
+    fields[14].get = &fieldGet_14;
+    fields[14].set = &fieldSet_14;
+    fields[15].name = Arcadia_Names_getOrCreateName(thread, u8"borderGreen", sizeof(u8"borderGreen") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[15].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[15].name;
+    fields[15].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[15].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, borderGreen);
+    fields[15].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->borderGreen);
+    fields[15].get = &fieldGet_15;
+    fields[15].set = &fieldSet_15;
+    fields[16].name = Arcadia_Names_getOrCreateName(thread, u8"borderBlue", sizeof(u8"borderBlue") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[16].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[16].name;
+    fields[16].valueType = _Arcadia_Natural8Value_getType(thread);
+    fields[16].offset = offsetof(Arcadia_ADL_UI_ButtonDefinition, borderBlue);
+    fields[16].storageSize = sizeof(((Arcadia_ADL_UI_ButtonDefinition*)0)->borderBlue);
+    fields[16].get = &fieldGet_16;
+    fields[16].set = &fieldSet_16;
+    methods[0].name = Arcadia_Names_getOrCreateName(thread, u8"link", sizeof(u8"link") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[0].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[0].name;
+    methods[0].returnType = NULL;
+    methods[0].numberOfParameters = 0;
+    methods[0].isVirtual = Arcadia_BooleanValue_True;
+    methods[0].invoke = &boxedMethodAdapter_0;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 17, methods, 1);
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    while (lockedCount) {
+      Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
+    }
+    Arcadia_Thread_jump(thread);
+  }
+}
+
 static const Arcadia_TypeDescriptor_Operations typeOperations = {
   Arcadia_TypeDescriptor_Operations_Initializer,
   .objectTypeOperations = &objectOperations,
+  .publishMembers = &publishMembersImpl,
 };
 
 Arcadia_defineObjectType(u8"Arcadia.ADL.UI.ButtonDefinition", Arcadia_ADL_UI_ButtonDefinition,

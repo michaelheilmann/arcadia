@@ -118,7 +118,7 @@ Arcadia_defineObjectTypeWithInterfaces
   (
     u8"Tests.UILayoutProbe", LayoutProbe,
     u8"Arcadia.Object", Arcadia_Object, &typeOperations,
-    { .interfaceType = _Arcadia_Engine_UI_Layout_getType(thread),
+    { .interfaceType = _Arcadia_Engine_UI_Layout_getRegisteredType(thread),
       .dispatchSize = sizeof(Arcadia_Engine_UI_LayoutDispatch),
       .initializeDispatch = (Arcadia_InterfaceDispatch_InitializeCallbackFunction*)&initializeLayoutDispatchImpl }
   )
