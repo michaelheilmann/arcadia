@@ -29,6 +29,15 @@
 - AI agents must not merge pull requests, merge branches, or otherwise integrate a working branch into `develop`, `main`, or another branch.
 - The human maintainer alone decides whether to open a pull/merge request and whether, when, and how to merge.
 
+## Releases To Main: Fast-Forward Only
+
+- Releases must advance `main` exclusively by fast-forward, preserving the prepared commit sequence and commit identities. The public history must look as though the release commits were pushed directly to `main`: no merge commits, temporary branch names, issue references, or history-consolidation and handover metadata in the new release commit messages.
+- For a maintainer-requested release consolidation, AI agents may create a dedicated temporary release branch from a pinned `develop` revision and reconstruct a small, coherent, linear commit sequence rooted at `main`. This is an exception to the ordinary task-branch ancestry, one-task-commit, and issue-prefixed commit-message requirements above. Track the release task and its verification in Arcadia ALM, not in the public commit messages.
+- Every published HEAD of the release branch must have exactly the same Git tree as the pinned source revision. Construct replacement chains separately, verify tree equality and parent relationships, then update only the dedicated release branch using a checked lease. Never rewrite `main` or `develop`.
+- Before handover, verify the current `main` and `develop` revisions, equality of release and source trees, linear ancestry from `main`, and the complete release commit messages. Record the results and any build or test limitations in the ALM issue.
+- Only the human maintainer may integrate the prepared release into `main`, using `git merge --ff-only` or an equivalent non-forced fast-forward push. Do not squash, rebase, or create a merge commit during integration. If fast-forward is impossible, stop and prepare a new verified release chain; never force-push `main`.
+- After integration, verify the new `main` HEAD, commit sequence and tree equality with the approved release. The maintainer may then delete the temporary release branch.
+
 ## Permitted Git Operations
 
 - Read-only inspection includes `git status`, `git diff`, `git log`, `git show`, `git blame`, and `git branch --list`.
