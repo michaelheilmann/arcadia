@@ -9,3 +9,6 @@
 <li><a href="@{siteAddress}/Arcadia/Ring2/#Arcadia_PointInTime_getDayOfMonth">Arcadia_PointInTime_getDayOfMonth</a></li>
 <li><a href="@{siteAddress}/Arcadia/Ring2/#Arcadia_PointInTime_getMonth">Arcadia_PointInTime_getMonth</a></li>
 <li><a href="@{siteAddress}/Arcadia/Ring2/#Arcadia_PointInTime_getYear">Arcadia_PointInTime_getYear</a></li>
+<li><a href="@{siteAddress}/Arcadia/Ring2/#Arcadia_PointInTime_getHour">Arcadia_PointInTime_getHour</a></li>
+<li><a href="@{siteAddress}/Arcadia/Ring2/#Arcadia_PointInTime_getMinute">Arcadia_PointInTime_getMinute</a></li>
+<li><a href="@{siteAddress}/Arcadia/Ring2/#Arcadia_PointInTime_getSecond">Arcadia_PointInTime_getSecond</a></li>

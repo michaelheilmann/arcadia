@@ -90,6 +90,14 @@ The date and time fields can be interpreted in either universal time coordinated
     <p>The timestamp of now.</p>
   </section>
 
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <div>
+      <div>Arcadia_Status_EnvironmentFailed</div>
+      <div>The environment failed to read the clock.</div>
+    </div>
+  </section>
+
 </section>
 
 <section class="cxx entity method">
@@ -185,7 +193,7 @@ The date and time fields can be interpreted in either universal time coordinated
     </div>
     <div>
       <div>Arcadia_Status_EnvironmentFailed</div>
-      <div>The environment failed to convert the timestamp.</div>
+      <div>The timestamp cannot be represented by the native time type or the environment failed to convert it.</div>
     </div>
   </section>
 
@@ -238,7 +246,7 @@ The date and time fields can be interpreted in either universal time coordinated
     </div>
     <div>
       <div>Arcadia_Status_EnvironmentFailed</div>
-      <div>The environment failed to convert the timestamp.</div>
+      <div>The timestamp cannot be represented by the native time type or the environment failed to convert it.</div>
     </div>
   </section>
 
@@ -293,7 +301,7 @@ The date and time fields can be interpreted in either universal time coordinated
     </div>
     <div>
       <div>Arcadia_Status_EnvironmentFailed</div>
-      <div>The environment failed to convert the timestamp.</div>
+      <div>The timestamp cannot be represented by the native time type or the environment failed to convert it.</div>
     </div>
   </section>
 
@@ -346,7 +354,166 @@ The date and time fields can be interpreted in either universal time coordinated
     </div>
     <div>
       <div>Arcadia_Status_EnvironmentFailed</div>
-      <div>The environment failed to convert the timestamp.</div>
+      <div>The timestamp cannot be represented by the native time type or the environment failed to convert it.</div>
+    </div>
+  </section>
+
+</section>
+
+<section class="cxx entity method">
+
+  <h1 id="Arcadia_PointInTime_getHour">Arcadia_PointInTime_getHour</h1>
+
+  <my-signature><code>
+  Arcadia_Integer8Value<br>
+  Arcadia_PointInTime_getHour<br>
+  &nbsp;&nbsp;(<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_PointInTime* self,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_TimeSpecification timeSpecification<br>
+  &nbsp;&nbsp;)
+  </code></my-signature>
+
+  <my-summary>
+  Get the hour of this point in time.
+  </my-summary>
+
+  <section class="cxx parameters">
+    <h1>Parameters</h1>
+    <div>
+      <div><a href="#">Arcadia_Thread</a>* thread</div>
+      <div>A pointer to the <code>Arcadia_Thread</code> object.</div>
+    </div>
+    <div>
+      <div>Arcadia_PointInTime* self</div>
+      <div>A pointer to this point in time.</div>
+    </div>
+    <div>
+      <div>Arcadia_TimeSpecification timeSpecification</div>
+      <div>The time specification in which the hour shall be represented.</div>
+    </div>
+  </section>
+
+  <section class="cxx return-value">
+    <h1>Return value</h1>
+    <p>The hour, in the range <code>[0,23]</code>.</p>
+  </section>
+
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <div>
+      <div>Arcadia_Status_ArgumentValueInvalid</div>
+      <div>The value of <code>timeSpecification</code> is not a value of the <code>Arcadia_TimeSpecification</code> type.</div>
+    </div>
+    <div>
+      <div>Arcadia_Status_EnvironmentFailed</div>
+      <div>The timestamp cannot be represented by the native time type or the environment failed to convert it.</div>
+    </div>
+  </section>
+
+</section>
+
+<section class="cxx entity method">
+
+  <h1 id="Arcadia_PointInTime_getMinute">Arcadia_PointInTime_getMinute</h1>
+
+  <my-signature><code>
+  Arcadia_Integer8Value<br>
+  Arcadia_PointInTime_getMinute<br>
+  &nbsp;&nbsp;(<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_PointInTime* self,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_TimeSpecification timeSpecification<br>
+  &nbsp;&nbsp;)
+  </code></my-signature>
+
+  <my-summary>
+  Get the minute of this point in time.
+  </my-summary>
+
+  <section class="cxx parameters">
+    <h1>Parameters</h1>
+    <div>
+      <div><a href="#">Arcadia_Thread</a>* thread</div>
+      <div>A pointer to the <code>Arcadia_Thread</code> object.</div>
+    </div>
+    <div>
+      <div>Arcadia_PointInTime* self</div>
+      <div>A pointer to this point in time.</div>
+    </div>
+    <div>
+      <div>Arcadia_TimeSpecification timeSpecification</div>
+      <div>The time specification in which the minute shall be represented.</div>
+    </div>
+  </section>
+
+  <section class="cxx return-value">
+    <h1>Return value</h1>
+    <p>The minute, in the range <code>[0,59]</code>.</p>
+  </section>
+
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <div>
+      <div>Arcadia_Status_ArgumentValueInvalid</div>
+      <div>The value of <code>timeSpecification</code> is not a value of the <code>Arcadia_TimeSpecification</code> type.</div>
+    </div>
+    <div>
+      <div>Arcadia_Status_EnvironmentFailed</div>
+      <div>The timestamp cannot be represented by the native time type or the environment failed to convert it.</div>
+    </div>
+  </section>
+
+</section>
+
+<section class="cxx entity method">
+
+  <h1 id="Arcadia_PointInTime_getSecond">Arcadia_PointInTime_getSecond</h1>
+
+  <my-signature><code>
+  Arcadia_Integer8Value<br>
+  Arcadia_PointInTime_getSecond<br>
+  &nbsp;&nbsp;(<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_Thread* thread,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_PointInTime* self,<br>
+  &nbsp;&nbsp;&nbsp;&nbsp;Arcadia_TimeSpecification timeSpecification<br>
+  &nbsp;&nbsp;)
+  </code></my-signature>
+
+  <my-summary>
+  Get the second of this point in time.
+  </my-summary>
+
+  <section class="cxx parameters">
+    <h1>Parameters</h1>
+    <div>
+      <div><a href="#">Arcadia_Thread</a>* thread</div>
+      <div>A pointer to the <code>Arcadia_Thread</code> object.</div>
+    </div>
+    <div>
+      <div>Arcadia_PointInTime* self</div>
+      <div>A pointer to this point in time.</div>
+    </div>
+    <div>
+      <div>Arcadia_TimeSpecification timeSpecification</div>
+      <div>The time specification in which the second shall be represented.</div>
+    </div>
+  </section>
+
+  <section class="cxx return-value">
+    <h1>Return value</h1>
+    <p>The second, in the range <code>[0,60]</code>. A value of 60 denotes a leap second.</p>
+  </section>
+
+  <section class="cxx errors">
+    <h1>Errors</h1>
+    <div>
+      <div>Arcadia_Status_ArgumentValueInvalid</div>
+      <div>The value of <code>timeSpecification</code> is not a value of the <code>Arcadia_TimeSpecification</code> type.</div>
+    </div>
+    <div>
+      <div>Arcadia_Status_EnvironmentFailed</div>
+      <div>The timestamp cannot be represented by the native time type or the environment failed to convert it.</div>
     </div>
   </section>
 
