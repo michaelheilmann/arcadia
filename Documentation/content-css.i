@@ -43,3 +43,97 @@ body.my-content-page-1 div.right-column nav a {
 
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+
+/* Keep a fallback contents link when scripting is unavailable. */
+body.my-content-page-1 > header > .contents-jump {
+  display: none;
+}
+
+@@media (max-width: 70rem) {
+  body.my-content-page-1:has(> main > .right-column > .contents-panel) > header > .contents-jump:not([hidden]) {
+    display: inline;
+    text-decoration: underline;
+  }
+}
+
+@@media (max-width: 64rem) {
+  :where(html:not(:has(> head > link[rel="canonical"][href*="/specifications/"]))) body.my-content-page-1:where(:not(.specification)) {
+    & > header > .contents-jump {
+      display: inline;
+      text-decoration: underline;
+    }
+    & > header > .contents-jump[hidden] {
+      display: none;
+    }
+    & > main > .center-column,
+    & > main > .right-column {
+      overflow-wrap: anywhere;
+    }
+    & > main > .center-column pre {
+      box-sizing: border-box;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-wrap: normal;
+    }
+    & > main > .center-column :is(img, video) {
+      max-width: 100%;
+      height: auto;
+    }
+    & > main > .center-column mjx-container[display="true"] {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overflow-wrap: normal;
+    }
+    & > main > .center-column table {
+      max-width: 100%;
+    }
+    & > main > .right-column > nav {
+      border-top: 1px solid;
+    }
+    & > main > .right-column nav a:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* Shared contents disclosure, based on the specification panel. */
+body.my-content-page-1 details.contents-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  border: 1px solid var(--content-panel-border);
+  border-radius: 4px;
+  padding: 1rem;
+  background: var(--content-panel-surface);
+
+  & summary {
+    cursor: pointer;
+    font-weight: bold;
+  }
+  & nav {
+    padding: 0;
+  }
+  & nav ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+  & nav ul > li {
+    margin: 0 0 0.5rem;
+  }
+  & nav ul ul {
+    padding-left: 1rem;
+  }
+  & nav a {
+    text-decoration: none;
+  }
+  & nav a:hover {
+    text-decoration: underline;
+  }
+  & :focus-visible {
+    outline: 3px solid var(--content-panel-focus);
+    outline-offset: 3px;
+  }
+}

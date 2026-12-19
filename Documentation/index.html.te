@@ -11,26 +11,23 @@
 </head>
 <body class="my-index-page-1">
   <header>
-    <div class="banner left-column">
+    <div class="banner">
       <div>Michael Heilmann's</div>
       <h1>Project Arcadia</h1>
     </div>
-    <div class="center-column"></div>
-    <div class="right-column">
-      <nav>
-        <ul style="display: flex; flex-direction: row; gap: 1rem;">
-          <li><a href="@{siteAddress}/Arcadia/">Documentation</a></li>
-          <li><a href="@{siteAddress}/building">Building</a></li>
-          <li><a href='@{arcadiaGitHubAddress}'>GitHub</a></li>
-          <li><a href='https://discord.gg/XtPA6pwAsp'>Discord</a></li>
-        </ul>
-      </nav>
-    </div>
+    <nav>
+      <ul>
+        <li><a href="@{siteAddress}/Arcadia/">Documentation</a></li>
+        <li><a href="@{siteAddress}/building">Building</a></li>
+        <li><a href='@{arcadiaGitHubAddress}'>GitHub</a></li>
+        <li><a href='https://discord.gg/XtPA6pwAsp'>Discord</a></li>
+      </ul>
+    </nav>
   </header>
   <main>
-    <div class="topic left-column">
+    <div class="topic">
       <div class="header">
-        <span>The idea</span>
+        <h2>The idea</h2>
       </div>
       <div class="body">
         <p><em>A game is a set of text documents, not a binary.</em></p>
@@ -43,9 +40,9 @@
         something you can run.</p>
       </div>
     </div>
-    <div class="topic center-column">
+    <div class="topic">
       <div class="header">
-        <span>What that buys you</span>
+        <h2>What that buys you</h2>
       </div>
       <div class="body">
         <p><em>Portable</em> &mdash; the descriptions carry no platform assumptions, so a game travels to another
@@ -61,9 +58,9 @@
         a static host or for reading offline.</p>
       </div>
     </div>
-    <div class="topic right-column">
+    <div class="topic">
       <div class="header">
-        <span>Where to go</span>
+        <h2>Where to go</h2>
       </div>
       <div class="body">
         <div class="entries">

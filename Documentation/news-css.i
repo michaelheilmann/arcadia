@@ -19,26 +19,17 @@ div.news-item {
   margin-right: 2rem !important;
 }
 
-/* 2026 <index page> the landing page. */
-
-div.banner h1 {
-  margin: 0;
-  font-size: var(--h3-font-size);
-}
-
+/* Landing-page news teasers. */
 body.my-index-page-1 div.news-band {
-  flex-grow: 0;
-  display: flex;
-  flex-direction: column;
-  padding-left: 2rem;
-  padding-right: 2rem;
-  padding-bottom: 2rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 0 2rem 2rem;
 
   & > h2 {
-    margin: 2rem 0 1rem 0;
-    padding-top: 1rem;
-    border-top-style: solid;
-    border-top-width: 1px;
+    font-size: var(--h4-font-size);
+    margin: 0 0 0.75rem;
   }
 }
 
@@ -49,18 +40,36 @@ body.my-index-page-1 ul.news-latest {
 
   & > li {
     display: flex;
-    flex-direction: row;
     align-items: baseline;
-    margin-bottom: 0.5rem;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--content-panel-border);
   }
-
   & > li > a {
-    flex-grow: 0;
-    flex-basis: 10rem;
+    flex: 0 0 8rem;
     text-decoration: none;
   }
-
   & > li > span {
     flex-grow: 1;
+  }
+}
+
+@@media (max-width: 64rem) {
+  body.my-index-page-1 div.news-band {
+    padding: 0 1rem 1rem;
+    overflow-wrap: anywhere;
+  }
+  body.my-index-page-1 ul.news-latest > li {
+    flex-direction: column;
+    gap: 0.25rem;
+    & > a {
+      flex-basis: auto;
+    }
+  }
+}
+
+@@media (max-width: 64rem) {
+  body.my-content-page-1 div.news-item {
+    flex-direction: column;
   }
 }

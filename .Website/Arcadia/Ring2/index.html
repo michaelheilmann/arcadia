@@ -66,9 +66,72 @@
     <div>
     <a href="https://michaelheilmann.com/">Home</a>
     </div>
+    <a class="contents-jump" href="#page-contents">On this page</a>
+<script>
+  // Keep the native disclosure open without scripting. Both page families
+  // use the same source order, layout breakpoint and responsive state.
+  document.addEventListener("DOMContentLoaded", function () {
+    const panel = document.querySelector("body.my-content-page-1 > main > .right-column > .contents-panel");
+    const jump = document.querySelector("body > header > .contents-jump");
+    if (!panel) {
+      return;
+    }
+    const summary = panel.querySelector(":scope > summary");
+    const narrow = window.matchMedia("(max-width: 70rem)");
+
+    function updateContentsLayout() {
+      const active = document.activeElement;
+      const focused = panel.contains(active);
+      panel.open = !narrow.matches || (focused && active !== summary);
+      if (jump) {
+        jump.hidden = true;
+        if (active === jump) {
+          summary.focus({preventScroll: true});
+        }
+      }
+    }
+
+    narrow.addEventListener("change", updateContentsLayout);
+    updateContentsLayout();
+  });
+</script>
+
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    <details class="contents-panel" open>
+  <summary>On this page</summary>
+  <nav id="page-contents" aria-label="On this page" tabindex="-1">
+
+      <ul style="list-style: none">
+        <li>String extensions</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_createFromCxxInt">Arcadia_String_createFromCxxInt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_toCxxInt">Arcadia_String_toCxxInt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_createFromCxxString">Arcadia_String_createFromCxxString</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertBackCxxInt">Arcadia_StringBuilder_insertBackCxxInt</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertBackCxxString">Arcadia_StringBuilder_insertBackCxxString</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertFrontString">Arcadia_StringBuilder_insertFrontString</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertBackString">Arcadia_StringBuilder_insertBackString</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_insertByteBuffer">Arcadia_String_insertByteBuffer</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_insertFrontByteBuffer">Arcadia_String_insertFrontByteBuffer</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_insertBackByteBuffer">Arcadia_String_insertBackByteBuffer</a></li>
+        <li>Time</li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeSpecification">Arcadia_TimeSpecification</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeSpecification_Utc">Arcadia_TimeSpecification_Utc</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeSpecification_LocalTime">Arcadia_TimeSpecification_LocalTime</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime">Arcadia_PointInTime</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeStamp_getNow">Arcadia_TimeStamp_getNow</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_create">Arcadia_PointInTime_create</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getDayOfWeek">Arcadia_PointInTime_getDayOfWeek</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getDayOfMonth">Arcadia_PointInTime_getDayOfMonth</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getMonth">Arcadia_PointInTime_getMonth</a></li>
+<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getYear">Arcadia_PointInTime_getYear</a></li>
+      </ul>
+      </nav>
+</details>
+
+  </div>
 
 
   <div class="center-column">
@@ -963,40 +1026,13 @@ The date and time fields can be interpreted in either universal time coordinated
 
   </div>
 
-<div class="right-column">
-    <nav>
-      <ul style="list-style: none">
-        <li>String extensions</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_createFromCxxInt">Arcadia_String_createFromCxxInt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_toCxxInt">Arcadia_String_toCxxInt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_createFromCxxString">Arcadia_String_createFromCxxString</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertBackCxxInt">Arcadia_StringBuilder_insertBackCxxInt</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertBackCxxString">Arcadia_StringBuilder_insertBackCxxString</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertFrontString">Arcadia_StringBuilder_insertFrontString</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_StringBuilder_insertBackString">Arcadia_StringBuilder_insertBackString</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_insertByteBuffer">Arcadia_String_insertByteBuffer</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_insertFrontByteBuffer">Arcadia_String_insertFrontByteBuffer</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_String_insertBackByteBuffer">Arcadia_String_insertBackByteBuffer</a></li>
-        <li>Time</li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeSpecification">Arcadia_TimeSpecification</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeSpecification_Utc">Arcadia_TimeSpecification_Utc</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeSpecification_LocalTime">Arcadia_TimeSpecification_LocalTime</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime">Arcadia_PointInTime</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_TimeStamp_getNow">Arcadia_TimeStamp_getNow</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_create">Arcadia_PointInTime_create</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getDayOfWeek">Arcadia_PointInTime_getDayOfWeek</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getDayOfMonth">Arcadia_PointInTime_getDayOfMonth</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getMonth">Arcadia_PointInTime_getMonth</a></li>
-<li><a href="https://michaelheilmann.com/Arcadia/Ring2/#Arcadia_PointInTime_getYear">Arcadia_PointInTime_getYear</a></li>
-      </ul>
-    </nav>
-  </div>
+
   </main>
   <footer>
   <div class="left-column">
     <div>
     <div>Website maintained by Michael Heilmann.</div>
-    <div>Last modified on 12 December 2026.</div>
+    <div>Last modified on 13 December 2026.</div>
     </div>
   </div>
   <div class="center-column">

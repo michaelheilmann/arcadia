@@ -56,9 +56,84 @@
     <div>
     <a href="https://michaelheilmann.com/">Home</a>
     </div>
+    <a class="contents-jump" href="#page-contents">On this page</a>
+<script>
+  // Keep the native disclosure open without scripting. Both page families
+  // use the same source order, layout breakpoint and responsive state.
+  document.addEventListener("DOMContentLoaded", function () {
+    const panel = document.querySelector("body.my-content-page-1 > main > .right-column > .contents-panel");
+    const jump = document.querySelector("body > header > .contents-jump");
+    if (!panel) {
+      return;
+    }
+    const summary = panel.querySelector(":scope > summary");
+    const narrow = window.matchMedia("(max-width: 70rem)");
+
+    function updateContentsLayout() {
+      const active = document.activeElement;
+      const focused = panel.contains(active);
+      panel.open = !narrow.matches || (focused && active !== summary);
+      if (jump) {
+        jump.hidden = true;
+        if (active === jump) {
+          summary.focus({preventScroll: true});
+        }
+      }
+    }
+
+    narrow.addEventListener("change", updateContentsLayout);
+    updateContentsLayout();
+  });
+</script>
+
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    <details class="contents-panel" open>
+  <summary>On this page</summary>
+  <nav id="page-contents" aria-label="On this page" tabindex="-1">
+
+      <ul style="list-style: none">
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Context">Arcadia_ADL_Context</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Reader">Arcadia_ADL_Reader</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Definition">Arcadia_ADL_Definition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Definitions">Arcadia_ADL_Definitions</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Reference">Arcadia_ADL_Reference</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_ColorDefinition">Arcadia_ADL_ColorDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MeshDefinition">Arcadia_ADL_MeshDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_ModelDefinition">Arcadia_ADL_ModelDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MaterialDefinition">Arcadia_ADL_MaterialDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MeshGenerator">Arcadia_ADL_MeshGenerator</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_BoxMeshGenerator">Arcadia_ADL_BoxMeshGenerator</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PlaneMeshGenerator">Arcadia_ADL_PlaneMeshGenerator</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SphereMeshGenerator">Arcadia_ADL_SphereMeshGenerator</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PixelBufferDefinition">Arcadia_ADL_PixelBufferDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_TextureDefinition">Arcadia_ADL_TextureDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PixelBufferOperations_FillOperationDefinition">Arcadia_ADL_PixelBufferOperations_FillOperationDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PixelBufferOperations_CheckerboardFillOperationDefinition">Arcadia_ADL_PixelBufferOperations_CheckerboardFillOperationDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SampleBufferDefinition">Arcadia_ADL_SampleBufferDefinition</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_ConstantDefinition">Arcadia_ADL_ConstantDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SineWaveDefinition">Arcadia_ADL_SineWaveDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SawtoothWaveDefinition">Arcadia_ADL_SawtoothWaveDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_WhiteNoiseDefinition">Arcadia_ADL_WhiteNoiseDefinition</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_ButtonDefinition">Arcadia_ADL_UI_ButtonDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_TextInputDefinition">Arcadia_ADL_UI_TextInputDefinition</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_NumericInputDefinition">Arcadia_ADL_UI_NumericInputDefinition</a></li>
+
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_BlendFunction">Arcadia_ADL_BlendFunction</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_AmbientColorSource">Arcadia_ADL_AmbientColorSource</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MaterialType">Arcadia_ADL_MaterialType</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_TextureFilter">Arcadia_ADL_TextureFilter</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_TextureAddressMode">Arcadia_ADL_TextureAddressMode</a></li>
+      </ul>
+      </nav>
+</details>
+
+  </div>
   <div class="center-column">
   <h1>Michael Heilmann's Arcadia ADL Module Interface</h1>
   <p>
@@ -2782,53 +2857,14 @@ identified by a string literal of the same name, e.g. <code>"ClampToEdge"</code>
 
 </section>
 </div>
-  <div class="right-column">
-    <nav>
-      <ul style="list-style: none">
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Context">Arcadia_ADL_Context</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Reader">Arcadia_ADL_Reader</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Definition">Arcadia_ADL_Definition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Definitions">Arcadia_ADL_Definitions</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_Reference">Arcadia_ADL_Reference</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_ColorDefinition">Arcadia_ADL_ColorDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MeshDefinition">Arcadia_ADL_MeshDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_ModelDefinition">Arcadia_ADL_ModelDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MaterialDefinition">Arcadia_ADL_MaterialDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MeshGenerator">Arcadia_ADL_MeshGenerator</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_BoxMeshGenerator">Arcadia_ADL_BoxMeshGenerator</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PlaneMeshGenerator">Arcadia_ADL_PlaneMeshGenerator</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SphereMeshGenerator">Arcadia_ADL_SphereMeshGenerator</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PixelBufferDefinition">Arcadia_ADL_PixelBufferDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_TextureDefinition">Arcadia_ADL_TextureDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PixelBufferOperations_FillOperationDefinition">Arcadia_ADL_PixelBufferOperations_FillOperationDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_PixelBufferOperations_CheckerboardFillOperationDefinition">Arcadia_ADL_PixelBufferOperations_CheckerboardFillOperationDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SampleBufferDefinition">Arcadia_ADL_SampleBufferDefinition</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_ConstantDefinition">Arcadia_ADL_ConstantDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SineWaveDefinition">Arcadia_ADL_SineWaveDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_SawtoothWaveDefinition">Arcadia_ADL_SawtoothWaveDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_WhiteNoiseDefinition">Arcadia_ADL_WhiteNoiseDefinition</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_ButtonDefinition">Arcadia_ADL_UI_ButtonDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_TextInputDefinition">Arcadia_ADL_UI_TextInputDefinition</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_UI_NumericInputDefinition">Arcadia_ADL_UI_NumericInputDefinition</a></li>
-
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_BlendFunction">Arcadia_ADL_BlendFunction</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_AmbientColorSource">Arcadia_ADL_AmbientColorSource</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_MaterialType">Arcadia_ADL_MaterialType</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_TextureFilter">Arcadia_ADL_TextureFilter</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/ADL/Module-Interface/#Arcadia_ADL_TextureAddressMode">Arcadia_ADL_TextureAddressMode</a></li>
-      </ul>
-    </nav>
-  </div>
+  
   </main>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 12 December 2026.</div>
+      <div>Last modified on 13 December 2026.</div>
     </div>
   </footer>
   </body>

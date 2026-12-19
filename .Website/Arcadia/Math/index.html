@@ -66,9 +66,60 @@
     <div>
     <a href="https://michaelheilmann.com/">Home</a>
     </div>
+    <a class="contents-jump" href="#page-contents">On this page</a>
+<script>
+  // Keep the native disclosure open without scripting. Both page families
+  // use the same source order, layout breakpoint and responsive state.
+  document.addEventListener("DOMContentLoaded", function () {
+    const panel = document.querySelector("body.my-content-page-1 > main > .right-column > .contents-panel");
+    const jump = document.querySelector("body > header > .contents-jump");
+    if (!panel) {
+      return;
+    }
+    const summary = panel.querySelector(":scope > summary");
+    const narrow = window.matchMedia("(max-width: 70rem)");
+
+    function updateContentsLayout() {
+      const active = document.activeElement;
+      const focused = panel.contains(active);
+      panel.open = !narrow.matches || (focused && active !== summary);
+      if (jump) {
+        jump.hidden = true;
+        if (active === jump) {
+          summary.focus({preventScroll: true});
+        }
+      }
+    }
+
+    narrow.addEventListener("change", updateContentsLayout);
+    updateContentsLayout();
+  });
+</script>
+
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    <details class="contents-panel" open>
+  <summary>On this page</summary>
+  <nav id="page-contents" aria-label="On this page" tabindex="-1">
+
+      <ul style="list-style: none">
+	    <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**">Arcadia_Math_Matrix*x**</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setIdentity">Arcadia_Math_Matrix*x**_setIdentity</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setOrthographicProjection">Arcadia_Math_Matrix*x**_setOrthographicProjection</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setPerspectiveProjection">Arcadia_Math_Matrix*x**_setPerspectiveProjection</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setRotationX">Arcadia_Math_Matrix*x**_setRotationX</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setRotationY">Arcadia_Math_Matrix*x**_setRotationY</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setRotationZ">Arcadia_Math_Matrix*x**_setRotationZ</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setScaling">Arcadia_Math_Matrix*x**_setScaling</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setTranslation">Arcadia_Math_Matrix*x**_setTranslation</a></li>
+        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setZero">Arcadia_Math_Matrix*x**_setZero</a></li>
+      </ul>
+      </nav>
+</details>
+
+  </div>
   <div class="center-column">
   <h1>Michael Heilmann's Arcadia Math</h1>
   <p>
@@ -825,29 +876,14 @@ V = [ r.x   r.y   r.z  -dot(r, source) ]
 
 
   </div>
-  <div class="right-column">
-    <nav>
-      <ul style="list-style: none">
-	    <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**">Arcadia_Math_Matrix*x**</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setIdentity">Arcadia_Math_Matrix*x**_setIdentity</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setOrthographicProjection">Arcadia_Math_Matrix*x**_setOrthographicProjection</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setPerspectiveProjection">Arcadia_Math_Matrix*x**_setPerspectiveProjection</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setRotationX">Arcadia_Math_Matrix*x**_setRotationX</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setRotationY">Arcadia_Math_Matrix*x**_setRotationY</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setRotationZ">Arcadia_Math_Matrix*x**_setRotationZ</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setScaling">Arcadia_Math_Matrix*x**_setScaling</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setTranslation">Arcadia_Math_Matrix*x**_setTranslation</a></li>
-        <li><a href="https://michaelheilmann.com/Arcadia/Math/#Arcadia_Math_Matrix*x**_setZero">Arcadia_Math_Matrix*x**_setZero</a></li>
-      </ul>
-    </nav>
-  </div>
+  
   </main>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 12 December 2026.</div>
+      <div>Last modified on 13 December 2026.</div>
     </div>
   </footer>
   </body>

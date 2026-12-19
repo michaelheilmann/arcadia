@@ -7,9 +7,25 @@
     <div class="navigation breadcrumbs">
       <a href="@{siteAddress}/">Home</a> / <a href="@{siteAddress}/Arcadia/ADL/">Arcadia ADL</a>
     </div>
+    @{include("./../../Documentation/Commons/contents-jump.i")}
   </header>
   <main>
     <div class="left-column"></div>
+    <div class="right-column">
+      @{include("./../../Documentation/Commons/contents-panel-start.i")}
+        <ul style="list-style: none">
+          <li><a href="#introduction">1 Introduction</a></li>
+          <li><a href="#notation">2 Notation</a></li>
+          <li><a href="#structure">3 Structure of an asset</a></li>
+          <li><a href="#visuals">4 Visuals definitions</a></li>
+          <li><a href="#audials">5 Audials definitions</a></li>
+          <li><a href="#user-interface">6 User interface definitions</a></li>
+          <li><a href="#enumerations">7 Enumerations</a></li>
+          <li><a href="#registered-type-names">8 Registered type names</a></li>
+          <li><a href="#graph-composition">9 Graph composition</a></li>
+        </ul>
+      @{include("./../../Documentation/Commons/contents-panel-end.i")}
+    </div>
     <div class="center-column">
       <h1>Specification of the Arcadia Asset Definition Language (draft, v0.2)</h1>
       @{include("./Specification/1. Introduction.i")}
@@ -22,21 +38,7 @@
       @{include("./Specification/8. Registered type names.i")}
       @{include("./Specification/9. Graph composition.i")}
     </div>
-    <div class="right-column">
-      <nav>
-        <ul style="list-style: none">
-          <li><a href="#introduction">1 Introduction</a></li>
-          <li><a href="#notation">2 Notation</a></li>
-          <li><a href="#structure">3 Structure of an asset</a></li>
-          <li><a href="#visuals">4 Visuals definitions</a></li>
-          <li><a href="#audials">5 Audials definitions</a></li>
-          <li><a href="#user-interface">6 User interface definitions</a></li>
-          <li><a href="#enumerations">7 Enumerations</a></li>
-          <li><a href="#registered-type-names">8 Registered type names</a></li>
-          <li><a href="#graph-composition">9 Graph composition</a></li>
-        </ul>
-      </nav>
-    </div>
+    
   </main>
   @{include("./../../Documentation/footer.i")}
 </body>

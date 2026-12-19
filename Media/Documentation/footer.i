@@ -1,36 +1,5 @@
   </div>
-  <div class="right-column">
-    <nav>
-      <ul style="list-style: none">
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer">Arcadia_Media_PixelBuffer</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_create">Arcadia_Media_PixelBuffer_create</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_getHeight">Arcadia_Media_PixelBuffer_getHeight</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_getLinePadding">Arcadia_Media_PixelBuffer_getLinePadding</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_getNumberOfColumns">Arcadia_Media_PixelBuffer_getNumberOfColumns</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_getNumberOfRows">Arcadia_Media_PixelBuffer_getNumberOfRows</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_getLineStride">Arcadia_Media_PixelBuffer_getLineStride</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_getPixelFormat">Arcadia_Media_PixelBuffer_getPixelFormat</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelBuffer_getWidth">Arcadia_Media_PixelBuffer_getWidth</a></li>
-
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelFormat">Arcadia_Media_PixelFormat</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelFormat_getNumberOfComponents">Arcadia_Media_PixelFormat_getNumberOfComponents</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_PixelFormat_getNumberOfBytes">Arcadia_Media_PixelFormat_getNumberOfBytes</a></li>
-
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_SampleBuffer">Arcadia_Media_SampleBuffer</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_SampleBuffer_create">Arcadia_Media_SampleBuffer_create</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_SampleBuffer_getLength">Arcadia_Media_SampleBuffer_getLength</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_SampleBuffer_getSampleFormat">Arcadia_Media_SampleBuffer_getSampleFormat</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_SampleBuffer_getSampleRate">Arcadia_Media_SampleBuffer_getSampleRate</a></li>
-
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_SampleFormat">Arcadia_Media_SampleFormat</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_SampleFormat_getNumberOfBytes">Arcadia_Media_SampleFormat_getNumberOfBytes</a></li>
-
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_VertexElementDescriptor">Arcadia_Media_VertexElementDescriptor</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_VertexElementSemantics">Arcadia_Media_VertexElementSemantics</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Media/#Arcadia_Media_VertexElementSyntactics">Arcadia_Media_VertexElementSyntactics</a></li>
-      </ul>
-    </nav>
-  </div>
+  
   </main>
   <footer>
     <div class="left-column"></div>

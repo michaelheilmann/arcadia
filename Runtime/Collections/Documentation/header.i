@@ -12,6 +12,25 @@
     <div>
     <a href="@{siteAddress}/">Home</a>
     </div>
+    @{include("./../../../Documentation/Commons/contents-jump.i")}
   </header>
 <main>
   <div class="left-column"></div>
+  <div class="right-column">
+    @{include("./../../../Documentation/Commons/contents-panel-start.i")}
+      <ul style="list-style: none">
+        @{include("ArrayList/include.index")}
+        @{include("Collection/include.index")}
+        @{include("HashMap/include.index")}
+        @{include("HashSet/include.index")}
+        @{include("ImmutableHashMap/include.index")}
+        @{include("ImmutableList/include.index")}
+        @{include("ImmutableMap/include.index")}
+        @{include("ImmutableSet/include.index")}
+        @{include("List/include.index")}
+        @{include("Map/include.index")}
+        @{include("Set/include.index")}
+        @{include("Stack/include.index")}
+      </ul>
+    @{include("./../../../Documentation/Commons/contents-panel-end.i")}
+  </div>

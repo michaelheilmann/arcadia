@@ -21,9 +21,6 @@
  * For themting, we use "scoped CSS variables".
  */
 html.my-theme-1 {
-  --html-text-color: var(--black);
-  --html-background-color: var(--white);
-
   --header-link-color: var(--bright-blue);
   --header-text-color: var(--white);
   --header-background-color: var(--black);
@@ -66,6 +63,11 @@ html.my-theme-1 {
 
   /* The default font size. */
   --default-font-size: 0.875rem;
+
+  /* Shared light content panels and keyboard focus. */
+  --content-panel-surface: #f5f7f8;
+  --content-panel-border: #ccd4da;
+  --content-panel-focus: #875100;
 }
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/

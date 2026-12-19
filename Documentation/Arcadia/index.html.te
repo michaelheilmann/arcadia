@@ -8,23 +8,21 @@
       <a href="@{siteAddress}/">Home</a>
     </div>
     <div class="banner">
-      <div>
-        <div>Michael Heilmann's</div>
-        <h1>Project Arcadia</h1>
-      </div>
+      <div>Michael Heilmann's</div>
+      <h1>Project Arcadia</h1>
     </div>
   </header>
   <main>
-    <div class="topic left-column">
+    <div class="topic">
       <div class="header">
-        <span>Description</span>
+        <h2>Description</h2>
       </div>
       <div class="body">
         <p>Project Arcadia is an open environment for creating, regenerating, and preserving games. Its mission is to give developers, artists, and tinkerers
         a future-proof space where games aren't just built - they are understood, reborn, and kept alive.</p>
 
         <p>Arcadia is designed to be</p>
-        <ul style="list-style-position: inside;">
+        <ul>
           <li><em>portable and flexible</em> - able to run across platforms while still embracing the unique strengths and quirks of each one.</li>
           <li><em>expressive and human-readable</em> - games are described through clear, editable text documents that define their visuals, audials, and logics</li>
           <li><em>procedurally alive</em> - using deterministic procedural generation, Arcadia can recreate rich game worlds, sounds, and behaviours from compact descriptions</li>
@@ -35,12 +33,12 @@
         <p>At its heart, Arcadia is about turning games into living artifacts: small, shareable, regenerable, and never truly lost.</p>
       </div>
     </div>
-    <div class="topic center-column">
+    <div class="topic">
       <div class="header">
-        <span>Documentation and Specifications</span>
+        <h2>Documentation and Specifications</h2>
       </div>
       <div class="body">
-        <h2>Documentation</h2>
+        <h3>Documentation</h3>
         <div class="entries">
           <a href='@{siteAddress}/Arcadia/ARMS'>Arcadia ARMS</a>
           <a href='@{siteAddress}/Arcadia/Ring1'>Arcadia Ring1</a>
@@ -56,7 +54,7 @@
           <a href='@{siteAddress}/Arcadia/CAS'>Arcadia CAS</a>
           <a href='@{siteAddress}/Arcadia/Sanitizer'>Arcadia Sanitizer</a>
         </div>
-        <h2>Specifications</h2>
+        <h3>Specifications</h3>
         <div class="entries">
           <a href='@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs'>Mathematical Definitions, Notations, and Proofs</a>
           <a href='@{siteAddress}/specifications/common-lexical-translations'>Common Lexical Translations</a>
@@ -67,9 +65,9 @@
         </div>
       </div>
     </div>
-    <div class="topic right-column">
+    <div class="topic">
       <div class="header">
-        <span>Organizational</span>
+        <h2>Organizational</h2>
       </div>
       <div class="body">
         <div class="entries">
