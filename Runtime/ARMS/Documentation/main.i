@@ -8,8 +8,14 @@
   written in C. Arcadia ARMS is available at <a href="@{siteAddress}/Arcadia/ARMS">michaelheilmann.com/Arcadia/ARMS</a>.
   </p>
 
+  <h2>Introduction</h2>
+  <p>Include <code>Arcadia/ARMS/Include.h</code> and check explicit status returns. The mutex interface does not require garbage collector startup.</p>
   @{include("1.files.i")}
+  <h2>Concepts and Terms</h2>
   @{include("2.how_arms_works.i")}
+  @{include("7.operation-contracts.i")}
+  <h2>Module Interface</h2>
+  @{include("6.status-and-mutex.i")}
   @{include("3.starting_up_and_shutting_down.i")}
   @{include("4.managed-memory.i")}
   @{include("5.unmanaged-memory.i")}

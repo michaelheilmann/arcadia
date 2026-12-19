@@ -28,6 +28,8 @@ typedef enum Arcadia_ARMS_Status {
   Arcadia_ARMS_Status_TypeNotExists = 4,
   Arcadia_ARMS_Status_OperationInvalid = 5,
   Arcadia_ARMS_Status_EnvironmentFailed = 6,
+  /// Ownership acquired, but the previous owner terminated without releasing the mutex.
+  Arcadia_ARMS_Status_MutexAbandoned = 7,
 } Arcadia_ARMS_Status;
 
 #endif // ARCADIA_ARMS_STATUSTYPE_H_INCLUDED

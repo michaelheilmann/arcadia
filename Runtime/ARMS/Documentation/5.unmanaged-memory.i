@@ -8,7 +8,7 @@ There are two different memory managers available for different use cases.
 Currently, the <em>default memory manager</em> and the <em>slab memory manager</em> are available.
 The former is described in section <a href="#default-memory-manager">"Default Memory Manager"</a>,
 the latter is described in section <a href="#slab-memory-manager">"Slab Memory Manager"</a>.
-All memory manager share a commmon interface which is described in section <a href="#memory-manager-interface">"Memory Manager Interface"</a>.
+All memory manager share a common interface which is described in section <a href="#memory-manager-interface">"Memory Manager Interface"</a>.
 
 <h3 id="memory-manager-interface">Memory Manager Interface</h3>
 <p>This section describes the interface of the memory managers.</p>
@@ -66,14 +66,14 @@ The function returns one of the status code in the table below.
 <table>
   <tr><td>Status Code</td><td>Description</td></tr>
   <tr><td>Arcadia_ARMS_MemoryManager_Status_AllocationFailed</td><td>The allocation failed.</td></tr>
-  <tr><td>Arcadia_ARMs_MemoryManager_Status_ArgumentValueInvalid</td><td><code>p</code> is a null pointer.</td></tr>
+  <tr><td>Arcadia_ARMS_MemoryManager_Status_ArgumentValueInvalid</td><td><code>p</code> is a null pointer.</td></tr>
 </table>
 
 <p>Note that <code>n</code> can be 0 as 0 is a valid size for a memory block.</p>
 
 <h4>Arcadia_ARMS_MemoryManager_deallocate</h4>
 <p><code>
-Arcadia_ARMS_MemoryManager_Status Arcadia_ARMs_MemoryManager_deallocate(Arcadia_ARMS_MemoryManager* memoryManager, void* p);
+Arcadia_ARMS_MemoryManager_Status Arcadia_ARMS_MemoryManager_deallocate(Arcadia_ARMS_MemoryManager* memoryManager, void* p);
 </code></p>
 
 <p>Deallocates an unmanaged memory block.</p>

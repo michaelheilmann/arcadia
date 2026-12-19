@@ -21,6 +21,7 @@
 #include "Arcadia/ARMS/SizeType.h"
 #include "Arcadia/ARMS/Natural8Type.h"
 #include "Arcadia/ARMS/StatusType.h"
+#include "Arcadia/ARMS/Mutex.h"
 #include "Arcadia/ARMS/MemoryManager.h"
 #include "Arcadia/ARMS/TypeName.h"
 

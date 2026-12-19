@@ -13,10 +13,10 @@ the visit callback function, and the finalize callback function. If <code>Arcadi
 </p>
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>pObject</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>size</code> exceeds limits</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>pObject</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>size</code> exceeds limits</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed</td></tr>
 </table>
 
@@ -36,16 +36,16 @@ The following table lists the possible values returned in case of failure
 </p>
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>pObject</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>size</code> exceeds limits</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>pObject</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>size</code> exceeds limits</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_TypeNotExists</code></td><td>the type does not exist</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed</td></tr>
 </table>
 
 <h3>4.3 Freeing resources</h3>
-<p>To relinqish resources, the user invokes <code>Arcadia_ARMS_Status Arcadia_ARMS_run()</code> which destroys dead objects \(D\) such that the new universe
+<p>To relinqish resources, the user invokes <code>Arcadia_ARMS_Status Arcadia_ARMS_run(Arcadia_ARMS_RunStatistics* statistics)</code> which destroys dead objects \(D\) such that the new universe
 only contains live objects, in other terms \(U@@new = U@@old - D\) or equivalently \(U@@new = L\) holds.</p>
 
 <p><code>Arcadia_ARMS_run</code> always succeeds.</p>
@@ -64,7 +64,7 @@ If this function fails it returns a value different from  <code>Arcadia_ARMS_Sta
 The following table lists the possible values returned in case of failure
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_OperationInvalid</code></td><td>the lock would overflow</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed</td></tr>
 </table>
@@ -76,6 +76,6 @@ was decremented by one. If this function fails it returns a value different from
 The following table lists the possible values returned in case of failure
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_OperationInvalid</code></td><td>the lock count would underflow</td></tr>
 </table>
