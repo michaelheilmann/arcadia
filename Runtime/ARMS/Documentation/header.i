@@ -4,7 +4,6 @@
   <link rel='canonical' href='@{siteAddress}/Arcadia/ARMS/'>
   <title>Michael Heilmann's Arcadia Automatic Resource Management System (Arcadia ARMS)</title>
 
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body class="my-content-page-1">
   <header>
