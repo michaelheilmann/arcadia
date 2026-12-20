@@ -14,11 +14,11 @@
 
 <section class="cxx entity define">
 
-  <h1 id="Arcadia_BooleanValue">Arcadia_BooleanValue_True</h1>
+  <h1 id="Arcadia_BooleanValue_True">Arcadia_BooleanValue_True</h1>
 
   <my-signature><code>
   #define Arcadia_BooleanValue_True <my-mv>implementation detail</my-mv>
-  </code><my-signature>
+  </code></my-signature>
 
   <my-summary>
   The C representation of the value <em>Arcadia.Boolean.True</em> denoting logically <code>true</code>.
@@ -33,7 +33,7 @@
 
   <my-signature><code>
   #define Arcadia_BooleanValue_False <my-mv>implementation detail</my-mv>
-  </code><my-summary>
+  </code></my-signature>
 
   <my-summary>
   The C representation of the value <em>Arcadia.Boolean.False</em> denoting logically <code>false</code>.

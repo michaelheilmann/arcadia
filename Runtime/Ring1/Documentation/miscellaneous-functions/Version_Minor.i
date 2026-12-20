@@ -1,9 +1,9 @@
 <section class="cxx entity define">
 
-  <h1 id="Arcadia_Configuration_Version_Major">Arcadia_Configuration_Version_Major</h1>
+  <h1 id="Arcadia_Configuration_Version_Minor">Arcadia_Configuration_Version_Minor</h1>
 
   <my-signature><code>
-  #define Arcadia_Configuration_Version_Major /* implementation */
+  #define Arcadia_Configuration_Version_Minor /* implementation */
   </code></my-signature>
 
   <my-summary>
