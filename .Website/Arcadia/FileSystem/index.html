@@ -993,6 +993,7 @@ The enumeration elements can be combined.
 <h1 id="Arcadia_FileSystem">Arcadia_FileSystem</h1>
 <p><code>Arcadia_FileSystem</code> extends <code>Arcadia_Object</code>.</p>
 <p><code>Arcadia_FileSystem</code> provides access to the file system.</p>
+<p>On Windows, the default file system assumes that narrow Win32 file-system APIs interpret path strings as UTF-8. Applications must configure the active file API code page accordingly (for example, through a UTF-8 application manifest on supported Windows versions). The library does not configure the process code page itself.</p>
 <p>
 For safe directory traversal, use <a href="#Arcadia_FileSystem_isSymbolicLink"><code>Arcadia_FileSystem_isSymbolicLink</code></a>
 to inspect an entry before opening it or descending into it. This tests the final path component
@@ -2132,7 +2133,7 @@ On Windows, this operation identifies any reparse point, including junctions, ra
   <section class="cxx remarks">
     <h1>Remarks</h1>
     <p>This virtual operation moves the source directory entry to the destination, replacing an existing regular file or creating the destination entry if absent. The source and destination must be distinct files, not aliases or hard links to the same file. On success the source name is consumed. Other hard links to either file are unaffected. The source file must be fully prepared and closed by the caller before publication.</p>
-    <p>The default implementation uses POSIX <code>rename</code> or Windows <code>MoveFileExW</code> with <code>MOVEFILE_REPLACE_EXISTING</code>. No copy or delete-first fallback is used. Cross-filesystem moves are not supported. Atomic visibility is subject to native filesystem support; network filesystems and exceptional I/O failures may have weaker failure guarantees. Windows sharing restrictions can prevent replacement. Windows device namespace, UNC and alternate data stream paths are not supported by this implementation.</p>
+    <p>The default implementation uses POSIX <code>rename</code> or Windows <code>MoveFileExA</code> with <code>MOVEFILE_REPLACE_EXISTING</code>. No copy or delete-first fallback is used. Cross-filesystem moves are not supported. Atomic visibility is subject to native filesystem support; network filesystems and exceptional I/O failures may have weaker failure guarantees. Windows sharing restrictions can prevent replacement. Windows device namespace, UNC and alternate data stream paths are not supported by this implementation.</p>
     <p>The final source and destination components must not be symbolic links, reparse points, directories or special files. These checks are not race-free: callers must control the paths and parent directories, keep the process working directory stable for relative paths, and prevent conflicting namespace changes during the call. Concurrent readers may retain old open handles where supported; no writer serialization is provided.</p>
     <p>On ordinary failure neither entry is removed; the caller retains responsibility for the source, including temporary-file cleanup. This operation does not write or synchronize data, preserve the replaced file's metadata, or guarantee persistence after power loss.</p>
   </section>
@@ -2292,7 +2293,7 @@ The enumeration elements cannot be combined.
   <div class="left-column">
     <div>
     <div>Website maintained by Michael Heilmann.</div>
-    <div>Last modified on 16 December 2026.</div>
+    <div>Last modified on 19 December 2026.</div>
     </div>
   </div>
   <div class="center-column">

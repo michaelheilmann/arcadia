@@ -47,6 +47,30 @@
 - Prefer native HTML and CSS and existing template engine capabilities; do not introduce unnecessary external frameworks or preprocessing dependencies.
 - Review changes for opportunities to reuse or consolidate existing HTML and CSS. Verify affected shared consumers, including module documentation, using the existing website generation infrastructure. Check desktop, tablet, and mobile layouts, keyboard navigation, accessibility, links, canonical URLs, stable anchors, mathematical notation, code examples, and existing offline readability as applicable. Record actual checks and limitations; preserve existing scoped visual-review requirements.
 
+## Shared Documentation Class Index
+
+- Use descriptive lowercase kebab-case for new reusable classes. Do not introduce a namespace prefix without a concrete need. Preserve existing class names during unrelated edits.
+- Consult this index and the owning shared stylesheet before creating a component. Extend the index whenever a reusable class is added or its contract changes. This is a usage index, not a duplicate of CSS declarations.
+
+| Class | Owner | Use |
+| --- | --- | --- |
+| `data-table` | `Documentation/content-css.i` (shared `index.css`) | Apply to native tables presenting structured data, such as status codes, operation results, or configuration options. Use `thead`, `tbody`, and appropriate `th` scope attributes; allow text to wrap. Do not use for layout. |
+| `definition-list` | `Documentation/content-css.i` (shared `index.css`) | Apply to a native `dl` for named concepts, glossary terms, and their descriptions. Use direct `dt` and `dd` children; do not use it for ordinary bullet lists or page layout. |
+| `my-content-page-1` | `Documentation/page-layout-css.i`, `Documentation/content-css.i` | Apply to the body of a standard documentation content page. |
+| `contents-panel` | `Documentation/content-css.i` | Apply to a `details` element for a collapsible contents navigation panel on a content page. |
+| `my-tool-documentation` | `Documentation/tool-documentation-css.i` | Apply to the body of tool documentation pages; see Tool Documentation Code Presentation below. |
+| `cxx entity` | `Documentation/cxx-doc.css.te` | Apply both classes to a section documenting a C/C++ entity. |
+| `cxx parameters`, `cxx errors`, `cxx remarks`, `cxx enumeration-elements`, `cxx return-value`, `cxx success-condition` | `Documentation/cxx-doc.css.te` | Apply the corresponding pair of classes to an entity's interface subsection according to its semantic role. |
+
+Example:
+
+```html
+<dl class="definition-list">
+  <dt>Term</dt>
+  <dd>Definition of the term.</dd>
+</dl>
+```
+
 ## Documentation Diagrams And Static Assets
 
 - Prefer separately maintained SVG source files for documentation diagrams instead of embedding large inline SVG blocks in HTML or template fragments.

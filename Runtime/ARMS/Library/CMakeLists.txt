@@ -36,6 +36,8 @@ if (NOT TARGET ${this})
   OnHeaderFile(${this} Arcadia/ARMS/SizeType.h)
   OnSourceFile(${this} Arcadia/ARMS/Natural8Type.c)
   OnHeaderFile(${this} Arcadia/ARMS/Natural8Type.h)
+  OnSourceFile(${this} Arcadia/ARMS/Mutex.c)
+  OnHeaderFile(${this} Arcadia/ARMS/Mutex.h)
   OnSourceFile(${this} Arcadia/ARMS/StatusType.c)
   OnHeaderFile(${this} Arcadia/ARMS/StatusType.h)
   OnSourceFile(${this} Arcadia/ARMS/TypeName.c)
@@ -64,6 +66,9 @@ if (NOT TARGET ${this})
   if (${${this}_OperatingSystem} STREQUAL ${${this}_OperatingSystem_Linux})
     list(APPEND ${this}.Libraries m)
   endif()
+
+  find_package(Threads REQUIRED)
+  list(APPEND ${this}.Libraries Threads::Threads)
 
   set(${this}.Install TRUE)
 

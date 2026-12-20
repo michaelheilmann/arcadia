@@ -18,6 +18,7 @@
 #define ARCADIA_RING1_CONCURRENCY_MUTEX_H_INCLUDED
 
 #include "Arcadia/Ring1/Configure.h"
+#include "Arcadia/ARMS/Include.h"
 #include <stddef.h>
 
 /// @brief The type of return values of Arcadia_Concurrency_Mutex functions.
@@ -34,6 +35,7 @@ enum Arcadia_Concurrency_Mutex_Result {
   Arcadia_Concurrency_Mutex_Result_Initialized,
 };
 
+// Zero-initialize before use; externally serialize initialization and destruction.
 struct Arcadia_Concurrency_Mutex {
   void* pimpl;
 }; // struct Arcadia_Concurrency_Mutex
