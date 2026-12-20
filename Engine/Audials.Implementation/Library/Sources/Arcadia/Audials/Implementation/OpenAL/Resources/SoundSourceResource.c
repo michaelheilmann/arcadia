@@ -300,11 +300,10 @@ Arcadia_Engine_Audials_Implementation_OpenAL_SoundSourceResource_loadImpl
         Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
         Arcadia_Thread_jump(thread);
       }
-      Arcadia_SizeValue high, samples, bytes;
-      if (!Arcadia_safeMultiplySizeValue(thread, (Arcadia_SizeValue)length,
-                                        (Arcadia_SizeValue)rate, &high, &samples) ||
-          !Arcadia_safeMultiplySizeValue(thread, samples, sizeof(Arcadia_Integer16Value),
-                                        &high, &bytes) ||
+      Arcadia_SizeValue samples, bytes;
+      if (!Arcadia_safeMultiplySizeValue((Arcadia_SizeValue)length,
+                                        (Arcadia_SizeValue)rate, &samples) ||
+          !Arcadia_safeMultiplySizeValue(samples, sizeof(Arcadia_Integer16Value), &bytes) ||
           bytes > (Arcadia_SizeValue)INT_MAX) {
         Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
         Arcadia_Thread_jump(thread);

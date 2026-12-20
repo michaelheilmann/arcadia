@@ -29,9 +29,9 @@ checkedNumberOfSamples(Arcadia_Thread* thread, Arcadia_Integer32Value length, Ar
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_SizeValue high, low;
-  if (!Arcadia_safeMultiplySizeValue(thread, (Arcadia_SizeValue)length,
-                                    (Arcadia_SizeValue)sampleRate, &high, &low)) {
+  Arcadia_SizeValue low;
+  if (!Arcadia_safeMultiplySizeValue((Arcadia_SizeValue)length,
+                                    (Arcadia_SizeValue)sampleRate, &low)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
     Arcadia_Thread_jump(thread);
   }
@@ -41,8 +41,8 @@ checkedNumberOfSamples(Arcadia_Thread* thread, Arcadia_Integer32Value length, Ar
 static Arcadia_SizeValue
 checkedNumberOfBytes(Arcadia_Thread* thread, Arcadia_SizeValue samples, Arcadia_SizeValue bytesPerSample)
 {
-  Arcadia_SizeValue high, low;
-  if (!Arcadia_safeMultiplySizeValue(thread, samples, bytesPerSample, &high, &low)) {
+  Arcadia_SizeValue low;
+  if (!Arcadia_safeMultiplySizeValue(samples, bytesPerSample, &low)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_AllocationFailed);
     Arcadia_Thread_jump(thread);
   }

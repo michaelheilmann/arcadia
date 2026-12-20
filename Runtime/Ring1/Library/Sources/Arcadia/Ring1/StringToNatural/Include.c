@@ -83,14 +83,11 @@ Arcadia_toNatural64
     for (;
          i < numberLiteral.significand.integral.length - numberLiteral.significand.integral.leadingZeroes.length;
          ++i, ++m) {
-      Arcadia_Natural64Value high;
-      Arcadia_safeMultiplyNatural64Value(thread, v, 10, &high, &v);
-      if (high) {
+      if (!Arcadia_safeMultiplyNatural64Value(v, 10, &v)) {
         Arcadia_Thread_setStatus(thread, Arcadia_Status_ConversionFailed);
         Arcadia_Thread_jump(thread);
       }
-      Arcadia_safeAddFullNatural64Value(thread, v, (p[numberLiteral.significand.integral.start + numberLiteral.significand.integral.leadingZeroes.length + i] - '0'), &high, &v);
-      if (high) {
+      if (!Arcadia_safeAddNatural64Value(v, (p[numberLiteral.significand.integral.start + numberLiteral.significand.integral.leadingZeroes.length + i] - '0'), &v)) {
         Arcadia_Thread_setStatus(thread, Arcadia_Status_ConversionFailed);
         Arcadia_Thread_jump(thread);
       }

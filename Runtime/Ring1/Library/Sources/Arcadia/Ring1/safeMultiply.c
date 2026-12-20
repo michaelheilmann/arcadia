@@ -17,85 +17,289 @@
 #define ARCADIA_RING1_MODULE (1)
 #include "Arcadia/Ring1/safeMultiply.h"
 
-#include "Arcadia/Ring1/Thread.h"
-
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+void
+Arcadia_safeMultiplyFullInteger8Value
+  (
+    Arcadia_Integer8Value multiplier,
+    Arcadia_Integer8Value multiplicand,
+    Arcadia_Integer8Value* productHigh,
+    Arcadia_Natural8Value* productLow
+  )
+{
+  Arcadia_Natural8Value hi, lo;
+  Arcadia_safeMultiplyFullNatural8Value((Arcadia_Natural8Value)multiplier, (Arcadia_Natural8Value)multiplicand, &hi, &lo);
+  if (multiplier < 0) {
+    hi = (Arcadia_Natural8Value)(hi - (Arcadia_Natural8Value)multiplicand);
+  }
+  if (multiplicand < 0) {
+    hi = (Arcadia_Natural8Value)(hi - (Arcadia_Natural8Value)multiplier);
+  }
+  if (productHigh) {
+    *productHigh = (Arcadia_Integer8Value)hi;
+  }
+  if (productLow) {
+    *productLow = lo;
+  }
+}
 
 Arcadia_BooleanValue
-Arcadia_safeMultiplyNatural16Value
+Arcadia_safeMultiplyInteger8Value
   (
-    Arcadia_Thread* thread,
+    Arcadia_Integer8Value multiplier,
+    Arcadia_Integer8Value multiplicand,
+    Arcadia_Integer8Value* result
+  )
+{
+  Arcadia_Integer8Value hi;
+  Arcadia_Natural8Value lo;
+  Arcadia_safeMultiplyFullInteger8Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != (lo > (Arcadia_Natural8Value)Arcadia_Integer8Value_Maximum ? -1 : 0)) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Integer8Value)lo;
+  return Arcadia_BooleanValue_True;
+}
+
+void
+Arcadia_safeMultiplyFullInteger16Value
+  (
+    Arcadia_Integer16Value multiplier,
+    Arcadia_Integer16Value multiplicand,
+    Arcadia_Integer16Value* productHigh,
+    Arcadia_Natural16Value* productLow
+  )
+{
+  Arcadia_Natural16Value hi, lo;
+  Arcadia_safeMultiplyFullNatural16Value((Arcadia_Natural16Value)multiplier, (Arcadia_Natural16Value)multiplicand, &hi, &lo);
+  if (multiplier < 0) {
+    hi = (Arcadia_Natural16Value)(hi - (Arcadia_Natural16Value)multiplicand);
+  }
+  if (multiplicand < 0) {
+    hi = (Arcadia_Natural16Value)(hi - (Arcadia_Natural16Value)multiplier);
+  }
+  if (productHigh) {
+    *productHigh = (Arcadia_Integer16Value)hi;
+  }
+  if (productLow) {
+    *productLow = lo;
+  }
+}
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyInteger16Value
+  (
+    Arcadia_Integer16Value multiplier,
+    Arcadia_Integer16Value multiplicand,
+    Arcadia_Integer16Value* result
+  )
+{
+  Arcadia_Integer16Value hi;
+  Arcadia_Natural16Value lo;
+  Arcadia_safeMultiplyFullInteger16Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != (lo > (Arcadia_Natural16Value)Arcadia_Integer16Value_Maximum ? -1 : 0)) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Integer16Value)lo;
+  return Arcadia_BooleanValue_True;
+}
+
+void
+Arcadia_safeMultiplyFullInteger32Value
+  (
+    Arcadia_Integer32Value multiplier,
+    Arcadia_Integer32Value multiplicand,
+    Arcadia_Integer32Value* productHigh,
+    Arcadia_Natural32Value* productLow
+  )
+{
+  Arcadia_Natural32Value hi, lo;
+  Arcadia_safeMultiplyFullNatural32Value((Arcadia_Natural32Value)multiplier, (Arcadia_Natural32Value)multiplicand, &hi, &lo);
+  if (multiplier < 0) {
+    hi = (Arcadia_Natural32Value)(hi - (Arcadia_Natural32Value)multiplicand);
+  }
+  if (multiplicand < 0) {
+    hi = (Arcadia_Natural32Value)(hi - (Arcadia_Natural32Value)multiplier);
+  }
+  if (productHigh) {
+    *productHigh = (Arcadia_Integer32Value)hi;
+  }
+  if (productLow) {
+    *productLow = lo;
+  }
+}
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyInteger32Value
+  (
+    Arcadia_Integer32Value multiplier,
+    Arcadia_Integer32Value multiplicand,
+    Arcadia_Integer32Value* result
+  )
+{
+  Arcadia_Integer32Value hi;
+  Arcadia_Natural32Value lo;
+  Arcadia_safeMultiplyFullInteger32Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != (lo > (Arcadia_Natural32Value)Arcadia_Integer32Value_Maximum ? -1 : 0)) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Integer32Value)lo;
+  return Arcadia_BooleanValue_True;
+}
+
+void
+Arcadia_safeMultiplyFullInteger64Value
+  (
+    Arcadia_Integer64Value multiplier,
+    Arcadia_Integer64Value multiplicand,
+    Arcadia_Integer64Value* productHigh,
+    Arcadia_Natural64Value* productLow
+  )
+{
+  Arcadia_Natural64Value hi, lo;
+  Arcadia_safeMultiplyFullNatural64Value((Arcadia_Natural64Value)multiplier, (Arcadia_Natural64Value)multiplicand, &hi, &lo);
+  if (multiplier < 0) {
+    hi = (Arcadia_Natural64Value)(hi - (Arcadia_Natural64Value)multiplicand);
+  }
+  if (multiplicand < 0) {
+    hi = (Arcadia_Natural64Value)(hi - (Arcadia_Natural64Value)multiplier);
+  }
+  if (productHigh) {
+    *productHigh = (Arcadia_Integer64Value)hi;
+  }
+  if (productLow) {
+    *productLow = lo;
+  }
+}
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyInteger64Value
+  (
+    Arcadia_Integer64Value multiplier,
+    Arcadia_Integer64Value multiplicand,
+    Arcadia_Integer64Value* result
+  )
+{
+  Arcadia_Integer64Value hi;
+  Arcadia_Natural64Value lo;
+  Arcadia_safeMultiplyFullInteger64Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != (lo > (Arcadia_Natural64Value)Arcadia_Integer64Value_Maximum ? -1 : 0)) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Integer64Value)lo;
+  return Arcadia_BooleanValue_True;
+}
+
+void
+Arcadia_safeMultiplyFullNatural8Value
+  (
+    Arcadia_Natural8Value multiplier,
+    Arcadia_Natural8Value multiplicand,
+    Arcadia_Natural8Value* productHigh,
+    Arcadia_Natural8Value* productLow
+  )
+{
+  Arcadia_Natural16Value product = (Arcadia_Natural16Value)multiplier * (Arcadia_Natural16Value)multiplicand;
+  if (productHigh) {
+    *productHigh = (Arcadia_Natural8Value)(product >> 8);
+  }
+  if (productLow) {
+    *productLow = (Arcadia_Natural8Value)product;
+  }
+}
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyNatural8Value
+  (
+    Arcadia_Natural8Value multiplier,
+    Arcadia_Natural8Value multiplicand,
+    Arcadia_Natural8Value* result
+  )
+{
+  Arcadia_Natural8Value hi;
+  Arcadia_Natural8Value lo;
+  Arcadia_safeMultiplyFullNatural8Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != 0) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Natural8Value)lo;
+  return Arcadia_BooleanValue_True;
+}
+
+void
+Arcadia_safeMultiplyFullNatural16Value
+  (
     Arcadia_Natural16Value multiplier,
     Arcadia_Natural16Value multiplicand,
     Arcadia_Natural16Value* productHigh,
     Arcadia_Natural16Value* productLow
   )
 {
-  if (!productHigh | !productLow) {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-    Arcadia_Thread_jump(thread);
+  Arcadia_Natural32Value product = (Arcadia_Natural32Value)multiplier * (Arcadia_Natural32Value)multiplicand;
+  if (productHigh) {
+    *productHigh = (Arcadia_Natural16Value)(product >> 16);
   }
-  Arcadia_Natural32Value a = multiplier;
-  Arcadia_Natural32Value b = multiplicand;
-  Arcadia_Natural32Value c = a * b;
-  *productHigh = (c & 0xffff0000) >> 16;
-  *productLow = (Arcadia_Natural16Value)(c & 0x0000ffff);
-  return !(*productHigh);
+  if (productLow) {
+    *productLow = (Arcadia_Natural16Value)product;
+  }
 }
 
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
 Arcadia_BooleanValue
-Arcadia_safeMultiplyNatural32Value
+Arcadia_safeMultiplyNatural16Value
   (
-    Arcadia_Thread* thread,
+    Arcadia_Natural16Value multiplier,
+    Arcadia_Natural16Value multiplicand,
+    Arcadia_Natural16Value* result
+  )
+{
+  Arcadia_Natural16Value hi;
+  Arcadia_Natural16Value lo;
+  Arcadia_safeMultiplyFullNatural16Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != 0) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Natural16Value)lo;
+  return Arcadia_BooleanValue_True;
+}
+
+void
+Arcadia_safeMultiplyFullNatural32Value
+  (
     Arcadia_Natural32Value multiplier,
     Arcadia_Natural32Value multiplicand,
     Arcadia_Natural32Value* productHigh,
     Arcadia_Natural32Value* productLow
   )
 {
-  if (!productHigh | !productLow) {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-    Arcadia_Thread_jump(thread);
+  Arcadia_Natural64Value product = (Arcadia_Natural64Value)multiplier * (Arcadia_Natural64Value)multiplicand;
+  if (productHigh) {
+    *productHigh = (Arcadia_Natural32Value)(product >> 32);
   }
-  Arcadia_Natural64Value a = multiplier;
-  Arcadia_Natural64Value b = multiplicand;
-  Arcadia_Natural64Value c = a * b;
-  *productHigh = (c & 0xffffffff00000000) >> 32;
-  *productLow = (Arcadia_Natural32Value)(c & 0x00000000ffffffff);
-  return !(*productHigh);
+  if (productLow) {
+    *productLow = (Arcadia_Natural32Value)product;
+  }
 }
 
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-// @remarks
-// Given two w Bit unsigned numbers
-// Rewrite multiplier x and multiplicand y in terms of their upper and lower bits:
-// x = a * 2^32 + b
-// y = c * 2^32 + d
-// Consequently, their product can be rewritten as
-//   multiplier * multiplicand
-// =   [a * 2^32 * c * 2^32]
-//   + [a * 2^32 * d]
-//   + [c * 2^32 * b]
-//   + b * d
-// =   [a * c * 2^64]
-//   + [a * d + b * c] * 2^32
-//   + b * d
-// @remarks
-// From "Computer Systems: A Programmer's Perspective; Bryant and Halaron; Prentice-Hall; 2003; pp 42"
-// A binary string x of length w can be interpreted as unsigned integer B2U(x) = \sum_{i=0}^{w-1} x_i * 2^i.
-// A binary string x of length w can be interpreted as two's complement integer B2T(x) = -x_{w-1} * 2^{w-1} + \sum_{i=0}^{w-2} x_i * 2^i.
-// A binary string x of length w can be interpreted as sign magnitude integer B2S(x) = (-1)^(x_{w-1}) * (\sum_{i=0}^{w-2} x_i 2^i).
-// @remarks
-// On two's complement systems, casting from signed to unsigned and vice whilst retaining the width retains the bit pattern.
-// @remarks
-// Adapted from xmrig (https://github.com/xmrig/xmrig/blob/master/src/base/tools/cryptonote/umul128.h).
 Arcadia_BooleanValue
-Arcadia_safeMultiplyNatural64Value
+Arcadia_safeMultiplyNatural32Value
   (
-    Arcadia_Thread* thread,
+    Arcadia_Natural32Value multiplier,
+    Arcadia_Natural32Value multiplicand,
+    Arcadia_Natural32Value* result
+  )
+{
+  Arcadia_Natural32Value hi;
+  Arcadia_Natural32Value lo;
+  Arcadia_safeMultiplyFullNatural32Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != 0) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Natural32Value)lo;
+  return Arcadia_BooleanValue_True;
+}
+
+void
+Arcadia_safeMultiplyFullNatural64Value
+  (
     Arcadia_Natural64Value multiplier,
     Arcadia_Natural64Value multiplicand,
     Arcadia_Natural64Value* productHigh,
@@ -133,253 +337,60 @@ Arcadia_safeMultiplyNatural64Value
     *productLow = lo;
   }
 
-  return !hi;
 }
 
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
 Arcadia_BooleanValue
-Arcadia_safeMultiplyNatural8Value
+Arcadia_safeMultiplyNatural64Value
   (
-    Arcadia_Thread* thread,
-    Arcadia_Natural8Value multiplier,
-    Arcadia_Natural8Value multiplicand,
-    Arcadia_Natural8Value* productHigh,
-    Arcadia_Natural8Value* productLow
+    Arcadia_Natural64Value multiplier,
+    Arcadia_Natural64Value multiplicand,
+    Arcadia_Natural64Value* result
   )
 {
-  if (!productHigh | !productLow) {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-    Arcadia_Thread_jump(thread);
+  Arcadia_Natural64Value hi;
+  Arcadia_Natural64Value lo;
+  Arcadia_safeMultiplyFullNatural64Value(multiplier, multiplicand, &hi, &lo);
+  if (hi != 0) {
+    return Arcadia_BooleanValue_False;
   }
-  Arcadia_Natural16Value a = multiplier;
-  Arcadia_Natural16Value b = multiplicand;
-  Arcadia_Natural16Value c = a * b;
-  Arcadia_Natural8Value hi = (c & 0xff00) >> 8;
-  Arcadia_Natural8Value lo = (Arcadia_Natural8Value)(c & 0x00ff);
-  if (productHigh) {
-    *productHigh = hi;
-  }
-  if (productLow) {
-    *productLow = lo;
-  }
-  return !hi;
+  *result = (Arcadia_Natural64Value)lo;
+  return Arcadia_BooleanValue_True;
 }
 
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-Arcadia_BooleanValue
-Arcadia_safeMultiplySizeValue
+void
+Arcadia_safeMultiplyFullSizeValue
   (
-    Arcadia_Thread* thread,
     Arcadia_SizeValue multiplier,
     Arcadia_SizeValue multiplicand,
     Arcadia_SizeValue* productHigh,
     Arcadia_SizeValue* productLow
   )
 {
-#if Arcadia_Configuration_CompilerC_Msvc == Arcadia_Configuration_CompilerC
-  #if Arcadia_Configuration_InstructionSetArchitecture_X64 == Arcadia_Configuration_InstructionSetArchitecture
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum == Arcadia_Natural64Value_Maximum && Arcadia_SizeValue_NumberOfBits == Arcadia_Natural64Value_NumberOfBits, "environment not (yet) supported");
-    return Arcadia_safeMultiplyNatural64Value(thread, multiplier, multiplicand, (Arcadia_Natural64Value*)productHigh, (Arcadia_Natural64Value*)productLow);
-  #elif Arcadia_Configuration_InstructionSetArchitecture_X86 == Arcadia_Configuration_InstructionSetArchitecture
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum == Arcadia_Natural32Value_Maximum && Arcadia_SizeValue_NumberOfBits == Arcadia_Natural32Value_NumberOfBits, "environment not (yet) supported");
-    return Arcadia_safeMultiplyNatural32Value(thread, multiplier, multiplicand, (Arcadia_Natural32Value*)productHigh, (Arcadia_Natural32Value*)productLow);
-  #else
-    #error ("environemnt not (yet) supported");
-  #endif
-#elif Arcadia_Configuration_CompilerC_Gcc == Arcadia_Configuration_CompilerC
-  #if Arcadia_Configuration_InstructionSetArchitecture_X64 == Arcadia_Configuration_InstructionSetArchitecture
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum == Arcadia_Natural64Value_Maximum && Arcadia_SizeValue_NumberOfBits == Arcadia_Natural64Value_NumberOfBits, "environment not (yet) supported");
-    return Arcadia_safeMultiplyNatural64Value(thread, multiplier, multiplicand, (Arcadia_Natural64Value*)productHigh, (Arcadia_Natural64Value*)productLow);
-  #elif Arcadia_Configuration_InstructionSetArchitecture_X86 == Arcadia_Configuration_InstructionSetArchitecture
-    Arcadia_StaticAssert(Arcadia_SizeValue_Maximum == Arcadia_Natural32Value_Maximum && Arcadia_SizeValue_NumberOfBits == Arcadia_Natural32Value_NumberOfBits, "environment not (yet) supported");
-    return Arcadia_safeMultiplyNatural32Value(thread, multiplier, multiplicand, (Arcadia_Natural32Value*)productHigh, (Arcadia_Natural32Value*)productLow);
-  #else
-    #error("environemnt not (yet) supported");
-  #endif
-#else
-  #error ("environemnt not (yet) supported");
-#endif
-}
-
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger16Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Integer16Value multiplier,
-    Arcadia_Integer16Value multiplicand,
-    Arcadia_Integer16Value* upperProduct,
-    Arcadia_Integer16Value* lowerProduct
-  )
-{
-  Arcadia_Integer16Value product = ((Arcadia_Integer16Value)multiplier) * ((Arcadia_Integer16Value)multiplicand);
-  Arcadia_Integer16Value hi = (Arcadia_Integer16Value)((product & 0xffff0000) >> 16);
-  Arcadia_Integer16Value lo = (Arcadia_Integer16Value)((product & 0x0000ffff) >> 0);
-  if (upperProduct) {
-    *upperProduct = hi;
+  Arcadia_Natural64Value hi, lo;
+  Arcadia_safeMultiplyFullNatural64Value(multiplier, multiplicand, &hi, &lo);
+  if (productHigh) {
+    *productHigh = (Arcadia_SizeValue)(Arcadia_SizeValue_NumberOfBits == 64 ? hi : lo >> 32);
   }
-  if (lowerProduct) {
-    *lowerProduct = lo;
-  }
-  if ((lo < 0 && hi != -1) || (lo >= 0 && hi != 0)) {
-    return Arcadia_BooleanValue_True;
-  } else {
-    return Arcadia_BooleanValue_False;
+  if (productLow) {
+    *productLow = (Arcadia_SizeValue)lo;
   }
 }
 
 Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger32Value
+Arcadia_safeMultiplySizeValue
   (
-    Arcadia_Thread* thread,
-    Arcadia_Integer32Value multiplier,
-    Arcadia_Integer32Value multiplicand,
-    Arcadia_Integer32Value* upperProduct,
-    Arcadia_Integer32Value* lowerProduct
+    Arcadia_SizeValue multiplier,
+    Arcadia_SizeValue multiplicand,
+    Arcadia_SizeValue* result
   )
 {
-  Arcadia_Integer64Value product = ((Arcadia_Integer64Value)multiplier) * ((Arcadia_Integer64Value)multiplicand);
-  Arcadia_Integer32Value hi = (Arcadia_Integer32Value)((product & 0xffffffff00000000) >> 32);
-  Arcadia_Integer32Value lo = (Arcadia_Integer32Value)((product & 0x00000000ffffffff) >> 0);
-  if (upperProduct) {
-    *upperProduct = hi;
-  }
-  if (lowerProduct) {
-    *lowerProduct = lo;
-  }
-  if ((lo < 0 && hi != -1) || (lo >= 0 && hi != 0)) {
-    return Arcadia_BooleanValue_True;
-  } else {
+  Arcadia_SizeValue hi;
+  Arcadia_SizeValue lo;
+  Arcadia_safeMultiplyFullSizeValue(multiplier, multiplicand, &hi, &lo);
+  if (hi != 0) {
     return Arcadia_BooleanValue_False;
   }
+  *result = (Arcadia_SizeValue)lo;
+  return Arcadia_BooleanValue_True;
 }
 
-#if Arcadia_Configuration_CompilerC_Msvc == Arcadia_Configuration_CompilerC && \
-    Arcadia_Configuration_InstructionSetArchitecture_X64 == Arcadia_Configuration_InstructionSetArchitecture
-
-#include <intrin.h>
-
-// product of 64 bit two's complement integers
-static inline Arcadia_Integer64Value
-__imul128
-  (
-    Arcadia_Integer64Value multiplier,
-    Arcadia_Integer64Value multiplicand,
-    Arcadia_Integer64Value* upperProduct
-  )
-{ return _mul128(multiplier, multiplicand, upperProduct); }
-
-#elif (Arcadia_Configuration_CompilerC_Msvc == Arcadia_Configuration_CompilerC && \
-       Arcadia_Configuration_InstructionSetArchitecture_X86 == Arcadia_Configuration_InstructionSetArchitecture)
-
-static inline Arcadia_Integer64Value
-__imul128
-  (
-    Arcadia_Integer64Value multiplier,
-    Arcadia_Integer64Value multiplicand,
-    Arcadia_Integer64Value* upperProduct
-  )
-{
-#define N64(e) ((Arcadia_Natural64Value)(e))
-#define I64(e) ((Arcadia_Integer64Value)(e))
-
-  static const Arcadia_Natural64Value mask = 0xffffffff;
-  Arcadia_Integer64Value u = multiplier, v = multiplicand;
-  Arcadia_Integer64Value u_hi = u >> 32,
-                         v_hi = v >> 32;
-  Arcadia_Natural64Value u_lo = N64(u) & mask,
-                         v_lo = N64(v) & mask;
-
-  Arcadia_Natural64Value const t1 = u_lo * v_lo;
-  Arcadia_Natural64Value const w3 = t1 & mask;
-  Arcadia_Natural64Value const k1 = t1 >> 32;
-
-  Arcadia_Natural64Value const t2 = N64(u_hi) * v_lo + k1;
-  Arcadia_Natural64Value const w2 = t2 & mask;
-  Arcadia_Natural64Value const w1 = N64(I64(t2) >> 32);
-
-  Arcadia_Natural64Value const t3 = u_lo * N64(v_hi) + w2;
-  Arcadia_Natural64Value const k2 = N64(I64(t3) >> 32);
-
-  Arcadia_Integer64Value const hi = I64(N64(u_hi * v_hi) + w1 + k2);
-  Arcadia_Integer64Value const lo = I64((t3 << 32) + w3);
-  *upperProduct = hi;
-
-  return lo;
-#undef I64
-#undef N64
-}
-
-#elif Arcadia_Configuration_CompilerC_Gcc == Arcadia_Configuration_CompilerC || \
-      Arcadia_Configuration_CompilerC_Clang == Arcadia_Configuration_CompilerC
-
-static inline Arcadia_Integer64Value
-__imul128
-  (
-    Arcadia_Integer64Value multiplier,
-    Arcadia_Integer64Value multiplicand,
-    Arcadia_Integer64Value* upperProduct
-  )
-{
-  __int128 product = ((__int128)multiplier) * ((__int128)multiplicand);
-  *upperProduct = (Arcadia_Integer64Value)(product >> 64);
-  return (Arcadia_Integer64Value)product;
-}
-
-#else
-  #error("environment not (yet) supported")
-#endif
-
-Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger64Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Integer64Value multiplier,
-    Arcadia_Integer64Value multiplicand,
-    Arcadia_Integer64Value* upperProduct,
-    Arcadia_Integer64Value* lowerProduct
-  )
-{
-  Arcadia_Integer64Value hi, lo;
-  lo = __imul128(multiplier, multiplicand, &hi);
-  if (upperProduct) {
-    *upperProduct = hi;
-  }
-  if (lowerProduct) {
-    *lowerProduct = lo;
-  }
-  if ((lo < 0 && hi != -1) || (lo >= 0 && hi != 0)) {
-    return Arcadia_BooleanValue_True;
-  } else {
-    return Arcadia_BooleanValue_False;
-  }
-}
-
-Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger8Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Integer8Value multiplier,
-    Arcadia_Integer8Value multiplicand,
-    Arcadia_Integer8Value* upperProduct,
-    Arcadia_Integer8Value* lowerProduct
-  )
-{
-  Arcadia_Integer16Value product = ((Arcadia_Integer16Value)multiplier) * ((Arcadia_Integer16Value)multiplicand);
-  Arcadia_Integer8Value hi = (Arcadia_Integer8Value)((product & 0xff00) >> 8);
-  Arcadia_Integer8Value lo = (Arcadia_Integer8Value)((product & 0x00ff) >> 0);
-  if (upperProduct) {
-    *upperProduct = hi;
-  }
-  if (lowerProduct) {
-    *lowerProduct = lo;
-  }
-  if ((lo < 0 && hi != -1) || (lo >= 0 && hi != 0)) {
-    return Arcadia_BooleanValue_True;
-  } else {
-    return Arcadia_BooleanValue_False;
-  }
-}

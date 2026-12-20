@@ -169,6 +169,7 @@ if (NOT TARGET ${this})
 
   OnSourceFile(${this} Arcadia/Ring1/safeAdd.c)
   OnHeaderFile(${this} Arcadia/Ring1/safeAdd.h)
+  OnHeaderFile(${this} Arcadia/Ring1/safeSubtract.h)
   OnSourceFile(${this} Arcadia/Ring1/safeMultiply.c)
   OnHeaderFile(${this} Arcadia/Ring1/safeMultiply.h)
 

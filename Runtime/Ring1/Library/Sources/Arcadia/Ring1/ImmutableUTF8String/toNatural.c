@@ -90,13 +90,11 @@ _toNatural64Internal
     }
     // Multiply v by 10 raised to the power equal to the number of digits accumulated in w, then add w to v.
     // Both operations might overflow.
-    Arcadia_Natural64Value hi;
-    if (!Arcadia_safeMultiplyNatural64Value(thread, v, powersOfTen[i], &hi, &v)) {
+    if (!Arcadia_safeMultiplyNatural64Value(v, powersOfTen[i], &v)) {
       Arcadia_Thread_setStatus(thread, Arcadia_Status_ConversionFailed);
       Arcadia_Thread_jump(thread);
     }
-    Arcadia_safeAddFullNatural64Value(thread, v, w, &hi, &v);
-    if (hi) {
+    if (!Arcadia_safeAddNatural64Value(v, w, &v)) {
       Arcadia_Thread_setStatus(thread, Arcadia_Status_ConversionFailed);
       Arcadia_Thread_jump(thread);
     }

@@ -1038,11 +1038,8 @@ Arcadia_Media_PixelBuffer_getLineStride
   )
 {
   Arcadia_Integer32Value rowBytes;
-  // Unlike safeAddInteger32Value, this multiply API returns true on overflow.
-  if (Arcadia_safeMultiplyInteger32Value(thread,
-                                        Arcadia_Media_PixelBuffer_getNumberOfColumns(thread, self),
-                                        Arcadia_Media_PixelBuffer_getBytesPerPixel(thread, self),
-                                        NULL, &rowBytes)) {
+  if (!Arcadia_safeMultiplyInteger32Value(Arcadia_Media_PixelBuffer_getNumberOfColumns(thread, self),
+                                        Arcadia_Media_PixelBuffer_getBytesPerPixel(thread, self), &rowBytes)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }

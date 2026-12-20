@@ -80,9 +80,9 @@ Arcadia_Visuals_Linux_Icon_constructImpl
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Natural32Value dummy, numberOfPixels, numberOfBytes;
-  if (!Arcadia_safeMultiplyNatural32Value(thread, (Arcadia_Natural32Value)Arcadia_Media_PixelBuffer_getWidth(thread, pixelBuffer),
-                                                  (Arcadia_Natural32Value)Arcadia_Media_PixelBuffer_getHeight(thread, pixelBuffer), &dummy, &numberOfPixels)) {
+  Arcadia_Natural32Value numberOfPixels, numberOfBytes;
+  if (!Arcadia_safeMultiplyNatural32Value((Arcadia_Natural32Value)Arcadia_Media_PixelBuffer_getWidth(thread, pixelBuffer),
+                                                  (Arcadia_Natural32Value)Arcadia_Media_PixelBuffer_getHeight(thread, pixelBuffer), &numberOfPixels)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
@@ -90,7 +90,7 @@ Arcadia_Visuals_Linux_Icon_constructImpl
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
-  if (!Arcadia_safeMultiplyNatural32Value(thread, numberOfPixels + 2, sizeof(unsigned long), &dummy, &numberOfBytes)) {
+  if (!Arcadia_safeMultiplyNatural32Value(numberOfPixels + 2, sizeof(unsigned long), &numberOfBytes)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }

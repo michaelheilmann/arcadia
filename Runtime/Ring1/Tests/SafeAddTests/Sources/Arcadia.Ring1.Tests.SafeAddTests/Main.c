@@ -294,6 +294,208 @@ runNatural8
   return Arcadia_Tests_safeExecute(&safeAddNatural8Tests) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static void
+checkedArithmeticTests
+  (
+    Arcadia_Thread* thread
+  )
+{
+  {
+    Arcadia_Integer8Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger8Value(Arcadia_Integer8Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger8Value(Arcadia_Integer8Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer8Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger8Value(Arcadia_Integer8Value_Maximum, Arcadia_Integer8Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger8Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger8Value(Arcadia_Integer8Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger8Value(Arcadia_Integer8Value_Minimum, Arcadia_Integer8Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger8Value(-1, Arcadia_Integer8Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer8Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger8Value(Arcadia_Integer8Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer8Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger8Value(Arcadia_Integer8Value_Minimum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer8Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger8Value(Arcadia_Integer8Value_Minimum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer8Value_Minimum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger8Value(Arcadia_Integer8Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer8Value_Maximum - 1);
+  }
+  {
+    Arcadia_Integer16Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger16Value(Arcadia_Integer16Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger16Value(Arcadia_Integer16Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer16Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger16Value(Arcadia_Integer16Value_Maximum, Arcadia_Integer16Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger16Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger16Value(Arcadia_Integer16Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger16Value(Arcadia_Integer16Value_Minimum, Arcadia_Integer16Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger16Value(-1, Arcadia_Integer16Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer16Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger16Value(Arcadia_Integer16Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer16Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger16Value(Arcadia_Integer16Value_Minimum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer16Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger16Value(Arcadia_Integer16Value_Minimum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer16Value_Minimum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger16Value(Arcadia_Integer16Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer16Value_Maximum - 1);
+  }
+  {
+    Arcadia_Integer32Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger32Value(Arcadia_Integer32Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger32Value(Arcadia_Integer32Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer32Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger32Value(Arcadia_Integer32Value_Maximum, Arcadia_Integer32Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger32Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger32Value(Arcadia_Integer32Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger32Value(Arcadia_Integer32Value_Minimum, Arcadia_Integer32Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger32Value(-1, Arcadia_Integer32Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer32Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger32Value(Arcadia_Integer32Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer32Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger32Value(Arcadia_Integer32Value_Minimum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer32Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger32Value(Arcadia_Integer32Value_Minimum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer32Value_Minimum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger32Value(Arcadia_Integer32Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer32Value_Maximum - 1);
+  }
+  {
+    Arcadia_Integer64Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger64Value(Arcadia_Integer64Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger64Value(Arcadia_Integer64Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer64Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger64Value(Arcadia_Integer64Value_Maximum, Arcadia_Integer64Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger64Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractInteger64Value(Arcadia_Integer64Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger64Value(Arcadia_Integer64Value_Minimum, Arcadia_Integer64Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractInteger64Value(-1, Arcadia_Integer64Value_Minimum, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer64Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger64Value(Arcadia_Integer64Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer64Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddInteger64Value(Arcadia_Integer64Value_Minimum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer64Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger64Value(Arcadia_Integer64Value_Minimum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer64Value_Minimum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddInteger64Value(Arcadia_Integer64Value_Maximum, -1, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Integer64Value_Maximum - 1);
+  }
+  {
+    Arcadia_Natural8Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractNatural8Value(Arcadia_Natural8Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural8Value(Arcadia_Natural8Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural8Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural8Value(Arcadia_Natural8Value_Maximum, Arcadia_Natural8Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural8Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddNatural8Value(Arcadia_Natural8Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural8Value(Arcadia_Natural8Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural8Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural8Value(0, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+  }
+  {
+    Arcadia_Natural16Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractNatural16Value(Arcadia_Natural16Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural16Value(Arcadia_Natural16Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural16Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural16Value(Arcadia_Natural16Value_Maximum, Arcadia_Natural16Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural16Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddNatural16Value(Arcadia_Natural16Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural16Value(Arcadia_Natural16Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural16Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural16Value(0, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+  }
+  {
+    Arcadia_Natural32Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractNatural32Value(Arcadia_Natural32Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural32Value(Arcadia_Natural32Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural32Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural32Value(Arcadia_Natural32Value_Maximum, Arcadia_Natural32Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural32Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddNatural32Value(Arcadia_Natural32Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural32Value(Arcadia_Natural32Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural32Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural32Value(0, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+  }
+  {
+    Arcadia_Natural64Value result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractNatural64Value(Arcadia_Natural64Value_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural64Value(Arcadia_Natural64Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural64Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural64Value(Arcadia_Natural64Value_Maximum, Arcadia_Natural64Value_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractNatural64Value(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddNatural64Value(Arcadia_Natural64Value_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural64Value(Arcadia_Natural64Value_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_Natural64Value_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddNatural64Value(0, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+  }
+  {
+    Arcadia_SizeValue result = 42;
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeSubtractSizeValue(Arcadia_SizeValue_Minimum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 42);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractSizeValue(Arcadia_SizeValue_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_SizeValue_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractSizeValue(Arcadia_SizeValue_Maximum, Arcadia_SizeValue_Maximum, &result));
+    Arcadia_Tests_assertTrue(thread, result == 0);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeSubtractSizeValue(1, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, !Arcadia_safeAddSizeValue(Arcadia_SizeValue_Maximum, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddSizeValue(Arcadia_SizeValue_Maximum, 0, &result));
+    Arcadia_Tests_assertTrue(thread, result == Arcadia_SizeValue_Maximum);
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeAddSizeValue(0, 1, &result));
+    Arcadia_Tests_assertTrue(thread, result == 1);
+  }
+}
+
+static int
+runCheckedArithmetic
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&checkedArithmeticTests) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
+
 int
 main
   (
@@ -302,6 +504,7 @@ main
   )
 {
   static const Arcadia_Testing_Case cases[] = {
+    { "CheckedArithmetic", &runCheckedArithmetic },
     { "Natural16", &runNatural16 },
     { "Natural32", &runNatural32 },
     { "Natural64", &runNatural64 },

@@ -101,9 +101,9 @@ mulShift64
 {
   // m is maximum 55 bits
   uint64_t high1, low1;
-  Arcadia_safeMultiplyNatural64Value(thread, m, mul[1], &high1, &low1);
+  Arcadia_safeMultiplyFullNatural64Value(m, mul[1], &high1, &low1);
   uint64_t high0;
-  Arcadia_safeMultiplyNatural64Value(thread, m, mul[0], &high0, NULL);
+  Arcadia_safeMultiplyFullNatural64Value(m, mul[0], &high0, NULL);
   const uint64_t sum = high0 + low1;
   if (sum < high0) {
     ++high1; // overflow into high1
@@ -148,7 +148,7 @@ div5
   )
 {
   Arcadia_Natural64Value hi;
-  Arcadia_safeMultiplyNatural64Value(thread, x, 0xCCCCCCCCCCCCCCCDu, &hi, NULL);
+  Arcadia_safeMultiplyFullNatural64Value(x, 0xCCCCCCCCCCCCCCCDu, &hi, NULL);
   return hi >> 2;
 }
 
@@ -172,7 +172,7 @@ div10
   )
 {
   Arcadia_Natural64Value hi;
-  Arcadia_safeMultiplyNatural64Value(thread, x, 0xCCCCCCCCCCCCCCCDu, &hi, NULL);
+  Arcadia_safeMultiplyFullNatural64Value(x, 0xCCCCCCCCCCCCCCCDu, &hi, NULL);
   return hi >> 3;
 }
 
@@ -196,7 +196,7 @@ div100
   )
 {
   Arcadia_Natural64Value hi;
-  Arcadia_safeMultiplyNatural64Value(thread, x >> 2, 0x28F5C28F5C28F5C3u, &hi, NULL);
+  Arcadia_safeMultiplyFullNatural64Value(x >> 2, 0x28F5C28F5C28F5C3u, &hi, NULL);
   return hi >> 2;
 }
 
@@ -220,7 +220,7 @@ div1e8
   )
 {
   Arcadia_Natural64Value hi;
-  Arcadia_safeMultiplyNatural64Value(thread, x, 0xABCC77118461CEFDu, &hi, NULL);
+  Arcadia_safeMultiplyFullNatural64Value(x, 0xABCC77118461CEFDu, &hi, NULL);
   return hi >> 26;
 }
 
@@ -244,7 +244,7 @@ div1e9
   )
 {
   Arcadia_Natural64Value hi;
-  Arcadia_safeMultiplyNatural64Value(thread, x >> 9, 0x44B82FA09B5A53u, &hi, NULL);
+  Arcadia_safeMultiplyFullNatural64Value(x >> 9, 0x44B82FA09B5A53u, &hi, NULL);
   return hi >> 11;
 }
 
