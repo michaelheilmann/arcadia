@@ -15,34 +15,35 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Arcadia/Ring1/Concurrency/Mutex.h"
+#include <stdnoreturn.h>
+#include <stdlib.h>
 
-#include "Arcadia/Ring1/Concurrency/CompareAndSwap.h"
-#include <malloc.h>
+static noreturn void
+unreachable
+  (
+    void
+  )
+{
+  abort();
+}
 
-#if Arcadia_Configuration_OperatingSystem_Linux == Arcadia_Configuration_OperatingSystem  || \
-    Arcadia_Configuration_OperatingSystem_Cygwin == Arcadia_Configuration_OperatingSystem || \
-    Arcadia_Configuration_OperatingSystem_Macos == Arcadia_Configuration_OperatingSystem
-  #include <pthread.h>
-#elif Arcadia_Configuration_OperatingSystem_Windows == Arcadia_Configuration_OperatingSystem
-  #define WIN32_LEAN_AND_MEAN
-  #include <Windows.h>
-#else
-  #error("environment not (yet) supported")
-#endif
-
-typedef struct Impl Impl;
-
-struct Impl {
-#if Arcadia_Configuration_OperatingSystem_Linux == Arcadia_Configuration_OperatingSystem  || \
-    Arcadia_Configuration_OperatingSystem_Cygwin == Arcadia_Configuration_OperatingSystem || \
-    Arcadia_Configuration_OperatingSystem_Macos == Arcadia_Configuration_OperatingSystem
-  pthread_mutex_t mutex;
-#elif Arcadia_Configuration_OperatingSystem_Windows == Arcadia_Configuration_OperatingSystem
-  HANDLE mutex;
-#else
-  #error("environment not (yet) supported")
-#endif
-};
+static Arcadia_Concurrency_Mutex_Result
+mapStatus
+  (
+    Arcadia_ARMS_Status status
+  )
+{
+  switch (status) {
+    case Arcadia_ARMS_Status_Success:
+      return Arcadia_Concurrency_Mutex_Result_Success;
+    case Arcadia_ARMS_Status_ArgumentValueInvalid:
+      return Arcadia_Concurrency_Mutex_Result_ArgumentInvalid;
+    case Arcadia_ARMS_Status_AllocationFailed:
+      return Arcadia_Concurrency_Mutex_Result_AllocationFailed;
+    default:
+      return Arcadia_Concurrency_Mutex_Result_EnvironmentFailed;
+  }
+}
 
 Arcadia_Concurrency_Mutex_Result
 Arcadia_Concurrency_Mutex_initialize
@@ -53,50 +54,13 @@ Arcadia_Concurrency_Mutex_initialize
   if (!mutex) {
     return Arcadia_Concurrency_Mutex_Result_ArgumentInvalid;
   }
-  Impl* pimpl = malloc(sizeof(Impl));
-  if (!pimpl) {
-    return Arcadia_Concurrency_Mutex_Result_AllocationFailed;
-  }
-#if Arcadia_Configuration_OperatingSystem_Linux == Arcadia_Configuration_OperatingSystem  || \
-    Arcadia_Configuration_OperatingSystem_Cygwin == Arcadia_Configuration_OperatingSystem || \
-    Arcadia_Configuration_OperatingSystem_Macos == Arcadia_Configuration_OperatingSystem
-  pthread_mutexattr_t attr;
-  pthread_mutexattr_init(&attr);
-  pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
-  int result = pthread_mutex_init(&pimpl->mutex, &attr);
-  pthread_mutexattr_destroy(&attr);
-  if (result) {
-    free(pimpl);
-    pimpl = NULL;
-    return Arcadia_Concurrency_Mutex_Result_EnvironmentFailed;
-  }
-#elif Arcadia_Configuration_OperatingSystem_Windows == Arcadia_Configuration_OperatingSystem
-  pimpl->mutex = CreateMutex(NULL, FALSE, NULL);
-  if (!pimpl->mutex) {
-    free(pimpl);
-    pimpl = NULL;
-    return Arcadia_Concurrency_Mutex_Result_EnvironmentFailed;
-  }
-#else
-  #error("operating system not (yet) supported")
-#endif
-  Impl* oldValue = Arcadia_Memory_compareAndSwap(&mutex->pimpl, NULL, pimpl);
-  if (oldValue) {
-  #if Arcadia_Configuration_OperatingSystem_Linux == Arcadia_Configuration_OperatingSystem  || \
-      Arcadia_Configuration_OperatingSystem_Cygwin == Arcadia_Configuration_OperatingSystem || \
-      Arcadia_Configuration_OperatingSystem_Macos == Arcadia_Configuration_OperatingSystem
-    pthread_mutex_destroy(&pimpl->mutex);
-  #elif Arcadia_Configuration_OperatingSystem_Windows == Arcadia_Configuration_OperatingSystem
-    CloseHandle(pimpl->mutex);
-    pimpl->mutex = NULL;
-  #else
-    #error("operating system not (yet) supported")
-  #endif
-    free(pimpl);
-    pimpl = NULL;
+  if (mutex->pimpl) {
     return Arcadia_Concurrency_Mutex_Result_Initialized;
   }
-  return Arcadia_Concurrency_Mutex_Result_Success;
+  Arcadia_ARMS_Mutex impl = { mutex->pimpl };
+  Arcadia_ARMS_Status status = Arcadia_ARMS_Mutex_initialize(&impl);
+  mutex->pimpl = impl.pimpl;
+  return mapStatus(status);
 }
 
 Arcadia_Concurrency_Mutex_Result
@@ -108,22 +72,13 @@ Arcadia_Concurrency_Mutex_uninitialize
   if (!mutex) {
     return Arcadia_Concurrency_Mutex_Result_ArgumentInvalid;
   }
-  Impl* pimpl = Arcadia_Memory_compareAndSwap(&mutex->pimpl, mutex->pimpl, NULL);
-  if (pimpl) {
-  #if Arcadia_Configuration_OperatingSystem_Linux == Arcadia_Configuration_OperatingSystem  || \
-      Arcadia_Configuration_OperatingSystem_Cygwin == Arcadia_Configuration_OperatingSystem || \
-      Arcadia_Configuration_OperatingSystem_Macos == Arcadia_Configuration_OperatingSystem
-    pthread_mutex_destroy(&pimpl->mutex);
-  #elif Arcadia_Configuration_OperatingSystem_Windows == Arcadia_Configuration_OperatingSystem
-    CloseHandle(pimpl->mutex);
-    pimpl->mutex = NULL;
-  #else
-    #error("operating system not (yet) supported")
-  #endif
-    free(pimpl);
-    pimpl = NULL;
+  if (!mutex->pimpl) {
+    return Arcadia_Concurrency_Mutex_Result_Success;
   }
-  return Arcadia_Concurrency_Mutex_Result_Success;
+  Arcadia_ARMS_Mutex impl = { mutex->pimpl };
+  Arcadia_ARMS_Status status = Arcadia_ARMS_Mutex_uninitialize(&impl);
+  mutex->pimpl = impl.pimpl;
+  return mapStatus(status);
 }
 
 Arcadia_Concurrency_Mutex_Result
@@ -135,7 +90,15 @@ Arcadia_Concurrency_Mutex_lock
   if (!mutex) {
     return Arcadia_Concurrency_Mutex_Result_ArgumentInvalid;
   }
-  return Arcadia_Concurrency_Mutex_Result_Success;
+  Arcadia_ARMS_Mutex impl = { mutex->pimpl };
+  Arcadia_ARMS_Status status = Arcadia_ARMS_Mutex_lock(&impl);
+  if (status == Arcadia_ARMS_Status_MutexAbandoned) {
+    Arcadia_ARMS_Status releaseStatus = Arcadia_ARMS_Mutex_unlock(&impl);
+    if (releaseStatus != Arcadia_ARMS_Status_Success) {
+      unreachable();
+    }
+  }
+  return mapStatus(status);
 }
 
 Arcadia_Concurrency_Mutex_Result
@@ -147,5 +110,7 @@ Arcadia_Concurrency_Mutex_unlock
   if (!mutex) {
     return Arcadia_Concurrency_Mutex_Result_ArgumentInvalid;
   }
-  return Arcadia_Concurrency_Mutex_Result_Success;
+  Arcadia_ARMS_Mutex impl = { mutex->pimpl };
+  Arcadia_ARMS_Status status = Arcadia_ARMS_Mutex_unlock(&impl);
+  return mapStatus(status);
 }

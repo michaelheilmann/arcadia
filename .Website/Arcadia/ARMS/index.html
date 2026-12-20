@@ -48,9 +48,7 @@
 
   <link rel='stylesheet' href='https://michaelheilmann.com/assets/cxx-doc.css?v=5'>
   <link rel='canonical' href='https://michaelheilmann.com/Arcadia/ARMS/'>
-  <title>Michael Heilmann's Arcadia Automatic Resource Management System Mark (Arcadia ARMS)</title>
-  <style>
-  </style>
+  <title>Michael Heilmann's Arcadia Automatic Resource Management System (Arcadia ARMS)</title>
 
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
@@ -76,74 +74,106 @@
   <h1>Michael Heilmann's Arcadia Automatic Resource Management System (Arcadia ARMS)</h1>
   <p>
   This is the documentation for Michael Heilmann's Arcadia Automatic Resource Management System (Arcadia ARMS),
-  henceforth Arcadia ARMS. Arcadia ARMS is a precise stop the world garbage collector to be used for programs
-  written in C. Arcadia ARMS is available at <a href="https://michaelheilmann.com/Arcadia/ARMS">michaelheilmann.com/Arcadia/ARMS</a>.
+  henceforth Arcadia ARMS. Arcadia ARMS provides precise stop-the-world garbage collection, unmanaged memory management and native synchronization primitives for programs written in C. Arcadia ARMS is available at <a href="https://michaelheilmann.com/Arcadia/ARMS">michaelheilmann.com/Arcadia/ARMS</a>.
   </p>
 
-  <h2>Files</h2>
-<p>
-You can find the sources of Arcadia ARMS in my GitHub repository <a href="https://github.com/michaelheilmann/arcadia">https://github.com/michaelheilmann/arcadia</a>.
-The subdirectory of Arcadia ARMS in the repository is here <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS">https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS</a>.</p>
+  <h2>Introduction</h2>
+  <p>Include <code>Arcadia/ARMS/Include.h</code> and check the explicit status returns of fallible operations. The mutex interface does not require garbage collector startup. The following example acquires and releases a collector handle.</p>
+  <pre><code>Arcadia_ARMS_Status status = Arcadia_ARMS_startup();
+if (status != Arcadia_ARMS_Status_Success) {
+  return status;
+}
+/* Use the collector; release all managed resources before final shutdown. */
+return Arcadia_ARMS_shutdown();</code></pre>
+  <h3>Files and builds</h3>
+<p>The <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS">ARMS module</a> contains the <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Library">library</a>, <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Tests">tests</a>, and <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Documentation">documentation sources</a>.</p>
+<p>See the repository <a href="https://github.com/michaelheilmann/arcadia/blob/main/README.md">README</a> for build instructions. Windows MSVC and Linux GCC are exercised by the repository's CI workflows.</p>
 
-<ul>
-  <li>The (sources of the) library resides in the directory
-  <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Sources">https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Sources</a>
-  </li>
-  <li>The (sources of) demos reside in the directory
-  <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Demos">https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Demos</a>
-  </li>
-  <li>The (sources of this very documentation you are reading) documentation reside in the directory
-  <a href="https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Documentation">https://github.com/michaelheilmann/arcadia/tree/main/Runtime/ARMS/Documentation</a>
-  </li>
-</ul>
-
-<p>
-Arcadia ARMS supports various platforms (including but not restricted to Windows, Linux, and many more), however, we currently only officially support Windows.
-Find instructions on how to build, test, and use Arcadia ARMS under various systems,
-please refer to <a href="https://github.com/michaelheilmann/arcadia/tree/main/README.md">README.md</a> in the root folder of the repository.
-</p>
-
-    <h2>How a Arcadia ARMS works</h2>
+  <h2>Concepts and Terms</h2>
+    <h3>Managed objects and reachability</h3>
   <p>
   Arcadia ARMS allows for the creation of objects and maintains a set of these created objects called the <em>universe</em> \(U\).
   When an object \(x\) is created, a type \(a\) is associated with that object.
   That type \(a\) provides means to Arcadia ARMS to determine the objects reachable from that object \(x\) and to properly destroy the object \(x\).
   To determine which objects are to be retained and are to be destroyed, Arcadia ARMS starts from a subset of the universe called the <em>root set</em> \(R \subseteq U\) and visits all objects transitively reachable from \(R\).
   The reachable objects are called <em>live objects</em> \(L \subseteq U\).
-  All other objects are called <em>dead objects</em> \(D\). \(L\) and \(D\) are disjoint and partition the universe in such that \(U = L \cup D\)
+  All other objects are called <em>dead objects</em> \(D\). \(L\) and \(D\) are disjoint and partition the universe such that \(U = L \cup D\)
   (also note that \(R \subseteq L\) and \(R \cap D = \emptyset\)).
   Arcadia ARMS removes all dead objects \(D\) from the universe \(U\) such that \(U@new = U@old - D\) and destroys them.
   </p>
+<h3>Synchronization and ownership</h3>
+<p>A recursive mutex grants exclusive ownership to one thread at a time. The owner can acquire it repeatedly and must release each acquisition. Other threads cannot enter until the final release. This is separate from the collector's object locks, which retain managed objects as roots and do not provide mutual exclusion. The existence of a mutex interface does not make the collector's global state thread-safe; callers must serialize access to that state.</p>
 
-  <h2>Starting up and shutting down</h2>
-<p>To use the services of Arcadia ARMS, a user must acquire an handle to Arcadia ARMS. The user acquires a handle by a succesfull call to <code>Arcadia_ARMS_Status Arcadia_ARMS_startup()</code>.
-This function returns <code>Arcadia_ARMS_Status_Success</code> to indicate success and returns status code different from <code>Arcadia_ARMS_Status_Success</code> on failure.
-The following table lists the possible values returned in case of failure</p>
-<table>
-  <tr><td>Value                                    </td><td>Description               </td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed      </td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_OperationInvalid</code></td><td>there are too many handles</td></tr>
+  <h3 id="operation-contracts">Operation contracts</h3>
+<p>Arcadia ARMS uses explicit status values to describe operation results. Each operation has documented preconditions and a result contract. The caller is responsible for satisfying the preconditions.</p>
+<dl class="definition-list">
+  <dt>Fallible operation</dt>
+  <dd>Even when its preconditions are satisfied, the operation may return a documented failure status. The caller must handle that result.</dd>
+  <dt>Conditionally infallible operation</dt>
+  <dd>If all documented preconditions are satisfied, the operation shall succeed. A caller that has established these preconditions may rely on success without a separate recovery path.</dd>
+  <dt>Invariant violation</dt>
+  <dd>An unexpected implementation failure of a conditionally infallible operation is not a recoverable operation result. Native results must be checked; the implementation must not silently continue as if cleanup succeeded. Mutex cleanup calls a non-returning internal failure handler on such unexpected native failures in both debug and release builds. The handler terminates the process; it is not an optimizer assumption or a debug-only assertion.</dd>
+</dl>
+<p>Explicit argument or state diagnostics do not weaken a conditional guarantee. They diagnose detectable precondition violations; not every violation can be detected. In particular, callers must establish exclusive access before destroying synchronization resources.</p>
+
+  <h2>Module Interface</h2>
+  <h3 id="status-codes">Status codes</h3>
+<p>Functions returning <code>Arcadia_ARMS_Status</code> report results explicitly, without jumps. Check the operation-specific contract rather than assuming every nonzero result leaves state unchanged.</p>
+<table class="data-table">
+  <thead><tr><th scope="col">Status suffix</th><th scope="col">Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>Success</code></td><td>Operation completed.</td></tr>
+    <tr><td><code>ArgumentValueInvalid</code></td><td>Invalid argument.</td></tr>
+    <tr><td><code>AllocationFailed</code></td><td>Allocation failed.</td></tr>
+    <tr><td><code>TypeExists</code></td><td>The type is already registered.</td></tr>
+    <tr><td><code>TypeNotExists</code></td><td>The requested type is not registered.</td></tr>
+    <tr><td><code>OperationInvalid</code></td><td>Operation not valid in the current state.</td></tr>
+    <tr><td><code>EnvironmentFailed</code></td><td>Native environment failure.</td></tr>
+    <tr><td><code>MutexAbandoned</code></td><td>Mutex ownership acquired on Windows after previous owner termination; protected data may be inconsistent.</td></tr>
+  </tbody>
 </table>
-<p>A user may acquire more than one handle.</p>
-<p>
-If the user no longer requires the services of Arcadia ARMS, a user must relinquish the acquired handles.
-The user relinquishes a handle by a successful call to <code>Arcadia_ARMS_Status Arms_shutdown()</code>.
-This function returns <code>Arcadia_ARMS_Status_Success</code> to indicate success and returns status code different from <code>Arcadia_ARMS_Status_Success</code> on failure.
-The following table lists the possible values returned in case of failure</p>
-<table>
-  <tr><td>Value                                    </td><td>Description               </td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_OperationInvalid</code></td><td>if there are objects in \(U\). This is usually the result of illicit usage of Arcadia ARMS.</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_OperationInvalid</code></td><td>if the last handle was already relinquished. This is usually the result of illicit usage of Arcadia ARMS</td></tr>
+<h3 id="recursive-mutex">Recursive mutexes</h3>
+<p><code>Arcadia_ARMS_Mutex</code> provides thread synchronization, unlike garbage-collector object locks, which retain managed objects. Initialize storage to zero before first use. Do not copy or move an initialized mutex. Initialization and destruction must be externally serialized; destruction requires no owners, waiters or concurrent calls. The mutex is independent of ARMS startup and shutdown.</p>
+<p><code>Arcadia_ARMS_Mutex_initialize</code> creates an unlocked mutex. <code>Arcadia_ARMS_Mutex_lock</code> blocks until ownership is available; repeated calls by the owning thread increase its recursion depth. Each successful acquisition requires one unlock by that thread. The final unlock permits another thread to acquire ownership.</p>
+<p>Initialization and acquisition are fallible operations. Release by the owner and destruction of an initialized, unlocked mutex with no concurrent users are <a href="#operation-contracts">conditionally infallible</a>. Callers satisfying those preconditions may rely on success. Unexpected native cleanup failures are invariant violations and terminate the process, including in release builds. Detectable null arguments and uninitialized state still return semantic diagnostics; destruction while owned or in use is prohibited and need not be detected.</p>
+<p>On Windows, <code>MutexAbandoned</code> also grants ownership and requires an unlock; the caller must check or repair protected state before continuing. Other unsuccessful acquisitions do not grant ownership. POSIX does not promise recovery when a thread exits holding the mutex. Unlock by a non-owner is invalid. <code>Arcadia_ARMS_Mutex_uninitialize</code> releases the native resource and clears the storage on success. Null arguments return <code>ArgumentValueInvalid</code>; invalid initialization state returns <code>OperationInvalid</code>.</p>
+<h4>Operation results</h4>
+<table class="data-table">
+  <thead><tr><th scope="col">Operation</th><th scope="col">Results under proper use</th></tr></thead>
+  <tbody>
+    <tr><td><code>Arcadia_ARMS_Mutex_initialize</code></td><td>Success, AllocationFailed, EnvironmentFailed. Failure leaves zero-initialized storage unchanged.</td></tr>
+    <tr><td><code>Arcadia_ARMS_Mutex_lock</code></td><td>Success or MutexAbandoned grants ownership. OperationInvalid may indicate a recursion limit; EnvironmentFailed indicates another native acquisition error. Neither grants another acquisition.</td></tr>
+    <tr><td><code>Arcadia_ARMS_Mutex_unlock</code></td><td>Success; releases one acquisition.</td></tr>
+    <tr><td><code>Arcadia_ARMS_Mutex_uninitialize</code></td><td>Success; clears the storage, which may then be initialized again.</td></tr>
+  </tbody>
 </table>
+<h4>Example</h4>
+<pre><code>Arcadia_ARMS_Mutex mutex = { 0 };
+Arcadia_ARMS_Status status = Arcadia_ARMS_Mutex_initialize(&amp;mutex);
+if (status != Arcadia_ARMS_Status_Success) {
+  return status;
+}
+status = Arcadia_ARMS_Mutex_lock(&amp;mutex);
+if (status == Arcadia_ARMS_Status_Success) {
+  /* Access protected state. */
+  Arcadia_ARMS_Mutex_unlock(&amp;mutex);
+} else if (status == Arcadia_ARMS_Status_MutexAbandoned) {
+  /* Protected state may be inconsistent. Do not use it. */
+  Arcadia_ARMS_Mutex_unlock(&amp;mutex);
+}
+/* No owner, waiters or concurrent users in this local example. */
+Arcadia_ARMS_Mutex_uninitialize(&amp;mutex);
+return status;</code></pre>
 
-<p><b>Warning:</b>
-Using the services of Arcadia ARMS without a handle is undefined behavior.
-</p>
+  <h3 id="startup-shutdown">Starting up and shutting down</h3>
+<p><code>Arcadia_ARMS_startup(void)</code> is fallible. Each successful call acquires one collector handle. Allocation or environment failures and reference-count overflow may prevent acquisition.</p>
+<p><code>Arcadia_ARMS_shutdown(void)</code> relinquishes one handle. It is conditionally infallible when a handle is held and, on final shutdown, no managed objects or collector locks remain. A call without a handle returns <code>Arcadia_ARMS_Status_OperationInvalid</code>. Remaining objects or locks at final shutdown constitute a fatal invariant violation.</p>
+<p>Except for independent primitives such as mutexes, collector services require a held handle. Serialize access to the collector and its startup and shutdown.</p>
 
-  <h2>Managed Memory</h2>
+  <h3 id="managed-memory">Managed memory</h3>
 
-<h3>Creating types</h3>
-<p>The user adds a type to the Arcadia ARMS by invoking <code>Arcadia_ARMS_Status Arcadia_ARMS_addType(const char* name, size_t nameLength,
+<h4>Creating types</h4>
+<p>The user adds a type to the Arcadia ARMS by invoking <code>Arcadia_ARMS_Status Arcadia_ARMS_addType(Arcadia_ARMS_Natural8 const* name, Arcadia_ARMS_Size nameLength,
 void* context, Arcadia_ARMS_TypeRemovedCallbackFunction* typeRemoved, Arcadia_ARMS_VisitCallbackFunction *visit, Arcadia_ARMS_FinalizeCallbackFunction* finalize)</code>. The first argument <code>name</code> is
 a pointer to an array of <code>nameLength</code> Bytes denoting the type name. No two types of the same name can be
 registered and this function fails with <code>Arcadia_ARMS_Status_TypeExists</code> if an attempt is made to do so. <code>visit</code>
@@ -155,10 +185,8 @@ the visit callback function, and the finalize callback function. If <code>Arcadi
 </p>
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>pObject</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>size</code> exceeds limits</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed</td></tr>
 </table>
 
@@ -275,11 +303,11 @@ int main(int argc, char**argv) {<br>
 <p>Note that types can be created with a null pointer for the finalize function.</p>
 
 
-<h3>Creating objects</h3>
+<h4>Creating objects</h4>
 <p>
 To create an object, the user of Arcadia ARMS creates an object by invoking <code>Arcadia_ARMS_Status Arcadia_ARMS_allocate(void** pObject,
-char const* name, size_t nameLength, size_t size)</code>. <code>name</code> is a pointer to an array of <code>nameLength</code> Bytes
-denoting the type name of the type to be assigned to object. <code>size</code> denotes the size, in Bytes, of the object to allocated
+Arcadia_ARMS_Natural8 const* name, Arcadia_ARMS_Size nameLength, Arcadia_ARMS_Size size)</code>. <code>name</code> is a pointer to an array of <code>nameLength</code> Bytes
+denoting the type name of the type to be assigned to object. <code>size</code> denotes the size, in Bytes, of the object to be allocated
 (0 is a valid size). If this function is invoked successfully, the <code>*pObject</code> is assigned a pointer to an object of the
 specified size. The contents of the Bytes are unspecified. The object is assigned the type of the specified name.
 If this function fails it returns a value different from  <code>Arcadia_ARMS_Status_Success</code>.
@@ -287,23 +315,23 @@ The following table lists the possible values returned in case of failure
 </p>
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>pObject</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>size</code> exceeds limits</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>pObject</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>name</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>nameLength</code> exceeds limits</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>size</code> exceeds limits</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_TypeNotExists</code></td><td>the type does not exist</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed</td></tr>
 </table>
 
-<h3>4.3 Freeing resources</h3>
-<p>To relinqish resources, the user invokes <code>Arcadia_ARMS_Status Arcadia_ARMS_run()</code> which destroys dead objects \(D\) such that the new universe
+<h4>Freeing resources</h4>
+<p>To relinquish resources, the user invokes <code>Arcadia_ARMS_Status Arcadia_ARMS_run(Arcadia_ARMS_RunStatistics* statistics)</code> which destroys dead objects \(D\) such that the new universe
 only contains live objects, in other terms \(U@new = U@old - D\) or equivalently \(U@new = L\) holds.</p>
 
-<p><code>Arcadia_ARMS_run</code> always succeeds.</p>
+<p>With a valid writable statistics pointer and a correctly maintained collector state, <code>Arcadia_ARMS_run</code> is conditionally infallible.</p>
 
-<h3>Locks</h3>
+<h4>Collector object locks</h4>
 <p>
-A locked object \(x\) is element of the root set \(R\).
+A collector-locked object \(x\) is element of the root set \(R\).
 Hence this object and all objects reachable from this object are live.
 </p>
 
@@ -312,26 +340,26 @@ To add a lock to an object, the user invokes <code>Arcadia_ARMS_Status Arcadia_A
 If this function is invoked successfully, the lock count of the object pointed to by <code>object</code>
 was incremented by one. The initial lock count of an object is 0. A lock count of 0 means an object is not locked.
 If this function fails it returns a value different from  <code>Arcadia_ARMS_Status_Success</code>.
-The following table lists the possible values returned in case of failure
+The following table lists possible failure or invalid-usage diagnostics.</p>
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_OperationInvalid</code></td><td>the lock would overflow</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed</td></tr>
 </table>
 
 <p>
-To remove a lock from an object, the user invokes <code>Arcadia_ARMS_Status Arcadia_ARMS_unlock(void* object)</code>.
+Removing a previously acquired collector lock is conditionally infallible. To remove a lock from an object, the user invokes <code>Arcadia_ARMS_Status Arcadia_ARMS_unlock(void* object)</code>.
 If this function is invoked successfully, the lock count of the object pointed to by <code>object</code>
 was decremented by one. If this function fails it returns a value different from  <code>Arcadia_ARMS_Status_Success</code>.
 The following table lists the possible values returned in case of failure
 <table>
   <tr><td>Value</td><td>Description</td></tr>
-  <tr><td><code>Arcadia_ARMS_Status_ArgumentInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
+  <tr><td><code>Arcadia_ARMS_Status_ArgumentValueInvalid</code></td><td><code>object</code> is a null pointer</td></tr>
   <tr><td><code>Arcadia_ARMS_Status_OperationInvalid</code></td><td>the lock count would underflow</td></tr>
 </table>
 
-  <h2>Unmanaged Memory</h2>
+  <h3 id="unmanaged-memory">Unmanaged memory</h3>
 <p>
 <em>Arcadia ARMS</em> allows for allocation, reallocation, and deallocation of <em>unmanaged</em> memory via <em>memory managers</em>.
 </p>
@@ -341,12 +369,12 @@ There are two different memory managers available for different use cases.
 Currently, the <em>default memory manager</em> and the <em>slab memory manager</em> are available.
 The former is described in section <a href="#default-memory-manager">"Default Memory Manager"</a>,
 the latter is described in section <a href="#slab-memory-manager">"Slab Memory Manager"</a>.
-All memory manager share a commmon interface which is described in section <a href="#memory-manager-interface">"Memory Manager Interface"</a>.
+All memory managers share a common interface which is described in section <a href="#memory-manager-interface">"Memory Manager Interface"</a>.
 
-<h3 id="memory-manager-interface">Memory Manager Interface</h3>
+<h4 id="memory-manager-interface">Memory Manager Interface</h4>
 <p>This section describes the interface of the memory managers.</p>
 
-<h4>Arcadia_ARMS_MemoryManager_allocate</h4>
+<h5>Arcadia_ARMS_MemoryManager_allocate</h5>
 <p><code>
 Arcadia_ARMS_MemoryManager_Status Arcadia_ARMS_MemoryManager_allocate(Arcadia_ARMS_MemoryManager* memoryManager, void** p, Arcadia_ARMS_Size n);
 </code></p>
@@ -376,7 +404,7 @@ The function returns one of the status code in the table below.
 <p>Note that <code>n</code> can be 0 as 0 is a valid size for a memory block.</p>
 
 
-<h4>Arcadia_ARMS_MemoryManager_reallocate</h4>
+<h5>Arcadia_ARMS_MemoryManager_reallocate</h5>
 <p><code>
 Arcadia_ARMS_MemoryManager_Status Arcadia_ARMS_MemoryManager_reallocate(Arcadia_ARMS_MemoryManager* memoryManager, void** p, Arcadia_ARMS_Size n);
 </code></p>
@@ -384,7 +412,7 @@ Arcadia_ARMS_MemoryManager_Status Arcadia_ARMS_MemoryManager_reallocate(Arcadia_
 <p>
 <em>If this function succeeds</em>:
 A pointer to the beginning of the new memory block is stored in <code>*p</code>.
-The first <my-mv>k</my-mv> values of the new memory memory block and the old memory block are equal
+The first <my-mv>k</my-mv> values of the new memory block and the old memory block are equal
 where <code><my-mv>k</my-mv></code> is <code>min(n, <my-mv>m</my-mv>)</code> where <code>n</code> is the size of the
 new memory block and <my-mv>m</my-mv> is the size of the new memory block.
 <code>Arcadia_ARMS_MemoryManager_Status_Success</code> is returned.
@@ -399,14 +427,14 @@ The function returns one of the status code in the table below.
 <table>
   <tr><td>Status Code</td><td>Description</td></tr>
   <tr><td>Arcadia_ARMS_MemoryManager_Status_AllocationFailed</td><td>The allocation failed.</td></tr>
-  <tr><td>Arcadia_ARMs_MemoryManager_Status_ArgumentValueInvalid</td><td><code>p</code> is a null pointer.</td></tr>
+  <tr><td>Arcadia_ARMS_MemoryManager_Status_ArgumentValueInvalid</td><td><code>p</code> is a null pointer.</td></tr>
 </table>
 
 <p>Note that <code>n</code> can be 0 as 0 is a valid size for a memory block.</p>
 
-<h4>Arcadia_ARMS_MemoryManager_deallocate</h4>
+<h5>Arcadia_ARMS_MemoryManager_deallocate</h5>
 <p><code>
-Arcadia_ARMS_MemoryManager_Status Arcadia_ARMs_MemoryManager_deallocate(Arcadia_ARMS_MemoryManager* memoryManager, void* p);
+Arcadia_ARMS_MemoryManager_Status Arcadia_ARMS_MemoryManager_deallocate(Arcadia_ARMS_MemoryManager* memoryManager, void* p);
 </code></p>
 
 <p>Deallocates an unmanaged memory block.</p>
@@ -423,10 +451,10 @@ This function fails only if <code>p</code> is a null pointer. In that case, it r
 
 <h3>Default Memory Manager</h3>
 <p>
-Obtain a pointer to the <em>default memory manager</em> by a call to to the function
+Obtain a pointer to the <em>default memory manager</em> by a call to the function
 </p>
 <p><code>
-Arcadia_ARMS_MemoryManager* Arcadia_ARMS_getDefaultMemoryManager()
+Arcadia_ARMS_MemoryManager* Arcadia_ARMS_getDefaultMemoryManager(void)
 </code></p>
 <p>
 This function always succeeds if Arcadia ARMS is initialized. Otherwise its behaviour is undefined.
@@ -438,7 +466,7 @@ The memory manager returned is valid as long as Arcadia ARMS is initialized.
 Obtain a pointer to the <em>slab memory manager</em> by a call to to the function
 </p>
 <p><code>
-Arcadia_ARMS_MemoryManager* Arcadia_ARMS_getSlabMemoryManager()
+Arcadia_ARMS_MemoryManager* Arcadia_ARMS_getSlabMemoryManager(void)
 </code></p>
 <p>
 This function always succeeds if Arcadia ARMS is initialized. Otherwise its behaviour is undefined.
@@ -457,7 +485,7 @@ The memory manager returned is valid as long as Arcadia ARMS is initialized.
     </div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 16 December 2026.</div>
+      <div>Last modified on 20 December 2026.</div>
     </div>
   </footer>
   </body>
