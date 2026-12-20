@@ -93,8 +93,11 @@
 
         <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_quotientRemainder%2a">Arcadia_quotientRemainder*</a></li>
 
+        <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_safeAdd%2a">Arcadia_safeAdd*</a></li>
         <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_safeAddFull%2a">Arcadia_safeAddFull*</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_safeMultiply*">Arcadia_safeMultiply*</a></li>
+        <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_safeSubtract%2a">Arcadia_safeSubtract*</a></li>
+        <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_safeMultiply%2a">Arcadia_safeMultiply*</a></li>
+        <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_safeMultiplyFull%2a">Arcadia_safeMultiplyFull*</a></li>
         <li><a href="@{siteAddress}/Arcadia/Ring1/#Arcadia_sin%2a">Arcadia_sin*</a></li>
 
         <li>Unicode functions</li>

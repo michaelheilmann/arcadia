@@ -92,6 +92,7 @@
 
 #include "Arcadia/Ring1/safeAdd.h"
 #include "Arcadia/Ring1/safeMultiply.h"
+#include "Arcadia/Ring1/safeSubtract.h"
 
 #include "Arcadia/Ring1/Size.h"
 

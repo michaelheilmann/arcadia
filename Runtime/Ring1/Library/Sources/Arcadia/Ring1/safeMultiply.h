@@ -37,23 +37,107 @@
 
 #include "Arcadia/Ring1/Size.h"
 
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+// Checked multiplication requires a non-null result pointer. True means the
+// result fits; False leaves the result unchanged. Full multiplication writes
+// the high and low words independently when their pointers are non-null.
+// Signed full multiplication has a signed high word and unsigned low word.
 
-/// @brief Perform a safe multiplication of two Arcadia_Natural(16|32|64|8)Value values.
-/// @param multiplier The multiplier.
-/// @param multiplicand The multiplicand.
-/// @param [out] productHigh A pointer to an Arcadia_Natural(16|32|64|8)Value variable.
-/// @param [out] productLow A pointer to an Arcadia_Natural(16|32|64|8)Value variable.
-/// @return
-/// #Arcadia_BooleanValue_True if the result fits into *productLow.
-/// #Arcadia_BooleanValue_False otherwise.
-/// @post
-/// If the mathemamtical product can be represented by Arcadia_Natural(16|32|64|8)Value then its bits are stored in *productLow, *productHigh is set to zero, and #Arcadia_BooleanValue_True is returned.
-/// Otherwise the upper bits of the mathematical product are stored in *productHigh, its lower bits in *productLow, and #Arcadia_BooleanValue_False is returned.
+Arcadia_BooleanValue
+Arcadia_safeMultiplyInteger8Value
+  (
+    Arcadia_Integer8Value multiplier,
+    Arcadia_Integer8Value multiplicand,
+    Arcadia_Integer8Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullInteger8Value
+  (
+    Arcadia_Integer8Value multiplier,
+    Arcadia_Integer8Value multiplicand,
+    Arcadia_Integer8Value* productHigh,
+    Arcadia_Natural8Value* productLow
+  );
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyInteger16Value
+  (
+    Arcadia_Integer16Value multiplier,
+    Arcadia_Integer16Value multiplicand,
+    Arcadia_Integer16Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullInteger16Value
+  (
+    Arcadia_Integer16Value multiplier,
+    Arcadia_Integer16Value multiplicand,
+    Arcadia_Integer16Value* productHigh,
+    Arcadia_Natural16Value* productLow
+  );
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyInteger32Value
+  (
+    Arcadia_Integer32Value multiplier,
+    Arcadia_Integer32Value multiplicand,
+    Arcadia_Integer32Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullInteger32Value
+  (
+    Arcadia_Integer32Value multiplier,
+    Arcadia_Integer32Value multiplicand,
+    Arcadia_Integer32Value* productHigh,
+    Arcadia_Natural32Value* productLow
+  );
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyInteger64Value
+  (
+    Arcadia_Integer64Value multiplier,
+    Arcadia_Integer64Value multiplicand,
+    Arcadia_Integer64Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullInteger64Value
+  (
+    Arcadia_Integer64Value multiplier,
+    Arcadia_Integer64Value multiplicand,
+    Arcadia_Integer64Value* productHigh,
+    Arcadia_Natural64Value* productLow
+  );
+
+Arcadia_BooleanValue
+Arcadia_safeMultiplyNatural8Value
+  (
+    Arcadia_Natural8Value multiplier,
+    Arcadia_Natural8Value multiplicand,
+    Arcadia_Natural8Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullNatural8Value
+  (
+    Arcadia_Natural8Value multiplier,
+    Arcadia_Natural8Value multiplicand,
+    Arcadia_Natural8Value* productHigh,
+    Arcadia_Natural8Value* productLow
+  );
+
 Arcadia_BooleanValue
 Arcadia_safeMultiplyNatural16Value
   (
-    Arcadia_Thread* thread,
+    Arcadia_Natural16Value multiplier,
+    Arcadia_Natural16Value multiplicand,
+    Arcadia_Natural16Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullNatural16Value
+  (
     Arcadia_Natural16Value multiplier,
     Arcadia_Natural16Value multiplicand,
     Arcadia_Natural16Value* productHigh,
@@ -63,7 +147,14 @@ Arcadia_safeMultiplyNatural16Value
 Arcadia_BooleanValue
 Arcadia_safeMultiplyNatural32Value
   (
-    Arcadia_Thread* thread,
+    Arcadia_Natural32Value multiplier,
+    Arcadia_Natural32Value multiplicand,
+    Arcadia_Natural32Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullNatural32Value
+  (
     Arcadia_Natural32Value multiplier,
     Arcadia_Natural32Value multiplicand,
     Arcadia_Natural32Value* productHigh,
@@ -73,7 +164,14 @@ Arcadia_safeMultiplyNatural32Value
 Arcadia_BooleanValue
 Arcadia_safeMultiplyNatural64Value
   (
-    Arcadia_Thread* thread,
+    Arcadia_Natural64Value multiplier,
+    Arcadia_Natural64Value multiplicand,
+    Arcadia_Natural64Value* result
+  );
+
+void
+Arcadia_safeMultiplyFullNatural64Value
+  (
     Arcadia_Natural64Value multiplier,
     Arcadia_Natural64Value multiplicand,
     Arcadia_Natural64Value* productHigh,
@@ -81,84 +179,20 @@ Arcadia_safeMultiplyNatural64Value
   );
 
 Arcadia_BooleanValue
-Arcadia_safeMultiplyNatural8Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Natural8Value multiplier,
-    Arcadia_Natural8Value multiplicand,
-    Arcadia_Natural8Value* productHigh,
-    Arcadia_Natural8Value* productLow
-  );
-
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-Arcadia_BooleanValue
 Arcadia_safeMultiplySizeValue
   (
-    Arcadia_Thread* thread,
+    Arcadia_SizeValue multiplier,
+    Arcadia_SizeValue multiplicand,
+    Arcadia_SizeValue* result
+  );
+
+void
+Arcadia_safeMultiplyFullSizeValue
+  (
     Arcadia_SizeValue multiplier,
     Arcadia_SizeValue multiplicand,
     Arcadia_SizeValue* productHigh,
     Arcadia_SizeValue* productLow
   );
-
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
-
-/// @brief Perform a safe multiplication of two Arcadia_Integer(8|16|32|64)Value values.
-/// @param multiplier The multiplier.
-/// @param multiplicand The multiplicand.
-/// @param [out] productHigh A pointer to an Arcadia_Integer(8|16|32|64)Value variable.
-/// @param [out] productLow A pointer to an Arcadia_Integer(8|16|32|64)Value variable.
-/// @return
-/// #Arcadia_BooleanValue_True if the result fits into *product.
-/// #Arcadia_BooleanValue_False otherwise.
-/// @post
-/// If the mathemamtical product can be represented by Arcadia_Integer(8|16|32|64)Value then its bits are stored in *productLow, *productHigh is set to zero, and #Arcadia_BooleanValue_True is returned.
-/// Otherwise the upper bits of the mathematical product are stored in *productHigh, its lower bits in *productLow, and #Arcadia_BooleanValue_False is returned.
-/// @remarks
-/// Wrapped around means:
-/// If an integer multiplication overflows, then the result is the low-order bits of the mathematical product as represented in some sufficiently large two's-complement format.
-/// As a result, if overflow occurs, then the sign of the result may not be the same as the sign of the mathematical product of the two operand values.
-Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger16Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Integer16Value multiplier,
-    Arcadia_Integer16Value multiplicand,
-    Arcadia_Integer16Value* upperProduct,
-    Arcadia_Integer16Value* lowerProduct
-  );
-
-Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger32Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Integer32Value multiplier,
-    Arcadia_Integer32Value multiplicand,
-    Arcadia_Integer32Value* upperProduct,
-    Arcadia_Integer32Value* lowerProduct
-  );
-
-Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger64Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Integer64Value multiplier,
-    Arcadia_Integer64Value multiplicand,
-    Arcadia_Integer64Value* upperProduct,
-    Arcadia_Integer64Value* lowerProduct
-  );
-
-Arcadia_BooleanValue
-Arcadia_safeMultiplyInteger8Value
-  (
-    Arcadia_Thread* thread,
-    Arcadia_Integer8Value multiplier,
-    Arcadia_Integer8Value multiplicand,
-    Arcadia_Integer8Value* upperProduct,
-    Arcadia_Integer8Value* lowerProduct
-  );
-
-/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 
 #endif // ARCADIA_RING1_SAFEMULTIPLY_H_INCLUDED

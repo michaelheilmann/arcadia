@@ -286,4 +286,81 @@ Arcadia_safeAddFullSizeValue
     Arcadia_SizeValue* sumLow
   );
 
+// Checked operations require a non-null result pointer. Return True and write
+// the result if representable; otherwise return False and leave it unchanged.
+static inline Arcadia_BooleanValue
+Arcadia_safeAddNatural8Value
+  (
+    Arcadia_Natural8Value a,
+    Arcadia_Natural8Value b,
+    Arcadia_Natural8Value* result
+  )
+{
+  if (a > Arcadia_Natural8Value_Maximum - b) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Natural8Value)(a + b);
+  return Arcadia_BooleanValue_True;
+}
+
+static inline Arcadia_BooleanValue
+Arcadia_safeAddNatural16Value
+  (
+    Arcadia_Natural16Value a,
+    Arcadia_Natural16Value b,
+    Arcadia_Natural16Value* result
+  )
+{
+  if (a > Arcadia_Natural16Value_Maximum - b) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Natural16Value)(a + b);
+  return Arcadia_BooleanValue_True;
+}
+
+static inline Arcadia_BooleanValue
+Arcadia_safeAddNatural32Value
+  (
+    Arcadia_Natural32Value a,
+    Arcadia_Natural32Value b,
+    Arcadia_Natural32Value* result
+  )
+{
+  if (a > Arcadia_Natural32Value_Maximum - b) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Natural32Value)(a + b);
+  return Arcadia_BooleanValue_True;
+}
+
+static inline Arcadia_BooleanValue
+Arcadia_safeAddNatural64Value
+  (
+    Arcadia_Natural64Value a,
+    Arcadia_Natural64Value b,
+    Arcadia_Natural64Value* result
+  )
+{
+  if (a > Arcadia_Natural64Value_Maximum - b) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_Natural64Value)(a + b);
+  return Arcadia_BooleanValue_True;
+}
+
+static inline Arcadia_BooleanValue
+Arcadia_safeAddSizeValue
+  (
+    Arcadia_SizeValue a,
+    Arcadia_SizeValue b,
+    Arcadia_SizeValue* result
+  )
+{
+  if (a > Arcadia_SizeValue_Maximum - b) {
+    return Arcadia_BooleanValue_False;
+  }
+  *result = (Arcadia_SizeValue)(a + b);
+  return Arcadia_BooleanValue_True;
+}
+
 #endif // ARCADIA_RING1_SAFEADD_H_INCLUDED

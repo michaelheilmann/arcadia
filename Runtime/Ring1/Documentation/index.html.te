@@ -56,6 +56,7 @@ Arcadia Ring 1 is available at <a href="@{siteAddress}/Arcadia/Ring1">michaelhei
 @{include("numeric-functions/Arcadia_nextPowerOfTwoGreaterThanOrEqualTo.i")}
 @{include("numeric-functions/Arcadia_quotientRemainder.i")}
 @{include("numeric-functions/Arcadia_safeAdd.i")}
+@{include("numeric-functions/Arcadia_safeSubtract.i")}
 @{include("numeric-functions/Arcadia_safeMultiply.i")}
 @{include("numeric-functions/Arcadia_sin.i")}
 @{include("numeric-functions/Arcadia_sqrt.i")}

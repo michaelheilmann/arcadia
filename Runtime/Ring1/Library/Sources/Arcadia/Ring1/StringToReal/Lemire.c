@@ -688,12 +688,12 @@ Arcadia_computeProductApproximation
   Arcadia_Integer64Value index = 2 * (q + 342);
   // First multiplication is done using the upper bits of the power of five.
   Arcadia_Natural64Value upper1, lower1;
-  Arcadia_safeMultiplyNatural64Value(thread, w, PowersOfFive128[index + 0], &upper1, &lower1);
+  Arcadia_safeMultiplyFullNatural64Value(w, PowersOfFive128[index + 0], &upper1, &lower1);
   Arcadia_Natural64Value precisionMask = Arcadia_Natural64Value_Literal(0xFFFFFFFFFFFFFFFF);
   if ((upper1 & precisionMask) == precisionMask) {
     // Second multiplication is done using the lower bits of thw poer of five.
     Arcadia_Natural64Value upper2, lower2;
-    Arcadia_safeMultiplyNatural64Value(thread, w, PowersOfFive128[index + 1], &upper2, &lower2);
+    Arcadia_safeMultiplyFullNatural64Value(w, PowersOfFive128[index + 1], &upper2, &lower2);
     lower1 += upper2;
     if (upper2 > lower1) {
       upper1++;

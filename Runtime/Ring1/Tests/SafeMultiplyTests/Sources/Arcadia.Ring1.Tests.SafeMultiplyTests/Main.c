@@ -33,13 +33,22 @@ testFixtureNatural16
 {
   Arcadia_Natural16Value receivedUpperProduct, receivedLowerProduct;
 
-  Arcadia_safeMultiplyNatural16Value(thread, multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural16Value(multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
 
-  Arcadia_safeMultiplyNatural16Value(thread, multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural16Value(multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
+
+  Arcadia_Natural16Value checkedResult = 42;
+  Arcadia_BooleanValue fits = expectedUpperProduct == 0;
+  Arcadia_Tests_assertTrue(thread, Arcadia_safeMultiplyNatural16Value(multiplier, multiplicand, &checkedResult) == fits);
+  Arcadia_Tests_assertTrue(thread, checkedResult == (fits ? expectedLowerProduct : 42));
+  Arcadia_safeMultiplyFullNatural16Value(multiplier, multiplicand, &receivedUpperProduct, NULL);
+  Arcadia_Tests_assertTrue(thread, receivedUpperProduct == expectedUpperProduct);
+  Arcadia_safeMultiplyFullNatural16Value(multiplier, multiplicand, NULL, &receivedLowerProduct);
+  Arcadia_Tests_assertTrue(thread, receivedLowerProduct == expectedLowerProduct);
 }
 
 // Test a*b and b*a using all available functions.
@@ -55,13 +64,22 @@ testFixtureNatural32
 {
   Arcadia_Natural32Value receivedUpperProduct, receivedLowerProduct;
 
-  Arcadia_safeMultiplyNatural32Value(thread, multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural32Value(multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
 
-  Arcadia_safeMultiplyNatural32Value(thread, multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural32Value(multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
+
+  Arcadia_Natural32Value checkedResult = 42;
+  Arcadia_BooleanValue fits = expectedUpperProduct == 0;
+  Arcadia_Tests_assertTrue(thread, Arcadia_safeMultiplyNatural32Value(multiplier, multiplicand, &checkedResult) == fits);
+  Arcadia_Tests_assertTrue(thread, checkedResult == (fits ? expectedLowerProduct : 42));
+  Arcadia_safeMultiplyFullNatural32Value(multiplier, multiplicand, &receivedUpperProduct, NULL);
+  Arcadia_Tests_assertTrue(thread, receivedUpperProduct == expectedUpperProduct);
+  Arcadia_safeMultiplyFullNatural32Value(multiplier, multiplicand, NULL, &receivedLowerProduct);
+  Arcadia_Tests_assertTrue(thread, receivedLowerProduct == expectedLowerProduct);
 }
 
 // Test a*b and b*a using all available functions.
@@ -77,21 +95,30 @@ testFixtureNatural64
 {
   Arcadia_Natural64Value receivedUpperProduct, receivedLowerProduct;
 
-  Arcadia_safeMultiplyNatural64Value(thread, multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural64Value(multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
 
-  Arcadia_safeMultiplyNatural64Value(thread, multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural64Value(multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
 
-  Arcadia_safeMultiplyNatural64Value(thread, multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural64Value(multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
 
-  Arcadia_safeMultiplyNatural64Value(thread, multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural64Value(multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
+
+  Arcadia_Natural64Value checkedResult = 42;
+  Arcadia_BooleanValue fits = expectedUpperProduct == 0;
+  Arcadia_Tests_assertTrue(thread, Arcadia_safeMultiplyNatural64Value(multiplier, multiplicand, &checkedResult) == fits);
+  Arcadia_Tests_assertTrue(thread, checkedResult == (fits ? expectedLowerProduct : 42));
+  Arcadia_safeMultiplyFullNatural64Value(multiplier, multiplicand, &receivedUpperProduct, NULL);
+  Arcadia_Tests_assertTrue(thread, receivedUpperProduct == expectedUpperProduct);
+  Arcadia_safeMultiplyFullNatural64Value(multiplier, multiplicand, NULL, &receivedLowerProduct);
+  Arcadia_Tests_assertTrue(thread, receivedLowerProduct == expectedLowerProduct);
 }
 
 // Test a*b and b*a using all available functions.
@@ -107,13 +134,22 @@ testFixtureNatural8
 {
   Arcadia_Natural8Value receivedUpperProduct, receivedLowerProduct;
 
-  Arcadia_safeMultiplyNatural8Value(thread, multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural8Value(multiplier, multiplicand, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
 
-  Arcadia_safeMultiplyNatural8Value(thread, multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
+  Arcadia_safeMultiplyFullNatural8Value(multiplicand, multiplier, &receivedUpperProduct, &receivedLowerProduct);
   Arcadia_Tests_assertTrue (thread, receivedUpperProduct == expectedUpperProduct);
   Arcadia_Tests_assertTrue (thread, receivedLowerProduct == expectedLowerProduct);
+
+  Arcadia_Natural8Value checkedResult = 42;
+  Arcadia_BooleanValue fits = expectedUpperProduct == 0;
+  Arcadia_Tests_assertTrue(thread, Arcadia_safeMultiplyNatural8Value(multiplier, multiplicand, &checkedResult) == fits);
+  Arcadia_Tests_assertTrue(thread, checkedResult == (fits ? expectedLowerProduct : 42));
+  Arcadia_safeMultiplyFullNatural8Value(multiplier, multiplicand, &receivedUpperProduct, NULL);
+  Arcadia_Tests_assertTrue(thread, receivedUpperProduct == expectedUpperProduct);
+  Arcadia_safeMultiplyFullNatural8Value(multiplier, multiplicand, NULL, &receivedLowerProduct);
+  Arcadia_Tests_assertTrue(thread, receivedLowerProduct == expectedLowerProduct);
 }
 
 #define Define(Type, A, B, H, L) \
@@ -326,20 +362,22 @@ safeMultiplyNatural64Tests
 
 #undef Define
 
-#define Define(type, multiplier, multiplicand, expectedOverflow, expectedProductHigh, expectedProductLow) \
+#define Define(type, unsignedType, multiplier, multiplicand, expectedOverflow, expectedProductHigh, expectedProductLow) \
   { \
-    Arcadia_BooleanValue receivedOverflow; \
-    Arcadia_##type##Value receivedProductHigh, receivedProductLow; \
-\
-    receivedOverflow = Arcadia_safeMultiply##type##Value(thread, multiplier, multiplicand, &receivedProductHigh, &receivedProductLow); \
-    Arcadia_Tests_assertTrue(thread, receivedOverflow == expectedOverflow); \
+    Arcadia_##type##Value receivedProductHigh, checkedResult; \
+    Arcadia_##unsignedType##Value receivedProductLow; \
+    Arcadia_safeMultiplyFull##type##Value(multiplier, multiplicand, &receivedProductHigh, &receivedProductLow); \
     Arcadia_Tests_assertTrue(thread, receivedProductHigh == expectedProductHigh); \
-    Arcadia_Tests_assertTrue(thread, receivedProductLow == expectedProductLow); \
-\
-    receivedOverflow = Arcadia_safeMultiply##type##Value(thread, multiplicand, multiplier, &receivedProductHigh, &receivedProductLow); \
-    Arcadia_Tests_assertTrue(thread, receivedOverflow == expectedOverflow); \
+    Arcadia_Tests_assertTrue(thread, receivedProductLow == (Arcadia_##unsignedType##Value)(expectedProductLow)); \
+    checkedResult = 42; \
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeMultiply##type##Value(multiplier, multiplicand, &checkedResult) == !expectedOverflow); \
+    Arcadia_Tests_assertTrue(thread, checkedResult == (expectedOverflow ? 42 : expectedProductLow)); \
+    Arcadia_safeMultiplyFull##type##Value(multiplicand, multiplier, &receivedProductHigh, &receivedProductLow); \
     Arcadia_Tests_assertTrue(thread, receivedProductHigh == expectedProductHigh); \
-    Arcadia_Tests_assertTrue(thread, receivedProductLow == expectedProductLow); \
+    Arcadia_Tests_assertTrue(thread, receivedProductLow == (Arcadia_##unsignedType##Value)(expectedProductLow)); \
+    checkedResult = 42; \
+    Arcadia_Tests_assertTrue(thread, Arcadia_safeMultiply##type##Value(multiplicand, multiplier, &checkedResult) == !expectedOverflow); \
+    Arcadia_Tests_assertTrue(thread, checkedResult == (expectedOverflow ? 42 : expectedProductLow)); \
   }
 
 static void
@@ -348,14 +386,25 @@ safeMultiplyInteger16Tests
     Arcadia_Thread* thread
   )
 {
-  Define(Integer16, Arcadia_Integer16Value_Literal(0),    Arcadia_Integer16Value_Literal(0),  false, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Literal(0));
-  Define(Integer16, Arcadia_Integer16Value_Maximum,       Arcadia_Integer16Value_Literal(0),  false, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Literal(0));
-  Define(Integer16, Arcadia_Integer16Value_Minimum,       Arcadia_Integer16Value_Literal(0),  false, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Literal(0));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Literal(0),    Arcadia_Integer16Value_Literal(0),  false, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Literal(0));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Maximum,       Arcadia_Integer16Value_Literal(0),  false, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Literal(0));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Minimum,       Arcadia_Integer16Value_Literal(0),  false, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Literal(0));
 
-  Define(Integer16, Arcadia_Integer16Value_Literal(+1),   Arcadia_Integer16Value_Literal(+1), false, Arcadia_Integer16Value_Literal(0),  Arcadia_Integer16Value_Literal(+1));
-  Define(Integer16, Arcadia_Integer16Value_Literal(+1),   Arcadia_Integer16Value_Literal(-1), false, Arcadia_Integer16Value_Literal(-1), Arcadia_Integer16Value_Literal(-1));
-  Define(Integer16, Arcadia_Integer16Value_Literal(-1),   Arcadia_Integer16Value_Literal(+1), false, Arcadia_Integer16Value_Literal(-1), Arcadia_Integer16Value_Literal(-1));
-  Define(Integer16, Arcadia_Integer16Value_Literal(-1),   Arcadia_Integer16Value_Literal(-1), false, Arcadia_Integer16Value_Literal(0),  Arcadia_Integer16Value_Literal(+1));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Literal(+1),   Arcadia_Integer16Value_Literal(+1), false, Arcadia_Integer16Value_Literal(0),  Arcadia_Integer16Value_Literal(+1));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Literal(+1),   Arcadia_Integer16Value_Literal(-1), false, Arcadia_Integer16Value_Literal(-1), Arcadia_Integer16Value_Literal(-1));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Literal(-1),   Arcadia_Integer16Value_Literal(+1), false, Arcadia_Integer16Value_Literal(-1), Arcadia_Integer16Value_Literal(-1));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Literal(-1),   Arcadia_Integer16Value_Literal(-1), false, Arcadia_Integer16Value_Literal(0),  Arcadia_Integer16Value_Literal(+1));
+
+  // Boundary products must retain both words before checking overflow.
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Literal(256), Arcadia_Integer16Value_Literal(256), true, Arcadia_Integer16Value_Literal(1), Arcadia_Integer16Value_Literal(0));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Maximum, Arcadia_Integer16Value_Literal(2), true, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Literal(-2));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Minimum, Arcadia_Integer16Value_Literal(-1), true, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Minimum);
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Minimum, Arcadia_Integer16Value_Literal(1), false, Arcadia_Integer16Value_Literal(-1), Arcadia_Integer16Value_Minimum);
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Minimum, Arcadia_Integer16Value_Minimum, true, Arcadia_Integer16Value_Literal(16384), Arcadia_Integer16Value_Literal(0));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Maximum, Arcadia_Integer16Value_Maximum, true, Arcadia_Integer16Value_Literal(16383), Arcadia_Integer16Value_Literal(1));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Minimum, Arcadia_Integer16Value_Maximum, true, Arcadia_Integer16Value_Literal(-16384), Arcadia_Integer16Value_Minimum);
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Literal(-256), Arcadia_Integer16Value_Literal(256), true, Arcadia_Integer16Value_Literal(-1), Arcadia_Integer16Value_Literal(0));
+  Define(Integer16, Natural16, Arcadia_Integer16Value_Maximum, Arcadia_Integer16Value_Literal(1), false, Arcadia_Integer16Value_Literal(0), Arcadia_Integer16Value_Maximum);
 }
 
 static void
@@ -364,14 +413,14 @@ safeMultiplyInteger32Tests
     Arcadia_Thread* thread
   )
 {
-  Define(Integer32, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0),     false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0));
-  Define(Integer32, Arcadia_Integer32Value_Maximum,     Arcadia_Integer32Value_Literal(0),     false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0));
-  Define(Integer32, Arcadia_Integer32Value_Minimum,     Arcadia_Integer32Value_Literal(0),     false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0));
+  Define(Integer32, Natural32, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0),     false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0));
+  Define(Integer32, Natural32, Arcadia_Integer32Value_Maximum,     Arcadia_Integer32Value_Literal(0),     false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0));
+  Define(Integer32, Natural32, Arcadia_Integer32Value_Minimum,     Arcadia_Integer32Value_Literal(0),     false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(0));
 
-  Define(Integer32, Arcadia_Integer32Value_Literal(+1), Arcadia_Integer32Value_Literal(+1),    false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(+1));
-  Define(Integer32, Arcadia_Integer32Value_Literal(+1), Arcadia_Integer32Value_Literal(-1),    false, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(-1));
-  Define(Integer32, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(+1),    false, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(-1));
-  Define(Integer32, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(-1),    false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(+1));
+  Define(Integer32, Natural32, Arcadia_Integer32Value_Literal(+1), Arcadia_Integer32Value_Literal(+1),    false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(+1));
+  Define(Integer32, Natural32, Arcadia_Integer32Value_Literal(+1), Arcadia_Integer32Value_Literal(-1),    false, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(-1));
+  Define(Integer32, Natural32, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(+1),    false, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(-1));
+  Define(Integer32, Natural32, Arcadia_Integer32Value_Literal(-1), Arcadia_Integer32Value_Literal(-1),    false, Arcadia_Integer32Value_Literal(0),  Arcadia_Integer32Value_Literal(+1));
 }
 
 static void
@@ -383,20 +432,20 @@ safeMultiplyInteger64Tests
   {
     // Regression.
     Arcadia_Integer64Value multiplier = -1, multiplicand = +1;
-    Arcadia_Integer64Value upperProduct, lowerProduct;
-    Arcadia_BooleanValue overflow = Arcadia_safeMultiplyInteger64Value(thread, multiplier, multiplicand, &upperProduct, &lowerProduct);
-    Arcadia_Tests_assertTrue(thread, overflow == Arcadia_BooleanValue_False);
+    Arcadia_Integer64Value upperProduct;
+    Arcadia_Natural64Value lowerProduct;
+    Arcadia_safeMultiplyFullInteger64Value(multiplier, multiplicand, &upperProduct, &lowerProduct);
     Arcadia_Tests_assertTrue(thread, upperProduct == -1);
-    Arcadia_Tests_assertTrue(thread, lowerProduct == -1);
+    Arcadia_Tests_assertTrue(thread, lowerProduct == Arcadia_Natural64Value_Maximum);
   }
-  Define(Integer64, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0),  false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0));
-  Define(Integer64, Arcadia_Integer64Value_Maximum,     Arcadia_Integer64Value_Literal(0),  false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0));
-  Define(Integer64, Arcadia_Integer64Value_Minimum,     Arcadia_Integer64Value_Literal(0),  false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0));
+  Define(Integer64, Natural64, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0),  false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0));
+  Define(Integer64, Natural64, Arcadia_Integer64Value_Maximum,     Arcadia_Integer64Value_Literal(0),  false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0));
+  Define(Integer64, Natural64, Arcadia_Integer64Value_Minimum,     Arcadia_Integer64Value_Literal(0),  false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(0));
 
-  Define(Integer64, Arcadia_Integer64Value_Literal(+1), Arcadia_Integer64Value_Literal(+1), false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(+1));
-  Define(Integer64, Arcadia_Integer64Value_Literal(+1), Arcadia_Integer64Value_Literal(-1), false, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(-1));
-  Define(Integer64, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(+1), false, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(-1));
-  Define(Integer64, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(-1), false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(+1));
+  Define(Integer64, Natural64, Arcadia_Integer64Value_Literal(+1), Arcadia_Integer64Value_Literal(+1), false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(+1));
+  Define(Integer64, Natural64, Arcadia_Integer64Value_Literal(+1), Arcadia_Integer64Value_Literal(-1), false, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(-1));
+  Define(Integer64, Natural64, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(+1), false, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(-1));
+  Define(Integer64, Natural64, Arcadia_Integer64Value_Literal(-1), Arcadia_Integer64Value_Literal(-1), false, Arcadia_Integer64Value_Literal(0),  Arcadia_Integer64Value_Literal(+1));
 }
 
 static void
@@ -405,17 +454,46 @@ safeMultiplyInteger8Tests
     Arcadia_Thread* thread
   )
 {
-  Define(Integer8, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0));
-  Define(Integer8, Arcadia_Integer8Value_Maximum,    Arcadia_Integer8Value_Literal(0), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0));
-  Define(Integer8, Arcadia_Integer8Value_Minimum,    Arcadia_Integer8Value_Literal(0), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0));
+  Define(Integer8, Natural8, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0));
+  Define(Integer8, Natural8, Arcadia_Integer8Value_Maximum,    Arcadia_Integer8Value_Literal(0), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0));
+  Define(Integer8, Natural8, Arcadia_Integer8Value_Minimum,    Arcadia_Integer8Value_Literal(0), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(0));
 
-  Define(Integer8, Arcadia_Integer8Value_Literal(+1), Arcadia_Integer8Value_Literal(+1), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(+1));
-  Define(Integer8, Arcadia_Integer8Value_Literal(+1), Arcadia_Integer8Value_Literal(-1), false, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(-1));
-  Define(Integer8, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(+1), false, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(-1));
-  Define(Integer8, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(-1), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(+1));
+  Define(Integer8, Natural8, Arcadia_Integer8Value_Literal(+1), Arcadia_Integer8Value_Literal(+1), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(+1));
+  Define(Integer8, Natural8, Arcadia_Integer8Value_Literal(+1), Arcadia_Integer8Value_Literal(-1), false, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(-1));
+  Define(Integer8, Natural8, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(+1), false, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(-1));
+  Define(Integer8, Natural8, Arcadia_Integer8Value_Literal(-1), Arcadia_Integer8Value_Literal(-1), false, Arcadia_Integer8Value_Literal(0), Arcadia_Integer8Value_Literal(+1));
 }
 
 #undef Define
+
+static void
+safeMultiplySizeTests
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_SizeValue high, low, result = 42;
+  Arcadia_safeMultiplyFullSizeValue(Arcadia_SizeValue_Maximum, 2, &high, &low);
+  Arcadia_Tests_assertTrue(thread, high == 1);
+  Arcadia_Tests_assertTrue(thread, low == Arcadia_SizeValue_Maximum - 1);
+  Arcadia_Tests_assertTrue(thread, !Arcadia_safeMultiplySizeValue(Arcadia_SizeValue_Maximum, 2, &result));
+  Arcadia_Tests_assertTrue(thread, result == 42);
+  Arcadia_Tests_assertTrue(thread, Arcadia_safeMultiplySizeValue(7, 6, &result));
+  Arcadia_Tests_assertTrue(thread, result == 42);
+  Arcadia_safeMultiplyFullSizeValue(Arcadia_SizeValue_Maximum, 2, &high, NULL);
+  Arcadia_Tests_assertTrue(thread, high == 1);
+  Arcadia_safeMultiplyFullSizeValue(Arcadia_SizeValue_Maximum, 2, NULL, &low);
+  Arcadia_Tests_assertTrue(thread, low == Arcadia_SizeValue_Maximum - 1);
+}
+
+static int
+runSize
+  (
+    void
+  )
+{
+  return Arcadia_Tests_safeExecute(&safeMultiplySizeTests) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
 
 static int
 runNatural16
@@ -497,6 +575,7 @@ main
   )
 {
   static const Arcadia_Testing_Case cases[] = {
+    { "Size", &runSize },
     { "Natural16", &runNatural16 },
     { "Natural32", &runNatural32 },
     { "Natural64", &runNatural64 },
