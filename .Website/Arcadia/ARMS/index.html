@@ -106,7 +106,7 @@ return Arcadia_ARMS_shutdown();</code></pre>
 
   <h3 id="operation-contracts">Operation contracts</h3>
 <p>Arcadia ARMS uses explicit status values to describe operation results. Each operation has documented preconditions and a result contract. The caller is responsible for satisfying the preconditions.</p>
-<dl>
+<dl class="definition-list">
   <dt>Fallible operation</dt>
   <dd>Even when its preconditions are satisfied, the operation may return a documented failure status. The caller must handle that result.</dd>
   <dt>Conditionally infallible operation</dt>
@@ -119,17 +119,17 @@ return Arcadia_ARMS_shutdown();</code></pre>
   <h2>Module Interface</h2>
   <h3 id="status-codes">Status codes</h3>
 <p>Functions returning <code>Arcadia_ARMS_Status</code> report results explicitly, without jumps. Check the operation-specific contract rather than assuming every nonzero result leaves state unchanged.</p>
-<table>
-  <thead><tr><th>Status suffix</th><th>Meaning</th></tr></thead>
+<table class="data-table">
+  <thead><tr><th scope="col">Status suffix</th><th scope="col">Meaning</th></tr></thead>
   <tbody>
-    <tr><td>Success</td><td>Operation completed.</td></tr>
-    <tr><td>ArgumentValueInvalid</td><td>Invalid argument.</td></tr>
-    <tr><td>AllocationFailed</td><td>Allocation failed.</td></tr>
-    <tr><td>TypeExists</td><td>The type is already registered.</td></tr>
-    <tr><td>TypeNotExists</td><td>The requested type is not registered.</td></tr>
-    <tr><td>OperationInvalid</td><td>Operation not valid in the current state.</td></tr>
-    <tr><td>EnvironmentFailed</td><td>Native environment failure.</td></tr>
-    <tr><td>MutexAbandoned</td><td>Mutex ownership acquired on Windows after previous owner termination; protected data may be inconsistent.</td></tr>
+    <tr><td><code>Success</code></td><td>Operation completed.</td></tr>
+    <tr><td><code>ArgumentValueInvalid</code></td><td>Invalid argument.</td></tr>
+    <tr><td><code>AllocationFailed</code></td><td>Allocation failed.</td></tr>
+    <tr><td><code>TypeExists</code></td><td>The type is already registered.</td></tr>
+    <tr><td><code>TypeNotExists</code></td><td>The requested type is not registered.</td></tr>
+    <tr><td><code>OperationInvalid</code></td><td>Operation not valid in the current state.</td></tr>
+    <tr><td><code>EnvironmentFailed</code></td><td>Native environment failure.</td></tr>
+    <tr><td><code>MutexAbandoned</code></td><td>Mutex ownership acquired on Windows after previous owner termination; protected data may be inconsistent.</td></tr>
   </tbody>
 </table>
 <h3 id="recursive-mutex">Recursive mutexes</h3>
@@ -138,8 +138,8 @@ return Arcadia_ARMS_shutdown();</code></pre>
 <p>Initialization and acquisition are fallible operations. Release by the owner and destruction of an initialized, unlocked mutex with no concurrent users are <a href="#operation-contracts">conditionally infallible</a>. Callers satisfying those preconditions may rely on success. Unexpected native cleanup failures are invariant violations and terminate the process, including in release builds. Detectable null arguments and uninitialized state still return semantic diagnostics; destruction while owned or in use is prohibited and need not be detected.</p>
 <p>On Windows, <code>MutexAbandoned</code> also grants ownership and requires an unlock; the caller must check or repair protected state before continuing. Other unsuccessful acquisitions do not grant ownership. POSIX does not promise recovery when a thread exits holding the mutex. Unlock by a non-owner is invalid. <code>Arcadia_ARMS_Mutex_uninitialize</code> releases the native resource and clears the storage on success. Null arguments return <code>ArgumentValueInvalid</code>; invalid initialization state returns <code>OperationInvalid</code>.</p>
 <h4>Operation results</h4>
-<table>
-  <thead><tr><th>Operation</th><th>Results under proper use</th></tr></thead>
+<table class="data-table">
+  <thead><tr><th scope="col">Operation</th><th scope="col">Results under proper use</th></tr></thead>
   <tbody>
     <tr><td><code>Arcadia_ARMS_Mutex_initialize</code></td><td>Success, AllocationFailed, EnvironmentFailed. Failure leaves zero-initialized storage unchanged.</td></tr>
     <tr><td><code>Arcadia_ARMS_Mutex_lock</code></td><td>Success or MutexAbandoned grants ownership. OperationInvalid may indicate a recursion limit; EnvironmentFailed indicates another native acquisition error. Neither grants another acquisition.</td></tr>
@@ -485,7 +485,7 @@ The memory manager returned is valid as long as Arcadia ARMS is initialized.
     </div>
     <div class="right-column">
       <div>Website maintained by Michael Heilmann.</div>
-      <div>Last modified on 19 December 2026.</div>
+      <div>Last modified on 20 December 2026.</div>
     </div>
   </footer>
   </body>

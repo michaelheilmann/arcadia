@@ -537,6 +537,43 @@ body.my-content-page-1 details.contents-panel {
   }
 }
 
+/* Definition lists used for concepts, terms, and other named descriptions. */
+dl.definition-list {
+  margin-block: 1rem;
+}
+
+dl.definition-list > dt {
+  font-weight: bold;
+}
+
+dl.definition-list > dd {
+  margin-block-start: 0.25rem;
+  margin-inline-start: 1.5rem;
+}
+
+dl.definition-list > dd + dt {
+  margin-block-start: 1rem;
+}
+
+/* Tables presenting structured documentation data. */
+table.data-table {
+  width: 100%;
+  margin-block: 1rem;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+table.data-table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--content-panel-border);
+}
+
+table.data-table > thead > tr > th {
+  border-bottom-width: 2px;
+}
+
 /* Shared landing-page layout, banner and navigation. */
 body.my-index-page-1 {
   & > header {
