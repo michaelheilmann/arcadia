@@ -1,11 +1,11 @@
-@{include("./../../Documentation/Commons/header-common.i")}
-<link rel='canonical' href='@{siteAddress}/Arcadia/ADL/Concepts-and-Terms/'>
+<@ include("./../../Documentation/Commons/header-common.i"); @>
+<link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/ADL/Concepts-and-Terms/'>
 <title>Arcadia ADL Concepts and Terms</title>
 </head>
 <body class="my-content-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a> / <a href="@{siteAddress}/Arcadia/ADL/">Arcadia ADL</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a> / <a href="<@ emit(siteAddress); @>/Arcadia/ADL/">Arcadia ADL</a>
     </div>
   </header>
   <main>
@@ -97,7 +97,7 @@
       <h2>The definition graph</h2>
       <p>
       A definition graph is distinct from the opt-in
-      <a href="@{siteAddress}/Arcadia/ADL/Specification/#graph-composition">graph-composition
+      <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Specification/#graph-composition">graph-composition
       front end</a>. That front end expands named templates and parameterized
       instances into ordinary definitions before linking; it is not a runtime
       interpreter or an additional mixer. Its supported local types and validation
@@ -149,6 +149,6 @@
     </div>
     <div class="right-column"></div>
   </main>
-  @{include("./../../Documentation/footer.i")}
+  <@ include("./../../Documentation/footer.i"); @>
 </body>
 </html>

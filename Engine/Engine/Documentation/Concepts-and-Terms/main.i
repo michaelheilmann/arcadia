@@ -1,4 +1,4 @@
-@{include("./disclaimer.i")}
+<@ include("./disclaimer.i"); @>
 
 <h2>Introduction</h2>
 

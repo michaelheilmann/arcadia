@@ -2,14 +2,14 @@
 
 <p>
 This specification defines the Data Definition Language Schema (DDLS), a declarative way to describe constraints on
-values written in the <a href="@{siteAddress}/specifications/data-definition-language/index.html">Data Definition Language (DDL)</a>.
+values written in the <a href="<@ emit(siteAddress); @>/specifications/data-definition-language/index.html">Data Definition Language (DDL)</a>.
 It is intended for readers of DDL who need to describe or validate structured data.
 </p>
 
 <p>
 A DDLS schema is itself written as a DDL value. A DDLS reader interprets that value as a schema;
 a validator then checks a separate DDL value against a named schema.
-Read the <a href="@{siteAddress}/specifications/data-definition-language/index.html#semantical-translation">DDL semantical translation</a>
+Read the <a href="<@ emit(siteAddress); @>/specifications/data-definition-language/index.html#semantical-translation">DDL semantical translation</a>
 first for the DDL value model. This page describes DDLS values and validation, not a replacement for the DDL lexical or syntactical rules.
 </p>
 
@@ -22,7 +22,7 @@ and a <code>definition</code> map. The <a href="#schema-type">schema translation
 <h2 id="notations">2 Notation</h2>
 
 <p>This specification describes DDL values as defined by the
-<a href="@{siteAddress}/specifications/data-definition-language/index.html#semantical-translation">DDL semantical translation</a>.
+<a href="<@ emit(siteAddress); @>/specifications/data-definition-language/index.html#semantical-translation">DDL semantical translation</a>.
 Names such as <code>kind</code> and <code>name</code> denote entries in a DDL map;
 quoted words such as <code>"Map"</code> denote DDL string values. A DDLS value is the
 interpretation of a DDL schema description, not the DDL value being validated.</p>
@@ -55,16 +55,16 @@ definition cannot be read, translation fails. The following error categories des
 </table>
 </div>
 
-@{include("./any-type.i")}
-@{include("./boolean-type.i")}
-@{include("./choice-type.i")}
-@{include("./list-type.i")}
-@{include("./map-type.i")}
-@{include("./number-type.i")}
-@{include("./schema-type.i")}
-@{include("./schema-reference-type.i")}
-@{include("./string-type.i")}
-@{include("./void-type.i")}
+<@ include("./any-type.i"); @>
+<@ include("./boolean-type.i"); @>
+<@ include("./choice-type.i"); @>
+<@ include("./list-type.i"); @>
+<@ include("./map-type.i"); @>
+<@ include("./number-type.i"); @>
+<@ include("./schema-type.i"); @>
+<@ include("./schema-reference-type.i"); @>
+<@ include("./string-type.i"); @>
+<@ include("./void-type.i"); @>
 
 <h2 id="validation">4 Validation</h2>
 <p>A validation context contains named schemas. Each schema has a <code>name</code>

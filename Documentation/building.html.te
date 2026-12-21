@@ -1,17 +1,17 @@
-  @{include("./Commons/header-common.i")}
+  <@ include("./Commons/header-common.i"); @>
 
-  <link rel='canonical' href='@{siteAddress}/building'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/building'>
   <title>Building Arcadia</title>
 
   <meta property="og:title" content="Building Arcadia">
   <meta property="og:description" content="How to build Project Arcadia from source under Windows 11 and Visual Studio Community 2022, and under Linux.">
   <meta name="description" content="How to build Project Arcadia from source under Windows 11 and Visual Studio Community 2022, and under Linux.">
-  <meta name="author" content="@{siteAuthor}">
+  <meta name="author" content="<@ emit(siteAuthor); @>">
 </head>
 <body class="my-content-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a>
     </div>
   </header>
   <main>
@@ -26,7 +26,7 @@
 
       <h2>Getting the sources</h2>
 
-      <p>Check out the <a href='@{arcadiaGitHubAddress}'>Arcadia GitHub repository</a> into a directory in your file
+      <p>Check out the <a href='<@ emit(arcadiaGitHubAddress); @>'>Arcadia GitHub repository</a> into a directory in your file
       system. This manual calls that directory the <em>source directory</em>.</p>
 
       <pre><code>git clone https://github.com/michaelheilmann/arcadia</code></pre>
@@ -55,7 +55,7 @@ cmake -S &lt;source-directory&gt; -B &lt;build-directory&gt;/Win32 --preset Win3
 
       <p>Arcadia depends on external libraries &mdash; a C/C++ runtime, libpng, and others. They are <em>not</em>
       part of the repository. They are downloaded as a prebuilt archive from the releases of the
-      <a href='@{arcadiaDependenciesGitHubAddress}'>Arcadia dependencies repository</a>. The CMake target
+      <a href='<@ emit(arcadiaDependenciesGitHubAddress); @>'>Arcadia dependencies repository</a>. The CMake target
       <code>Arcadia.InstallDependencies</code> performs that download for you. Run it once per build directory, after
       the first configure step:</p>
 
@@ -139,6 +139,6 @@ ctest --test-dir &lt;build-directory&gt;/x64 -C Debug -R Arcadia.Ring2.Tests.Str
     </div>
     <div class="right-column"></div>
   </main>
-  @{include("./footer.i")}
+  <@ include("./footer.i"); @>
 </body>
 </html>

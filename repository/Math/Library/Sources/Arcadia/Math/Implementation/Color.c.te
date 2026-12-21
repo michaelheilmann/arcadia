@@ -1,6 +1,6 @@
-// The author of this software is Michael Heilmann (contact@@michaelheilmann.com).
+// The author of this software is Michael Heilmann (contact@michaelheilmann.com).
 //
-// Copyright(c) 2024-@{year()} Michael Heilmann (contact@@michaelheilmann.com).
+// Copyright(c) 2024-<@ emit(year()); @> Michael Heilmann (contact@michaelheilmann.com).
 //
 // Permission to use, copy, modify, and distribute this software for any
 // purpose without fee is hereby granted, provided that this entire notice
@@ -14,40 +14,40 @@
 // OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
 
 #define ARCADIA_MATH_MODULE (1)
-#include "Arcadia/Math/Implementation/Color@{numberOfComponents}@{componentSuffix}.h"
+#include "Arcadia/Math/Implementation/Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>.h"
 
-Arcadia_StaticAssert(@{minimumComponentValue} <= @{maximumComponentValue}, "minimum component value must be smaller than or equal to the maximum component value");
+Arcadia_StaticAssert(<@ emit(minimumComponentValue); @> <= <@ emit(maximumComponentValue); @>, "minimum component value must be smaller than or equal to the maximum component value");
 
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_constructImpl
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self
   );
 
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_initializeDispatchImpl
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}Dispatch* self
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>Dispatch* self
   );
 
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_clone
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_clone
   (
     Arcadia_Thread* thread
   );
 
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_isEqualTo
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_isEqualTo
   (
     Arcadia_Thread* thread
   );
 
 static const Arcadia_ObjectType_Operations _objectTypeOperations = {
   Arcadia_ObjectType_Operations_Initializer,
-  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_constructImpl,
-  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_initializeDispatchImpl,
+  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_constructImpl,
+  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_initializeDispatchImpl,
 };
 
 static const Arcadia_TypeDescriptor_Operations _typeOperations = {
@@ -55,96 +55,96 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
   .objectTypeOperations = &_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Math.Color@{numberOfComponents}@{componentSuffix}", Arcadia_Math_Color@{numberOfComponents}@{componentSuffix},
+Arcadia_defineObjectType(u8"Arcadia.Math.Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>", Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>,
                          u8"Arcadia.Object", Arcadia_Object,
                          &_typeOperations);
 
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}*
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_create
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>*
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_create
   (
     Arcadia_Thread* thread
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
+  _Arcadia_BeginCreate(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
   Arcadia_ValueStack_pushNatural8Value(thread, 0);
-  _Arcadia_EndCreate(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
+  _Arcadia_EndCreate(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
 }
 
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}*
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_create4
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>*
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_create4
   (
     Arcadia_Thread* thread,
-    @{componentType} r,
-    @{componentType} g,
-    @{componentType} b,
-    @{componentType} a
+    <@ emit(componentType); @> r,
+    <@ emit(componentType); @> g,
+    <@ emit(componentType); @> b,
+    <@ emit(componentType); @> a
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
-  Arcadia_ValueStack_push@{componentSuffix}Value(thread, r);
-  Arcadia_ValueStack_push@{componentSuffix}Value(thread, g);
-  Arcadia_ValueStack_push@{componentSuffix}Value(thread, b);
-  Arcadia_ValueStack_push@{componentSuffix}Value(thread, a);
-  Arcadia_ValueStack_pushNatural8Value(thread, @{numberOfComponents});
-  _Arcadia_EndCreate(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
+  _Arcadia_BeginCreate(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
+  Arcadia_ValueStack_push<@ emit(componentSuffix); @>Value(thread, r);
+  Arcadia_ValueStack_push<@ emit(componentSuffix); @>Value(thread, g);
+  Arcadia_ValueStack_push<@ emit(componentSuffix); @>Value(thread, b);
+  Arcadia_ValueStack_push<@ emit(componentSuffix); @>Value(thread, a);
+  Arcadia_ValueStack_pushNatural8Value(thread, <@ emit(numberOfComponents); @>);
+  _Arcadia_EndCreate(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
 }
 
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}*
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_create4v
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>*
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_create4v
   (
     Arcadia_Thread* thread,
-    @{componentType} const* values
+    <@ emit(componentType); @> const* values
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
-  for (Arcadia_SizeValue i = 0, n = @{numberOfComponents}; i < n; ++i) {
-    Arcadia_ValueStack_push@{componentSuffix}Value(thread, values[i]);
+  _Arcadia_BeginCreate(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
+  for (Arcadia_SizeValue i = 0, n = <@ emit(numberOfComponents); @>; i < n; ++i) {
+    Arcadia_ValueStack_push<@ emit(componentSuffix); @>Value(thread, values[i]);
   }
-  Arcadia_ValueStack_pushNatural8Value(thread, @{numberOfComponents});
-  _Arcadia_EndCreate(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
+  Arcadia_ValueStack_pushNatural8Value(thread, <@ emit(numberOfComponents); @>);
+  _Arcadia_EndCreate(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
 }
 
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_constructImpl
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self
   )
 {
-  Arcadia_EnterConstructor(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
+  Arcadia_EnterConstructor(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
   {
     Arcadia_ValueStack_pushNatural8Value(thread, 0);
     Arcadia_superTypeConstructor(thread, _type, self);
   }
-  if (@{numberOfComponents} == _numberOfArguments) {
-    for (Arcadia_SizeValue i = 0; i < @{numberOfComponents}; ++i) {
-      self->components[i] = Arcadia_ValueStack_get@{componentSuffix}Value(thread, @{numberOfComponents} - i);
+  if (<@ emit(numberOfComponents); @> == _numberOfArguments) {
+    for (Arcadia_SizeValue i = 0; i < <@ emit(numberOfComponents); @>; ++i) {
+      self->components[i] = Arcadia_ValueStack_get<@ emit(componentSuffix); @>Value(thread, <@ emit(numberOfComponents); @> - i);
     }
   } else if (0 == _numberOfArguments) {
-    for (Arcadia_SizeValue i = 0; i < @{numberOfComponents}; ++i) {
-      self->components[i] = @{minimumComponentValue};
+    for (Arcadia_SizeValue i = 0; i < <@ emit(numberOfComponents); @>; ++i) {
+      self->components[i] = <@ emit(minimumComponentValue); @>;
     }
   } else {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_LeaveConstructor(Arcadia_Math_Color@{numberOfComponents}@{componentSuffix});
+  Arcadia_LeaveConstructor(Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>);
 }
 
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_initializeDispatchImpl
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}Dispatch* self
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>Dispatch* self
   )
 {
-  ((Arcadia_ObjectDispatch*)self)->clone = &Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_clone;
-  ((Arcadia_ObjectDispatch*)self)->isEqualTo = &Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_isEqualTo;
+  ((Arcadia_ObjectDispatch*)self)->clone = &Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_clone;
+  ((Arcadia_ObjectDispatch*)self)->isEqualTo = &Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_isEqualTo;
 }
 
 // The receiver is rooted until the independent clone has been created.
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_clone
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_clone
   (
     Arcadia_Thread* thread
   )
@@ -154,14 +154,14 @@ Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_clone
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_getType(thread));
-  Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* clone = Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_create4v(thread, self->components);
+  Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_getType(thread));
+  Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* clone = Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_create4v(thread, self->components);
   Arcadia_ValueStack_popValues(thread, 2);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)clone);
 }
 
 static void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_isEqualTo
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_isEqualTo
   (
     Arcadia_Thread* thread
   )
@@ -171,20 +171,20 @@ Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_isEqualTo
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_getType(thread));
+  Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_getType(thread));
   if (!Arcadia_ValueStack_isObjectReferenceValue(thread, 1)) {
     Arcadia_ValueStack_popValues(thread, 3);
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
     return;
   }
   Arcadia_Object* otherObject = Arcadia_ValueStack_getObjectReferenceValue(thread, 1);
-  if (!Arcadia_Object_isInstanceOf(thread, otherObject, _Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_getType(thread))) {
+  if (!Arcadia_Object_isInstanceOf(thread, otherObject, _Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_getType(thread))) {
     Arcadia_ValueStack_popValues(thread, 3);
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
     return;
   }
-  Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other = (Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}*)otherObject;
-  for (Arcadia_SizeValue i = 0, n = @{numberOfComponents}; i < n; ++i) {
+  Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other = (Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>*)otherObject;
+  for (Arcadia_SizeValue i = 0, n = <@ emit(numberOfComponents); @>; i < n; ++i) {
     if (self->components[i] != other->components[i]) {
       Arcadia_ValueStack_popValues(thread, 3);
       Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
@@ -196,88 +196,88 @@ Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_isEqualTo
 }
 
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_assign
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_assign
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other
   )
 {
   if (self != other) {
-    for (Arcadia_SizeValue i = 0; i < @{numberOfComponents}; ++i) {
+    for (Arcadia_SizeValue i = 0; i < <@ emit(numberOfComponents); @>; ++i) {
       self->components[i] = other->components[i];
     }
   }
 }
 
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_copyValues
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_copyValues
   (
     Arcadia_Thread* thread,
-    const Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    @{componentType} result[@{numberOfComponents}]
+    const Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    <@ emit(componentType); @> result[<@ emit(numberOfComponents); @>]
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{numberOfComponents}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(numberOfComponents); @>; ++i) {
     result[i] = self->components[i];
   }
 }
 
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_lerp
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_lerp
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other,
-    @{componentType} t
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other,
+    <@ emit(componentType); @> t
   )
 {
-  if (t <= @{minimumComponentValue}) {
+  if (t <= <@ emit(minimumComponentValue); @>) {
     return;
   }
-  if (t >= @{maximumComponentValue}) {
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_assign(thread, self, other);
+  if (t >= <@ emit(maximumComponentValue); @>) {
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_assign(thread, self, other);
     return;
   }
-  @{componentType} s = @{maximumComponentValue} - t;
-  for (Arcadia_SizeValue i = 0; i < @{numberOfComponents}; ++i) {
-    @{componentType} value = s * self->components[i] + t * other->components[i];
-    if (value < @{minimumComponentValue}) {
-      value = @{minimumComponentValue};
-    } else if (value > @{maximumComponentValue}) {
-      value = @{maximumComponentValue};
+  <@ emit(componentType); @> s = <@ emit(maximumComponentValue); @> - t;
+  for (Arcadia_SizeValue i = 0; i < <@ emit(numberOfComponents); @>; ++i) {
+    <@ emit(componentType); @> value = s * self->components[i] + t * other->components[i];
+    if (value < <@ emit(minimumComponentValue); @>) {
+      value = <@ emit(minimumComponentValue); @>;
+    } else if (value > <@ emit(maximumComponentValue); @>) {
+      value = <@ emit(maximumComponentValue); @>;
     }
     self->components[i] = value;
   }
 }
 
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_invert
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_invert
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{numberOfComponents}; ++i) {
-    self->components[i] = @{maximumComponentValue} - other->components[i];
+  for (Arcadia_SizeValue i = 0; i < <@ emit(numberOfComponents); @>; ++i) {
+    self->components[i] = <@ emit(maximumComponentValue); @> - other->components[i];
   }
 }
 
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_add
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_add
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{numberOfComponents}; ++i) {
-    @{componentType} value = self->components[i] + other->components[i];
-    if (value < @{minimumComponentValue}) {
-      value = @{minimumComponentValue};
-    } else if (value > @{maximumComponentValue}) {
-      value = @{maximumComponentValue};
+  for (Arcadia_SizeValue i = 0; i < <@ emit(numberOfComponents); @>; ++i) {
+    <@ emit(componentType); @> value = self->components[i] + other->components[i];
+    if (value < <@ emit(minimumComponentValue); @>) {
+      value = <@ emit(minimumComponentValue); @>;
+    } else if (value > <@ emit(maximumComponentValue); @>) {
+      value = <@ emit(maximumComponentValue); @>;
     }
     self->components[i] = value;
   }

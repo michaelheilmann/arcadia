@@ -1,6 +1,6 @@
-  @{include("./../../../Documentation/Commons/header-common.i")}
+  <@ include("./../../../Documentation/Commons/header-common.i"); @>
 
-  <link rel='canonical' href='@{siteAddress}/Arcadia/TemplateEngine/'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/TemplateEngine/'>
   <title>Michael Heilmann's Arcadia Template Engine</title>
   <style>
   table.invocation-directives {
@@ -27,6 +27,6 @@
 <body class="my-content-page-1 my-tool-documentation">
   <header>
     <div>
-    <a href="@{siteAddress}/">Home</a>
+    <a href="<@ emit(siteAddress); @>/">Home</a>
     </div>
   </header>

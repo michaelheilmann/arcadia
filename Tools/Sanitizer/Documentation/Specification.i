@@ -53,7 +53,7 @@
   reparse points, including junctions, as links. Explicitly selecting a
   symbolic-link or reparse-point root is rejected with status 2. Special
   file types not recognized as regular files or directories are not
-  processed. See <a href="@{siteAddress}/Arcadia/FileSystem/">Arcadia
+  processed. See <a href="<@ emit(siteAddress); @>/Arcadia/FileSystem/">Arcadia
   FileSystem</a> for the underlying API.</p>
 
   <h3>Reporting and writes</h3>

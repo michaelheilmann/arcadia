@@ -1,15 +1,15 @@
-@{include("./../../Commons/header-common.i")}
-  <link rel='canonical' href='@{siteAddress}/specifications/visuals-programming-language/index.html'>
+<@ include("./../../Commons/header-common.i"); @>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/specifications/visuals-programming-language/index.html'>
   <title>Arcadia Visuals Programming Language - Specification</title>
   <style>
-  @{include("./../specification.css.i")}
+  <@ include("./../specification.css.i"); @>
   table { border-collapse: collapse; margin: 1rem 0; }
   th, td { border: 1px solid currentColor; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
   pre { white-space: pre-wrap; }
   </style>
 </head>
 <body class="my-content-page-1">
-  <header><div><a href="@{siteAddress}/">Home</a></div></header>
+  <header><div><a href="<@ emit(siteAddress); @>/">Home</a></div></header>
   <main>
     <div class="left-column"></div>
     <div class="center-column">
@@ -63,7 +63,7 @@
 
       <h2 id="lexical-translation">2. Lexical translation</h2>
       <p>Canonical textual VPL shall select reusable productions and translation rules from
-      <a href="@{siteAddress}/specifications/common-lexical-translations/index.html">Common Lexical
+      <a href="<@ emit(siteAddress); @>/specifications/common-lexical-translations/index.html">Common Lexical
       Translations</a>. The lexical input alphabet is the set of Unicode code points. Shared rules
       are incorporated by reference; VPL-specific additions or refinements shall be stated explicitly.</p>
       <pre><code>name                : Lexical.Name
@@ -514,8 +514,8 @@ result : int = load field</code></pre>
       also compare each embedded built-in with its independently parsed checked-in source file.
       Diagnostic tests use canonical verification and the shared diagnostic context.</p>
 
-      @{include("./text-format.i")}
-      @{include("./glsl-backend.i")}
+      <@ include("./text-format.i"); @>
+      <@ include("./glsl-backend.i"); @>
 
       <h2 id="pending">13. Conformance and extensions</h2>
       <p>Version-1 conformance evidence includes positive and negative text/binding cases, constructor
@@ -538,8 +538,8 @@ result : int = load field</code></pre>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
-      <div>Website maintained by @{siteAuthor}.</div>
-      <div>Last modified on @{dayOfMonth()} @{monthName()} @{year()}.</div>
+      <div>Website maintained by <@ emit(siteAuthor); @>.</div>
+      <div>Last modified on <@ emit(dayOfMonth()); @> <@ emit(monthName()); @> <@ emit(year()); @>.</div>
     </div>
   </footer>
 </body>

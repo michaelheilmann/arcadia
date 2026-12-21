@@ -68,7 +68,7 @@ body.my-error-page-1 footer a {
   font-size: var(--default-font-size);
 }
 
-@@media (max-width: 64rem) {
+@media (max-width: 64rem) {
   body.my-index-page-1 {
     & > header {
       flex-direction: column;

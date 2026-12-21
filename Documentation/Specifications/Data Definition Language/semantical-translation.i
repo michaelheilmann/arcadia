@@ -43,15 +43,15 @@ The older names <code>DDL.Lexical.true</code> and <code>DDL.Lexical.false</code>
   <caption>Boolean translation<span class="specification-scroll-hint">Scroll horizontally if needed.</span></caption>
   <thead><tr><th scope="col">Production</th><th scope="col">Semantic action</th></tr></thead>
   <tr>
-    <td>\(\text{DDL.Syntactical.Boolean}@@1 : \text{Lexical.Boolean}@@2\)</td>
+    <td>\(\text{DDL.Syntactical.Boolean}@1 : \text{Lexical.Boolean}@2\)</td>
     <td>\(\{ 1.\text{value} := 2.\text{value} \}\)</td>
   </tr>
   <tr>
-    <td>\(\text{Lexical.Boolean}@@1 : \text{Lexical.True}\)</td>
+    <td>\(\text{Lexical.Boolean}@1 : \text{Lexical.True}\)</td>
     <td>\(\{ 1.\text{value} := \textit{true} \}\)</td>
   </tr>
   <tr>
-    <td>\(\text{Lexical.Boolean}@@1 : \text{Lexical.False}\)</td>
+    <td>\(\text{Lexical.Boolean}@1 : \text{Lexical.False}\)</td>
     <td>\(\{ 1.\text{value} := \textit{false} \}\)</td>
   </tr>
 </table>
@@ -73,7 +73,7 @@ introduced by <code>e</code> or <code>E</code> with an optional sign and at leas
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-    \text{DDL.Syntactical.Number}@@1 : \text{Lexical.Number}@@2
+    \text{DDL.Syntactical.Number}@1 : \text{Lexical.Number}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -111,7 +111,7 @@ No Unicode normalization is performed. Surrogate-pair escapes are not supported:
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-    \text{DDL.Syntactical.String}@@1 : \text{Lexical.String}@@2
+    \text{DDL.Syntactical.String}@1 : \text{Lexical.String}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -136,7 +136,7 @@ The type \(\textit{Void}\) has a single value, \(\textit{void}\), expressed by t
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-    \text{DDL.Syntactical.Void}@@1 : \text{Lexical.Void}@@2
+    \text{DDL.Syntactical.Void}@1 : \text{Lexical.Void}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -164,8 +164,8 @@ empty bodies and trailing commas contribute an empty list.
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.List}@@1 : &\text{Lexical.LeftSquareBracket}\\
-                                       &\text{DDL.Syntactical.ListBody}@@2\\
+      \text{DDL.Syntactical.List}@1 : &\text{Lexical.LeftSquareBracket}\\
+                                       &\text{DDL.Syntactical.ListBody}@2\\
                                        &\text{Lexical.RightSquareBracket}
     \end{array}\]</my-formula-box>
     </td>
@@ -179,8 +179,8 @@ empty bodies and trailing commas contribute an empty list.
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.ListBody}@@1 : &\text{DDL.Syntactical.ListBodyElement}@@2\\
-                                           &\text{DDL.Syntactical.ListBodyRest}@@3
+      \text{DDL.Syntactical.ListBody}@1 : &\text{DDL.Syntactical.ListBodyElement}@2\\
+                                           &\text{DDL.Syntactical.ListBodyRest}@3
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -193,7 +193,7 @@ empty bodies and trailing commas contribute an empty list.
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.ListBody}@@1 : \epsilon
+      \text{DDL.Syntactical.ListBody}@1 : \epsilon
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -206,7 +206,7 @@ empty bodies and trailing commas contribute an empty list.
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.ListBodyElement}@@1 : \text{DDL.Syntactical.Value}@@2
+      \text{DDL.Syntactical.ListBodyElement}@1 : \text{DDL.Syntactical.Value}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -219,9 +219,9 @@ empty bodies and trailing commas contribute an empty list.
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.ListBodyRest}@@1 :& \text{Lexical.Comma}\\
-                                              & \text{DDL.Syntactical.ListBodyElement}@@2\\
-                                              & \text{DDL.Syntactical.ListBodyRest}@@3
+      \text{DDL.Syntactical.ListBodyRest}@1 :& \text{Lexical.Comma}\\
+                                              & \text{DDL.Syntactical.ListBodyElement}@2\\
+                                              & \text{DDL.Syntactical.ListBodyRest}@3
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -234,7 +234,7 @@ empty bodies and trailing commas contribute an empty list.
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.ListBodyRest}@@1 : \text{Lexical.Comma}@@2
+      \text{DDL.Syntactical.ListBodyRest}@1 : \text{Lexical.Comma}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -247,7 +247,7 @@ empty bodies and trailing commas contribute an empty list.
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.ListBodyRest}@@1 : \epsilon
+      \text{DDL.Syntactical.ListBodyRest}@1 : \epsilon
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -284,8 +284,8 @@ A value of type \(\textit{Map}\) is expressed in the language by the sentence \(
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.Map}@@1 : &\text{Lexical.LeftCurlyBracket}\\
-                                      &\text{DDL.Syntactical.MapBody}@@2\\
+      \text{DDL.Syntactical.Map}@1 : &\text{Lexical.LeftCurlyBracket}\\
+                                      &\text{DDL.Syntactical.MapBody}@2\\
                                       &\text{Lexical.RightCurlyBracket}
     \end{array}\]</my-formula-box>
     </td>
@@ -299,8 +299,8 @@ A value of type \(\textit{Map}\) is expressed in the language by the sentence \(
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.MapBody}@@1 : &\text{DDL.Syntactical.MapBodyElement}@@2\\
-                                          &\text{DDL.Syntactical.MapBodyRest}@@3
+      \text{DDL.Syntactical.MapBody}@1 : &\text{DDL.Syntactical.MapBodyElement}@2\\
+                                          &\text{DDL.Syntactical.MapBodyRest}@3
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -313,7 +313,7 @@ A value of type \(\textit{Map}\) is expressed in the language by the sentence \(
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.MapBody}@@1 : \epsilon
+      \text{DDL.Syntactical.MapBody}@1 : \epsilon
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -326,9 +326,9 @@ A value of type \(\textit{Map}\) is expressed in the language by the sentence \(
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.MapBodyRest}@@1 : &\text{Lexical.Comma}\\
-                                              &\text{DDL.Syntactical.MapBodyElement}@@2\\
-                                              &\text{DDL.Syntactical.MapBodyRest}@@3
+      \text{DDL.Syntactical.MapBodyRest}@1 : &\text{Lexical.Comma}\\
+                                              &\text{DDL.Syntactical.MapBodyElement}@2\\
+                                              &\text{DDL.Syntactical.MapBodyRest}@3
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -341,7 +341,7 @@ A value of type \(\textit{Map}\) is expressed in the language by the sentence \(
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.MapBodyRest}@@1 : \text{Lexical.Comma}@@2
+      \text{DDL.Syntactical.MapBodyRest}@1 : \text{Lexical.Comma}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -354,7 +354,7 @@ A value of type \(\textit{Map}\) is expressed in the language by the sentence \(
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.MapBodyRest}@@1 : \epsilon
+      \text{DDL.Syntactical.MapBodyRest}@1 : \epsilon
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -367,7 +367,7 @@ A value of type \(\textit{Map}\) is expressed in the language by the sentence \(
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.MapBodyElement}@@1 : \text{Lexical.Name}@@2\;\text{Lexical.Colon}\;\text{DDL.Syntactical.Value}@@3
+      \text{DDL.Syntactical.MapBodyElement}@1 : \text{Lexical.Name}@2\;\text{Lexical.Colon}\;\text{DDL.Syntactical.Value}@3
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -399,7 +399,7 @@ The type \(\textit{Value}\) is the union of the types
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.Value}@@1 : \text{DDL.Syntactical.Boolean}@@2
+      \text{DDL.Syntactical.Value}@1 : \text{DDL.Syntactical.Boolean}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -411,7 +411,7 @@ The type \(\textit{Value}\) is the union of the types
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.Value}@@1 : \text{DDL.Syntactical.List}@@2
+      \text{DDL.Syntactical.Value}@1 : \text{DDL.Syntactical.List}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -423,7 +423,7 @@ The type \(\textit{Value}\) is the union of the types
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.Value}@@1 : \text{DDL.Syntactical.Map}@@2
+      \text{DDL.Syntactical.Value}@1 : \text{DDL.Syntactical.Map}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -435,7 +435,7 @@ The type \(\textit{Value}\) is the union of the types
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.Value}@@1 : \text{DDL.Syntactical.Number}@@2
+      \text{DDL.Syntactical.Value}@1 : \text{DDL.Syntactical.Number}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -447,7 +447,7 @@ The type \(\textit{Value}\) is the union of the types
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.Value}@@1 : \text{DDL.Syntactical.String}@@2
+      \text{DDL.Syntactical.Value}@1 : \text{DDL.Syntactical.String}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>
@@ -459,7 +459,7 @@ The type \(\textit{Value}\) is the union of the types
   <tr>
     <td>
     <my-formula-box class="align-left">\[\begin{array}{ll}
-      \text{DDL.Syntactical.Value}@@1 : \text{DDL.Syntactical.Void}@@2
+      \text{DDL.Syntactical.Value}@1 : \text{DDL.Syntactical.Void}@2
     \end{array}\]</my-formula-box>
     </td>
     <td>

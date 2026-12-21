@@ -37,7 +37,7 @@ The scanner rejects <code>+</code>, <code>-</code>, <code>+e2</code> and incompl
 Valid forms such as <code>+1</code>, <code>.1</code>, <code>1.</code> and <code>1e2</code> retain their exact spelling.
 This error-classification rule does not change the accepted numeric forms or the validation contract of direct Number-node API calls.</p>
 <p>The short escapes follow the
-<a href="@{siteAddress}/specifications/common-lexical-translations/index.html#productions-string-literal">shared string translation rules</a>:
+<a href="<@ emit(siteAddress); @>/specifications/common-lexical-translations/index.html#productions-string-literal">shared string translation rules</a>:
 <code>\b</code> denotes U+0008 (backspace), <code>\f</code> U+000C, <code>\t</code> U+0009,
 <code>\v</code> U+000B and <code>\0</code> U+0000 (embedded NUL).
 Braced escapes decode to Unicode scalar values; UTF-16 surrogate-pair escapes and normalization are not supported.</p>

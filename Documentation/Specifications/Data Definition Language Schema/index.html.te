@@ -1,24 +1,24 @@
-  @{include("./../../Commons/header-common.i")}
+  <@ include("./../../Commons/header-common.i"); @>
   <style>
-  @{include("./../specification.css.i")}
+  <@ include("./../specification.css.i"); @>
   </style>
 
-  <link rel='canonical' href='@{siteAddress}/specifications/data-definition-language-schema/index.html'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/specifications/data-definition-language-schema/index.html'>
   <title>Data Definition Language Schema (draft, v0.2)</title>
 </head>
 <body class="my-content-page-1 specification">
   <a class="specification-skip" href="#introduction">Skip to specification</a>
   <header>
-  @{include("./../../Commons/mathjax-definitions.i")}
+  <@ include("./../../Commons/mathjax-definitions.i"); @>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
-    @{include("./../../Commons/contents-jump.i")}
+    <@ include("./../../Commons/contents-jump.i"); @>
   </header>
   <main>
     <div class="left-column"></div>
     <div class="right-column">
-      @{include("./../../Commons/contents-panel-start.i")}
+      <@ include("./../../Commons/contents-panel-start.i"); @>
           <ul>
             <li><a href="#introduction">1 Introduction</a></li>
             <li><a href="#notations">2 Notation</a></li>
@@ -42,20 +42,20 @@
             <li><a href="#schema-reference-resolution">4.5 Schema reference resolution</a></li>
             <li><a href="#acceptance-and-rejection">4.6 Acceptance and rejection</a></li>
           </ul>
-        @{include("./../../Commons/contents-panel-end.i")}
+        <@ include("./../../Commons/contents-panel-end.i"); @>
     </div>
     <div class="center-column">
     <h1>Data Definition Language Schema (draft, v0.2)</h1>
-    @{include("./contents.i")}
+    <@ include("./contents.i"); @>
   </div>
   </main>
-  @{include("./../navigation.i")}
+  <@ include("./../navigation.i"); @>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
-      <div>Website maintained by @{siteAuthor}.</div>
-      <div>Last modified on @{dayOfMonth()} @{monthName()} @{year()}.</div>
+      <div>Website maintained by <@ emit(siteAuthor); @>.</div>
+      <div>Last modified on <@ emit(dayOfMonth()); @> <@ emit(monthName()); @> <@ emit(year()); @>.</div>
     </div>
   </footer>
 </body>

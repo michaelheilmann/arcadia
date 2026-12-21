@@ -1,17 +1,17 @@
-  @{include("./../../../../Documentation/Commons/header-common.i")}
+  <@ include("./../../../../Documentation/Commons/header-common.i"); @>
 
   <style>
   </style>
 
-  <link rel='canonical' href='@{siteAddress}/Arcadia/Engine/Concepts-and-Terms/'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/Engine/Concepts-and-Terms/'>
   <title>Arcadia Engine Concepts and Terms</title>
 </head>
 
   <body class="my-content-page-1">
     <header>
-      @{include("./../../../../Documentation/Commons/mathjax-definitions.i")}
+      <@ include("./../../../../Documentation/Commons/mathjax-definitions.i"); @>
       <div class="navigation breadcrumbs">
-        <a href="@{siteAddress}/">Home</a> / <a href="@{siteAddress}/Arcadia/Engine/">Arcadia Engine</a>
+        <a href="<@ emit(siteAddress); @>/">Home</a> / <a href="<@ emit(siteAddress); @>/Arcadia/Engine/">Arcadia Engine</a>
       </div>
     </header>
     <main>
@@ -24,7 +24,7 @@
       <div class="abstract">
       </div>
 
-    @{include("./main.i")}
+    <@ include("./main.i"); @>
 
       </div>
       <div class="right-column">
@@ -35,6 +35,6 @@
       </div>
 
     </main>
-    @{include("./../../../../Documentation/footer.i")}
+    <@ include("./../../../../Documentation/footer.i"); @>
   </body>
 </html>

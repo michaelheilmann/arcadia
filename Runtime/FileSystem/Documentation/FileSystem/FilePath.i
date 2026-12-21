@@ -40,10 +40,10 @@
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("FileSystem/FilePath/parseGeneric.i")}
-@{include("FileSystem/FilePath/parseNative.i")}
-@{include("FileSystem/FilePath/parseUnix.i")}
-@{include("FileSystem/FilePath/parseWindows.i")}
+<@ include("FileSystem/FilePath/parseGeneric.i"); @>
+<@ include("FileSystem/FilePath/parseNative.i"); @>
+<@ include("FileSystem/FilePath/parseUnix.i"); @>
+<@ include("FileSystem/FilePath/parseWindows.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 

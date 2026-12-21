@@ -1,12 +1,12 @@
 /* Copyright (c) 2024-2025 Michael Heilmann. All rights reserved. */
-@{include("./foundations-css.i")}
-@{include("./page-layout-css.i")}
-@{include("./content-css.i")}
-@{include("./index-page-css.i")}
-@{include("./topic-css.i")}
+<@ include("./foundations-css.i"); @>
+<@ include("./page-layout-css.i"); @>
+<@ include("./content-css.i"); @>
+<@ include("./index-page-css.i"); @>
+<@ include("./topic-css.i"); @>
 
-@{include("./news-css.i")}
-@{include("./theme-1-colors.css.i")}
+<@ include("./news-css.i"); @>
+<@ include("./theme-1-colors.css.i"); @>
 
 /* Shared code and example styles for Arcadia tool documentation pages. */
-@{include("./tool-documentation-css.i")}
+<@ include("./tool-documentation-css.i"); @>

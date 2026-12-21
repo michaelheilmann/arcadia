@@ -1,11 +1,11 @@
-  @{include("./Commons/header-common.i")}
-  <link rel='canonical' href='@{siteAddress}/data-protection-statement.html'>
+  <@ include("./Commons/header-common.i"); @>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/data-protection-statement.html'>
   <title>Data Protection Statement<</title>
 </head>
 <body class="my-content-page-1">
   <header>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
   </header>
   <main>
@@ -17,14 +17,14 @@
     and to what extent. This Privacy Policy applies to all processing of personal data carried out by me, both in the context of providing my services and in particular on our websites,
     in mobile applications, and within external online presences, such as our social media profiles (hereinafter collectively referred to as the "online offering”).
     </p>
-    @{include("./Data Protection Statement/Controller.i")}
-    @{include("./Data Protection Statement/OverviewOfProcessingActivities.i")}
-    @{include("./Data Protection Statement/RelevantLegalBases.i")}
-    @{include("./Data Protection Statement/RightsOfDataSubjects.i")}
-    @{include("./Data Protection Statement/DefinitionsOfTerms.i")}
+    <@ include("./Data Protection Statement/Controller.i"); @>
+    <@ include("./Data Protection Statement/OverviewOfProcessingActivities.i"); @>
+    <@ include("./Data Protection Statement/RelevantLegalBases.i"); @>
+    <@ include("./Data Protection Statement/RightsOfDataSubjects.i"); @>
+    <@ include("./Data Protection Statement/DefinitionsOfTerms.i"); @>
   </div>
   <div class="right-column"></div>
   </main>
-  @{include("./footer.i")}
+  <@ include("./footer.i"); @>
 </body>
 </html>

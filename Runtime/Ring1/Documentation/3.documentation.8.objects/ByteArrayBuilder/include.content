@@ -5,14 +5,14 @@
 </section>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-@{include("./3.documentation.8.objects/ByteArrayBuilder/clear.content")}
-@{include("./3.documentation.8.objects/ByteArrayBuilder/create.content")}
-@{include("./3.documentation.8.objects/ByteArrayBuilder/getBytes.content")}
-@{include("./3.documentation.8.objects/ByteArrayBuilder/getNumberOfBytes.content")}
-@{include("./3.documentation.8.objects/ByteArrayBuilder/getSize.content")}
-@{include("./3.documentation.8.objects/ByteArrayBuilder/insertBackBytes.content")}
-@{include("./3.documentation.8.objects/ByteArrayBuilder/insertBytes.content")}
-@{include("./3.documentation.8.objects/ByteArrayBuilder/insertFrontBytes.content")}
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/clear.content"); @>
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/create.content"); @>
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/getBytes.content"); @>
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/getNumberOfBytes.content"); @>
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/getSize.content"); @>
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/insertBackBytes.content"); @>
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/insertBytes.content"); @>
+<@ include("./3.documentation.8.objects/ByteArrayBuilder/insertFrontBytes.content"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 

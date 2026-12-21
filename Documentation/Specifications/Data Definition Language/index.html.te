@@ -1,28 +1,28 @@
-  @{include("./../../Commons/header-common.i")}
+  <@ include("./../../Commons/header-common.i"); @>
 
   <style>
-  @{include("./../specification.css.i")}
-  @{include("./ddl.css.i")}
+  <@ include("./../specification.css.i"); @>
+  <@ include("./ddl.css.i"); @>
   </style>
 
-  <link rel='canonical' href='@{siteAddress}/specifications/data-definition-language/index.html'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/specifications/data-definition-language/index.html'>
   <title>Data Definition Language</title>
 </head>
 <body class="my-content-page-1 specification ddl-spec">
   <a class="specification-skip" href="#introduction">Skip to specification</a>
   <header>
-  @{include("./../../Commons/mathjax-definitions.i")}
+  <@ include("./../../Commons/mathjax-definitions.i"); @>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
-    @{include("./../../Commons/contents-jump.i")}
+    <@ include("./../../Commons/contents-jump.i"); @>
   </header>
   <main>
     <div class="left-column"></div>
     <div class="right-column">
-      @{include("./../../Commons/contents-panel-start.i")}
-          @{include("./contents-navigation.i")}
-        @{include("./../../Commons/contents-panel-end.i")}
+      <@ include("./../../Commons/contents-panel-start.i"); @>
+          <@ include("./contents-navigation.i"); @>
+        <@ include("./../../Commons/contents-panel-end.i"); @>
     </div>
     <div class="center-column">
 
@@ -35,12 +35,12 @@
     A document is a sequence of Unicode code points describing one value: a Boolean, Number, String, Void, List or Map.
     Lists and maps can contain other values, including nested collections.</p>
     <p>Start with the complete example and type reference below. The three translation sections then define the formal rules.
-    <a href="@{siteAddress}/specifications/data-definition-language-schema/index.html">Data Definition Language Schema (DDLS)</a>
+    <a href="<@ emit(siteAddress); @>/specifications/data-definition-language-schema/index.html">Data Definition Language Schema (DDLS)</a>
     describes constraints on DDL data; it is separate from the DDL grammar. This page does not claim that proposed DDLS versions are implemented.</p>
     <p class="box">DDL selects specific rules from the shared lexical specification.
     The <a href="#conformance">conformance notes</a> summarize these selections, verified reader boundaries and migration guidance.</p>
 
-    @{include("./reader-guide.i")}
+    <@ include("./reader-guide.i"); @>
 
     <h2 id="translation">4 Translation pipeline</h2>
     <ol>
@@ -51,28 +51,28 @@
       duplicate names in a map are rejected.</li>
     </ol>
 
-    @{include("./lexical-translation.i")}
-    @{include("./syntactical-translation.i")}
-    @{include("./semantical-translation.i")}
-    @{include("./conformance.i")}
+    <@ include("./lexical-translation.i"); @>
+    <@ include("./syntactical-translation.i"); @>
+    <@ include("./semantical-translation.i"); @>
+    <@ include("./conformance.i"); @>
 
     <h2 id="references">10 References</h2>
     <ul>
-      <li><a href="@{siteAddress}/specifications/common-lexical-translations/index.html">Common Lexical Translations</a>: shared word productions (see DDL-specific conformance notes).</li>
-      <li><a href="@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs/index.html">Mathematical Definitions, Notations and Proofs</a>: grammar and list notation.</li>
-      <li><a href="@{siteAddress}/specifications/data-definition-language-schema/index.html">DDLS specification</a>: schema constraints.</li>
+      <li><a href="<@ emit(siteAddress); @>/specifications/common-lexical-translations/index.html">Common Lexical Translations</a>: shared word productions (see DDL-specific conformance notes).</li>
+      <li><a href="<@ emit(siteAddress); @>/specifications/mathematical-definitions-notations-and-proofs/index.html">Mathematical Definitions, Notations and Proofs</a>: grammar and list notation.</li>
+      <li><a href="<@ emit(siteAddress); @>/specifications/data-definition-language-schema/index.html">DDLS specification</a>: schema constraints.</li>
       <li id="reference-aho">Aho, Sethi and Ullman, <cite>Compilers: Principles, Techniques, and Tools</cite>, first edition, p. 305: syntax-directed translation.</li>
     </ul>
 
   </div>
   </main>
-  @{include("./../navigation.i")}
+  <@ include("./../navigation.i"); @>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
-      <div>Website maintained by @{siteAuthor}.</div>
-      <div>Last modified on @{dayOfMonth()} @{monthName()} @{year()}.</div>
+      <div>Website maintained by <@ emit(siteAuthor); @>.</div>
+      <div>Last modified on <@ emit(dayOfMonth()); @> <@ emit(monthName()); @> <@ emit(year()); @>.</div>
     </div>
   </footer>
 </body>

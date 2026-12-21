@@ -1,4 +1,4 @@
-@@media not print {
+@media not print {
   :root {
     --black: rgb(3,3,3);
     --white: rgb(252,252,252);
@@ -6,7 +6,7 @@
     --bright-blue : #85ADFF;
   }
 }
-@@media print {
+@media print {
   :root {
     --black: black;
     --white: white;
@@ -15,7 +15,7 @@
   }
 }
 
-@{include("./fonts-1.i")}
+<@ include("./fonts-1.i"); @>
 
 /* Theme #1
  * For themting, we use "scoped CSS variables".

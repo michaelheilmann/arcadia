@@ -77,6 +77,6 @@ fails validation.</p>
 </code></pre>
 <p>Invalid DDL lexical or syntactical input remains an error of the DDL
 reader before DDLS schema translation. The
-<a href="@{siteAddress}/specifications/data-definition-language/index.html#type-string">DDL String definition</a>
+<a href="<@ emit(siteAddress); @>/specifications/data-definition-language/index.html#type-string">DDL String definition</a>
 governs escape syntax. DDLS error categories do not prescribe exact
 diagnostic message text or C API representations.</p>

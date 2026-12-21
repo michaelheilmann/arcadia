@@ -1,26 +1,26 @@
-  @{include("./../Commons/header-common.i")}
-  <link rel='canonical' href='@{siteAddress}/Arcadia/roadmap'>
+  <@ include("./../Commons/header-common.i"); @>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/roadmap'>
   <title>Roadmap</title>
 </head>
 <body class="my-content-page-1">
   <header>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
   </header>
   <main>
     <div class="left-column"></div>
     <div class="center-column">
     <h1>Roadmap</h1>
-    @{include("./Roadmap/Milestone-PDL-2.i")}
-    @{include("./Roadmap/Milestone-CICD-1.i")}
-    @{include("./Roadmap/Milestone-Arcadia.Ring2-7.i")}
-    @{include("./Roadmap/Milestone-Arcadia.Ring2-6.i")}
+    <@ include("./Roadmap/Milestone-PDL-2.i"); @>
+    <@ include("./Roadmap/Milestone-CICD-1.i"); @>
+    <@ include("./Roadmap/Milestone-Arcadia.Ring2-7.i"); @>
+    <@ include("./Roadmap/Milestone-Arcadia.Ring2-6.i"); @>
     <h2>Archive of completed milestones</h2>
-    <p>You can review completed milestones in the <a href="@{siteAddress}/Arcadia/roadmap-archive">roadmap archive</a>.</p>
+    <p>You can review completed milestones in the <a href="<@ emit(siteAddress); @>/Arcadia/roadmap-archive">roadmap archive</a>.</p>
   </div>
   <div class="right-column"></div>
   </main>
-  @{include("./../footer.i")}
+  <@ include("./../footer.i"); @>
 </body>
 </html>

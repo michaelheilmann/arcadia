@@ -1,6 +1,6 @@
-// The author of this software is Michael Heilmann (contact@@michaelheilmann.com).
+// The author of this software is Michael Heilmann (contact@michaelheilmann.com).
 //
-// Copyright(c) 2024-@{year()} Michael Heilmann (contact@@michaelheilmann.com).
+// Copyright(c) 2024-<@ emit(year()); @> Michael Heilmann (contact@michaelheilmann.com).
 //
 // Permission to use, copy, modify, and distribute this software for any
 // purpose without fee is hereby granted, provided that this entire notice
@@ -13,203 +13,203 @@
 // REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
 // OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
 
-#if !defined(ARCADIA_MATH_IMPLEMENTATION_VECTOR@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED)
-#define ARCADIA_MATH_IMPLEMENTATION_VECTOR@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED
+#if !defined(ARCADIA_MATH_IMPLEMENTATION_VECTOR<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED)
+#define ARCADIA_MATH_IMPLEMENTATION_VECTOR<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED
 
 #include "Arcadia/Ring1/Include.h"
 
-Arcadia_declareObjectType(u8"Arcadia.Math.Vector@{dimensionality}@{scalarSuffix}", Arcadia_Math_Vector@{dimensionality}@{scalarSuffix},
+Arcadia_declareObjectType(u8"Arcadia.Math.Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>", Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>,
                           u8"Arcadia.Object");
 
-struct Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}Dispatch {
+struct Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>Dispatch {
   Arcadia_ObjectDispatch _parent;
 };
 
-struct Arcadia_Math_Vector@{dimensionality}@{scalarSuffix} {
+struct Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @> {
   Arcadia_Object _parent;
-  @{scalarType} elements[@{dimensionality}];
+  <@ emit(scalarType); @> elements[<@ emit(dimensionality); @>];
 };
 
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_create
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_create
   (
     Arcadia_Thread* thread
   );
 
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_createWithValues
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_createWithValues
   (
     Arcadia_Thread* thread,
-    @{scalarType} const* values
+    <@ emit(scalarType); @> const* values
   );
 
-/// @@brief Assign the values of another vector to this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@param other A pointer to the other vector.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This vector was assigned the values of the other vector.
+/// @brief Assign the values of another vector to this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @param other A pointer to the other vector.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This vector was assigned the values of the other vector.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_assign
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_assign
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Compute the inversion of one vector and assign the result to this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@param other A pointer to the other vector.
-/// @@post This vector was assigned the values of the inversion of the other vector.
+/// @brief Compute the inversion of one vector and assign the result to this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @param other A pointer to the other vector.
+/// @post This vector was assigned the values of the inversion of the other vector.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_invert
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_invert
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Compute the sum of this vector and another vector and assign the result to this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@param other A pointer to the other vector.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This vector was assigned the result.
+/// @brief Compute the sum of this vector and another vector and assign the result to this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @param other A pointer to the other vector.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This vector was assigned the result.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_add
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_add
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Compute the difference of this vector and another vector and assign the result to this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@param other A pointer to the other vector.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This vector was assigned the result.
+/// @brief Compute the difference of this vector and another vector and assign the result to this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @param other A pointer to the other vector.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This vector was assigned the result.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_subtract
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_subtract
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Linearily interpolate between this vector and another vector and assign the result to this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@param other A pointer to the other vector.
-/// @@param t The interpolation value.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This vector was assigned the result.
+/// @brief Linearily interpolate between this vector and another vector and assign the result to this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @param other A pointer to the other vector.
+/// @param t The interpolation value.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This vector was assigned the result.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_lerp
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_lerp
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other,
-    @{scalarType} t
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other,
+    <@ emit(scalarType); @> t
   );
 
-/// @@brief Normalize this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@error #Arcadia_Status_DivisionByZero The vector is the zero vector.
+/// @brief Normalize this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @error #Arcadia_Status_DivisionByZero The vector is the zero vector.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_normalize
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_normalize
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-/// @@brief Get the length of this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@return The length of this vector.
-@{scalarType}
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getLength
+/// @brief Get the length of this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @return The length of this vector.
+<@ emit(scalarType); @>
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getLength
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-/// @@brief Get the squared length of this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@return The squared length of this vector.
-@{scalarType}
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getSquaredLength
+/// @brief Get the squared length of this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @return The squared length of this vector.
+<@ emit(scalarType); @>
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getSquaredLength
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-/// @@brief Compute the dot product of this vector and another vector.
-/// @@param self A pointer to this vector.
-/// @@param other A pointer to the other vector.
-/// @@return The dot product.
-@{scalarType}
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_dotProduct
+/// @brief Compute the dot product of this vector and another vector.
+/// @param self A pointer to this vector.
+/// @param other A pointer to the other vector.
+/// @return The dot product.
+<@ emit(scalarType); @>
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_dotProduct
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Multiply the elements of this vector with a scalar and assign the result to this vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@param s The scalar
+/// @brief Multiply the elements of this vector with a scalar and assign the result to this vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @param s The scalar
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_multiplyScalar
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_multiplyScalar
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    @{scalarType} s
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    <@ emit(scalarType); @> s
   );
 
-/// @@brief Copy all vector elements into a caller-owned C array.
-/// @@param thread A pointer to this thread.
-/// @@param self The vector to read.
-/// @@param values An output array of at least @{dimensionality} elements.
-/// @@remarks The output does not reference or retain managed storage.
+/// @brief Copy all vector elements into a caller-owned C array.
+/// @param thread A pointer to this thread.
+/// @param self The vector to read.
+/// @param values An output array of at least <@ emit(dimensionality); @> elements.
+/// @remarks The output does not reference or retain managed storage.
 /// The output may alias self->elements.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_copyValues
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_copyValues
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    @{scalarType}* values
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    <@ emit(scalarType); @>* values
   );
 
-/// @@brief Multiply this vector component-wise by another vector.
-/// @@param thread A pointer to this thread.
-/// @@param self The vector to update.
-/// @@param other The component-wise factors.
-/// @@remarks self and other may refer to the same object.
-/// @@post Every element of self is the product of its old value and the corresponding element of other.
+/// @brief Multiply this vector component-wise by another vector.
+/// @param thread A pointer to this thread.
+/// @param self The vector to update.
+/// @param other The component-wise factors.
+/// @remarks self and other may refer to the same object.
+/// @post Every element of self is the product of its old value and the corresponding element of other.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_multiplyComponents
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_multiplyComponents
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Normalize this vector, leaving it unchanged when it is zero.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this vector.
-/// @@remarks Unlike normalize, a zero vector is accepted and remains zero.
+/// @brief Normalize this vector, leaving it unchanged when it is zero.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this vector.
+/// @remarks Unlike normalize, a zero vector is accepted and remains zero.
 /// This is the behavior of the legacy dx_vec3_norm operation.
-/// @@post A nonzero vector is replaced with its unit-length direction.
+/// @post A nonzero vector is replaced with its unit-length direction.
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_normalizeOrZero
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_normalizeOrZero
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-#endif // ARCADIA_MATH_IMPLEMENTATION_VECTOR@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED
+#endif // ARCADIA_MATH_IMPLEMENTATION_VECTOR<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED

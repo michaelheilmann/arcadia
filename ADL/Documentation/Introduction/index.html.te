@@ -1,11 +1,11 @@
-@{include("./../../Documentation/Commons/header-common.i")}
-<link rel='canonical' href='@{siteAddress}/Arcadia/ADL/Introduction/'>
+<@ include("./../../Documentation/Commons/header-common.i"); @>
+<link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/ADL/Introduction/'>
 <title>Arcadia ADL Introduction</title>
 </head>
 <body class="my-content-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a> / <a href="@{siteAddress}/Arcadia/ADL/">Arcadia ADL</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a> / <a href="<@ emit(siteAddress); @>/Arcadia/ADL/">Arcadia ADL</a>
     </div>
   </header>
   <main>
@@ -23,7 +23,7 @@
       <h2>What an ADL asset is</h2>
       <p>
       An ADL asset is a text file in the Arcadia Data Definition Language
-      (<a href="@{siteAddress}/specifications/data-definition-language/">Arcadia DDL</a>).
+      (<a href="<@ emit(siteAddress); @>/specifications/data-definition-language/">Arcadia DDL</a>).
       In the common case the file contains a single map that describes one
       definition. Every ADL definition carries at least two map entries:
       </p>
@@ -99,13 +99,13 @@ Arcadia_ADL_TextureDefinition* definition =
 
       <h2>What else is in this documentation</h2>
       <ul>
-        <li>The <a href="@{siteAddress}/Arcadia/ADL/Concepts-and-Terms/">Concepts and Terms</a> document explains the ideas behind ADL: definitions, readers, schemata, references, and linking.</li>
-        <li>The <a href="@{siteAddress}/Arcadia/ADL/Module-Interface/">Module Interface</a> document is the reference of the public interface of the <code>Arcadia.ADL</code> module.</li>
-        <li>The <a href="@{siteAddress}/Arcadia/ADL/Specification/">Specification</a> document describes the ADL asset format in detail.</li>
+        <li>The <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Concepts-and-Terms/">Concepts and Terms</a> document explains the ideas behind ADL: definitions, readers, schemata, references, and linking.</li>
+        <li>The <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Module-Interface/">Module Interface</a> document is the reference of the public interface of the <code>Arcadia.ADL</code> module.</li>
+        <li>The <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Specification/">Specification</a> document describes the ADL asset format in detail.</li>
       </ul>
     </div>
     <div class="right-column"></div>
   </main>
-  @{include("./../../Documentation/footer.i")}
+  <@ include("./../../Documentation/footer.i"); @>
 </body>
 </html>

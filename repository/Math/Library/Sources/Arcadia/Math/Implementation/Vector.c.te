@@ -1,6 +1,6 @@
-// The author of this software is Michael Heilmann (contact@@michaelheilmann.com).
+// The author of this software is Michael Heilmann (contact@michaelheilmann.com).
 //
-// Copyright(c) 2024-@{year()} Michael Heilmann (contact@@michaelheilmann.com).
+// Copyright(c) 2024-<@ emit(year()); @> Michael Heilmann (contact@michaelheilmann.com).
 //
 // Permission to use, copy, modify, and distribute this software for any
 // purpose without fee is hereby granted, provided that this entire notice
@@ -14,38 +14,38 @@
 // OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
 
 #define ARCADIA_MATH_MODULE (1)
-#include "Arcadia/Math/Implementation/Vector@{dimensionality}@{scalarSuffix}.h"
+#include "Arcadia/Math/Implementation/Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>.h"
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_constructImpl
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_initializeDispatchImpl
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}Dispatch* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>Dispatch* self
   );
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_clone
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_clone
   (
     Arcadia_Thread* thread
   );
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_isEqualTo
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_isEqualTo
   (
     Arcadia_Thread* thread
   );
 
 static const Arcadia_ObjectType_Operations _objectTypeOperations = {
   Arcadia_ObjectType_Operations_Initializer,
-  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_constructImpl,
-  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_initializeDispatchImpl,
+  .construct = (Arcadia_Object_ConstructCallbackFunction*)&Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_constructImpl,
+  .initializeDispatch = (Arcadia_ObjectDispatch_InitializeCallbackFunction*)&Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_initializeDispatchImpl,
 };
 
 static const Arcadia_TypeDescriptor_Operations _typeOperations = {
@@ -53,76 +53,76 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
   .objectTypeOperations = &_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.Math.Vector@{dimensionality}@{scalarSuffix}", Arcadia_Math_Vector@{dimensionality}@{scalarSuffix},
+Arcadia_defineObjectType(u8"Arcadia.Math.Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>", Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>,
                          u8"Arcadia.Object", Arcadia_Object,
                          &_typeOperations);
 
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_create
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_create
   (
     Arcadia_Thread* thread
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Math_Vector@{dimensionality}@{scalarSuffix});
+  _Arcadia_BeginCreate(Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>);
   Arcadia_ValueStack_pushNatural8Value(thread, 0);
-  _Arcadia_EndCreate(Arcadia_Math_Vector@{dimensionality}@{scalarSuffix});
+  _Arcadia_EndCreate(Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>);
 }
 
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_createWithValues
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_createWithValues
   (
     Arcadia_Thread* thread,
-    @{scalarType} const* values
+    <@ emit(scalarType); @> const* values
   )
 {
-  _Arcadia_BeginCreate(Arcadia_Math_Vector@{dimensionality}@{scalarSuffix});
-  for (Arcadia_SizeValue i = 0, n = @{dimensionality}; i < n; ++i) {
-    Arcadia_ValueStack_push@{scalarSuffix}Value(thread, values[i]);
+  _Arcadia_BeginCreate(Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>);
+  for (Arcadia_SizeValue i = 0, n = <@ emit(dimensionality); @>; i < n; ++i) {
+    Arcadia_ValueStack_push<@ emit(scalarSuffix); @>Value(thread, values[i]);
   }
-  Arcadia_ValueStack_pushNatural8Value(thread, @{dimensionality});
-  _Arcadia_EndCreate(Arcadia_Math_Vector@{dimensionality}@{scalarSuffix});
+  Arcadia_ValueStack_pushNatural8Value(thread, <@ emit(dimensionality); @>);
+  _Arcadia_EndCreate(Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>);
 }
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_constructImpl
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_constructImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   )
 {
-  Arcadia_EnterConstructor(Arcadia_Math_Vector@{dimensionality}@{scalarSuffix});
+  Arcadia_EnterConstructor(Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>);
   {
     Arcadia_ValueStack_pushNatural8Value(thread, 0);
     Arcadia_superTypeConstructor(thread, _type, self);
   }
   if (0 == _numberOfArguments) {
-    for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
-      self->elements[i] = @{zeroScalarLiteral};
+    for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
+      self->elements[i] = <@ emit(zeroScalarLiteral); @>;
     }
-  } else if (@{dimensionality} == _numberOfArguments) {
-    for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
-      self->elements[i] = Arcadia_ValueStack_get@{scalarSuffix}Value(thread, @{dimensionality} - i);
+  } else if (<@ emit(dimensionality); @> == _numberOfArguments) {
+    for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
+      self->elements[i] = Arcadia_ValueStack_get<@ emit(scalarSuffix); @>Value(thread, <@ emit(dimensionality); @> - i);
     }
   } else {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_LeaveConstructor(Arcadia_Math_Vector@{dimensionality}@{scalarSuffix});
+  Arcadia_LeaveConstructor(Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>);
 }
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_initializeDispatchImpl
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_initializeDispatchImpl
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}Dispatch* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>Dispatch* self
   )
 {
-  ((Arcadia_ObjectDispatch*)self)->clone = &Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_clone;
-  ((Arcadia_ObjectDispatch*)self)->isEqualTo = &Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_isEqualTo;
+  ((Arcadia_ObjectDispatch*)self)->clone = &Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_clone;
+  ((Arcadia_ObjectDispatch*)self)->isEqualTo = &Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_isEqualTo;
 }
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_clone
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_clone
   (
     Arcadia_Thread* thread
   )
@@ -132,14 +132,14 @@ Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_clone
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getType(thread));
-  Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* clone = Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_createWithValues(thread, self->elements);
+  Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getType(thread));
+  Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* clone = Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_createWithValues(thread, self->elements);
   Arcadia_ValueStack_popValues(thread, 2);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)clone);
 }
 
 static void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_isEqualTo
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_isEqualTo
   (
     Arcadia_Thread* thread
   )
@@ -149,20 +149,20 @@ Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_isEqualTo
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getType(thread));
+  Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getType(thread));
   if (!Arcadia_ValueStack_isObjectReferenceValue(thread, 1)) {
     Arcadia_ValueStack_popValues(thread, 3);
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
     return;
   }
   Arcadia_Object* otherObject = Arcadia_ValueStack_getObjectReferenceValue(thread, 1);
-  if (!Arcadia_Object_isInstanceOf(thread, otherObject, _Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getType(thread))) {
+  if (!Arcadia_Object_isInstanceOf(thread, otherObject, _Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getType(thread))) {
     Arcadia_ValueStack_popValues(thread, 3);
     Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
     return;
   }
-  Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other = (Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}*)otherObject;
-  for (Arcadia_SizeValue i = 0, n = @{dimensionality}; i < n; ++i) {
+  Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other = (Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*)otherObject;
+  for (Arcadia_SizeValue i = 0, n = <@ emit(dimensionality); @>; i < n; ++i) {
     if (self->elements[i] != other->elements[i]) {
       Arcadia_ValueStack_popValues(thread, 3);
       Arcadia_ValueStack_pushBooleanValue(thread, Arcadia_BooleanValue_False);
@@ -174,187 +174,187 @@ Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_isEqualTo
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_assign
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_assign
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   )
 {
   if (self != other) {
-    for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+    for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
       self->elements[i] = other->elements[i];
     }
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_invert
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_invert
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     self->elements[i] = -other->elements[i];
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_add
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_add
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     self->elements[i] += other->elements[i];
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_subtract
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_subtract
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     self->elements[i] -= other->elements[i];
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_lerp
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_lerp
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other,
-    @{scalarType} t
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other,
+    <@ emit(scalarType); @> t
   )
 {
-  if (t == @{zeroScalarLiteral}) {
+  if (t == <@ emit(zeroScalarLiteral); @>) {
     /* Intentionally empty. */
-  } else if (t == @{oneScalarLiteral}) {
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_assign(thread, self, other);
+  } else if (t == <@ emit(oneScalarLiteral); @>) {
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_assign(thread, self, other);
   } else {
-    @{scalarType} s = @{oneScalarLiteral} - t;
-    for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+    <@ emit(scalarType); @> s = <@ emit(oneScalarLiteral); @> - t;
+    for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
       self->elements[i] = s * self->elements[i] + t * other->elements[i];
     }
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_normalize
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_normalize
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   )
 {
-  @{scalarType} l = Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getLength(thread, self);
-  if (@{zeroScalarLiteral} == l) {
+  <@ emit(scalarType); @> l = Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getLength(thread, self);
+  if (<@ emit(zeroScalarLiteral); @> == l) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_DivisionByZero);
     Arcadia_Thread_jump(thread);
   }
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     self->elements[i] /= l;
   }
 }
 
-@{scalarType}
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getLength
+<@ emit(scalarType); @>
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getLength
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   )
 {
-  return Arcadia_sqrt@{scalarSuffix}Value(thread, Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getSquaredLength(thread, self));
+  return Arcadia_sqrt<@ emit(scalarSuffix); @>Value(thread, Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getSquaredLength(thread, self));
 }
 
-@{scalarType}
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getSquaredLength
+<@ emit(scalarType); @>
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getSquaredLength
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   )
 {
-  @{scalarType} squaredLength = @{zeroScalarLiteral};
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  <@ emit(scalarType); @> squaredLength = <@ emit(zeroScalarLiteral); @>;
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     squaredLength += self->elements[i] * self->elements[i];
   }
   return squaredLength;
 }
 
-@{scalarType}
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_dotProduct
+<@ emit(scalarType); @>
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_dotProduct
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   )
 {
-  @{scalarType} dotProduct = @{zeroScalarLiteral};
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  <@ emit(scalarType); @> dotProduct = <@ emit(zeroScalarLiteral); @>;
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     dotProduct += self->elements[i] * other->elements[i];
   }
   return dotProduct;
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_multiplyScalar
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_multiplyScalar
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    @{scalarType} s
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    <@ emit(scalarType); @> s
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     self->elements[i] *= s;
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_copyValues
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_copyValues
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    @{scalarType}* values
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    <@ emit(scalarType); @>* values
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     values[i] = self->elements[i];
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_multiplyComponents
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_multiplyComponents
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   )
 {
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     self->elements[i] *= other->elements[i];
   }
 }
 
 void
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_normalizeOrZero
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_normalizeOrZero
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   )
 {
-  @{scalarType} length = Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}_getLength(thread, self);
-  if (@{zeroScalarLiteral} == length) {
+  <@ emit(scalarType); @> length = Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getLength(thread, self);
+  if (<@ emit(zeroScalarLiteral); @> == length) {
     return;
   }
-  for (Arcadia_SizeValue i = 0; i < @{dimensionality}; ++i) {
+  for (Arcadia_SizeValue i = 0; i < <@ emit(dimensionality); @>; ++i) {
     self->elements[i] /= length;
   }
 }

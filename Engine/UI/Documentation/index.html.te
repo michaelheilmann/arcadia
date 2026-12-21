@@ -1,4 +1,4 @@
-@{include("header.i")}
+<@ include("header.i"); @>
 <h2>Documentation</h2>
 
 <h3>UI Interfaces</h3>
@@ -150,8 +150,8 @@
   <code>UI.TextInput</code> and <code>UI.NumericInput</code> are named ADL widgets.
   Both instantiate <code>Arcadia_Engine_UI_TextInputNode</code>; numeric mode owns
   a <code>NumericEditState</code> sharing the single-line editor. See the
-  <a href="@{siteAddress}/Arcadia/Engine/Module-Interface/#Arcadia_Engine_UI_TextInputNode">Engine Module Interface</a>
+  <a href="<@ emit(siteAddress); @>/Arcadia/Engine/Module-Interface/#Arcadia_Engine_UI_TextInputNode">Engine Module Interface</a>
   for the C API, editing rules, notifications and illustrated synchronization contract.
   The Controls example demonstrates text, Integer64 and Real64 fields.
 </p>
-@{include("footer.i")}
+<@ include("footer.i"); @>

@@ -1,8 +1,8 @@
-  @{include("./../../Commons/header-common.i")}
-  <link rel='canonical' href='@{siteAddress}/specifications/program-definition-language/index.html'>
+  <@ include("./../../Commons/header-common.i"); @>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/specifications/program-definition-language/index.html'>
   <title>Arcadia Program Definition Language</title>
   <style>
-  @{include("./../specification.css.i")}
+  <@ include("./../specification.css.i"); @>
   my-lhs {
     display: block;
   }
@@ -25,7 +25,7 @@
 <body class="my-content-page-1">
   <header>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
   </header>
   <main>
@@ -35,13 +35,13 @@
     <p>The Arcadia Program Definition Language (Arcadia PDL) is the declaration and instruction language consumed by the current compiler implementation in <code>PDLC</code>. The command-line interface for that compiler lives in <code>PDLC.CLI</code>.</p>
     <p>This specification records the language accepted by the current compiler implementation as far as it can be inferred from the scanner, parser, and checked-in <code>.pdl</code> inputs. Changes to accepted Arcadia PDL source syntax, lexical words, instruction forms, or primitive semantics in <code>PDLC</code> should be reflected here. It intentionally does not include the older HLL package, expression, or symbolic-operator grammar because those productions are not accepted by the current parser.</p>
 
-@{include("./1. Notation.i")}
-@{include("./2. Translation.i")}
-@{include("./3. Lexical Translation.i")}
-@{include("./4. Syntactical Translation.i")}
-@{include("./5. Semantical Translation.i")}
-@{include("./6. Execution Model.i")}
-@{include("./7. Examples.i")}
+<@ include("./1. Notation.i"); @>
+<@ include("./2. Translation.i"); @>
+<@ include("./3. Lexical Translation.i"); @>
+<@ include("./4. Syntactical Translation.i"); @>
+<@ include("./5. Semantical Translation.i"); @>
+<@ include("./6. Execution Model.i"); @>
+<@ include("./7. Examples.i"); @>
   </div>
   <div class="right-column"></div>
   </main>
@@ -49,8 +49,8 @@
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
-      <div>Website maintained by @{siteAuthor}.</div>
-      <div>Last modified on @{dayOfMonth()} @{monthName()} @{year()}.</div>
+      <div>Website maintained by <@ emit(siteAuthor); @>.</div>
+      <div>Last modified on <@ emit(dayOfMonth()); @> <@ emit(monthName()); @> <@ emit(year()); @>.</div>
     </div>
   </footer>
 </body>

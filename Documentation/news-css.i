@@ -54,7 +54,7 @@ body.my-index-page-1 ul.news-latest {
   }
 }
 
-@@media (max-width: 64rem) {
+@media (max-width: 64rem) {
   body.my-index-page-1 div.news-band {
     padding: 0 1rem 1rem;
     overflow-wrap: anywhere;
@@ -68,7 +68,7 @@ body.my-index-page-1 ul.news-latest {
   }
 }
 
-@@media (max-width: 64rem) {
+@media (max-width: 64rem) {
   body.my-content-page-1 div.news-item {
     flex-direction: column;
   }

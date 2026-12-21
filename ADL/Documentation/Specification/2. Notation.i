@@ -1,9 +1,9 @@
       <h2 id="notation">2 Notation</h2>
       <p>
       ADL assets are written in the
-      <a href="@{siteAddress}/specifications/data-definition-language/">Arcadia Data Definition Language</a>
+      <a href="<@ emit(siteAddress); @>/specifications/data-definition-language/">Arcadia Data Definition Language</a>
       (Arcadia DDL), whose lexical and syntactical grammar uses conventions from
-      <a href="@{siteAddress}/specifications/common-lexical-translations/">Arcadia Common Lexical Translations</a>.
+      <a href="<@ emit(siteAddress); @>/specifications/common-lexical-translations/">Arcadia Common Lexical Translations</a>.
       DDL map entry syntax has the form <code>name : value</code>, with entries
       separated by commas according to DDL. Here, the name is a DDL identifier
       and the value is any DDL value kind permitted by the entry's ADL schema.

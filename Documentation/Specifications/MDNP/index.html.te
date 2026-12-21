@@ -1,27 +1,27 @@
-  @{include("./../../Commons/header-common.i")}
+  <@ include("./../../Commons/header-common.i"); @>
 
   <style>
-  @{include("./../specification.css.i")}
+  <@ include("./../specification.css.i"); @>
   </style>
 
-  <link rel='canonical' href='@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs/index.html'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/specifications/mathematical-definitions-notations-and-proofs/index.html'>
   <title>Mathematical Definitions and Notations</title>
 </head>
 <body class="my-content-page-1 specification">
   <a class="specification-skip" href="#mdnp-introduction">Skip to specification</a>
   <header>
-  @{include("./../../Commons/mathjax-definitions.i")}
+  <@ include("./../../Commons/mathjax-definitions.i"); @>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
-    @{include("./../../Commons/contents-jump.i")}
+    <@ include("./../../Commons/contents-jump.i"); @>
   </header>
   <main>
     <div class="left-column"></div>
     <div class="right-column">
-      @{include("./../../Commons/contents-panel-start.i")}
-          @{include("./contents-navigation.i")}
-        @{include("./../../Commons/contents-panel-end.i")}
+      <@ include("./../../Commons/contents-panel-start.i"); @>
+          <@ include("./contents-navigation.i"); @>
+        <@ include("./../../Commons/contents-panel-end.i"); @>
     </div>
     <div class="center-column">
     <h1 id="mdnp-introduction">Mathematical Definitions and Notations</h1>
@@ -30,22 +30,22 @@
     understanding the mathematical definitions and notations is crucial for grasping the underlying concepts.
     This document covers fundamental definitions and notations used in mathematical contexts relevant to <em>Michael Heilmann's Arcadia</em>.
     </p>
-    @{include("./1. lists.i")}
-    @{include("./2. context-free-grammars.i")}
-    @{include("./3. computer-arithmetic.i")}
-    @{include("./Linear Algebra/index.i")}
-    @{include("./Geometry/index.i")}
-    @{include("./Transformations/index.i")}
-    @{include("./Quaternions/index.i")}
+    <@ include("./1. lists.i"); @>
+    <@ include("./2. context-free-grammars.i"); @>
+    <@ include("./3. computer-arithmetic.i"); @>
+    <@ include("./Linear Algebra/index.i"); @>
+    <@ include("./Geometry/index.i"); @>
+    <@ include("./Transformations/index.i"); @>
+    <@ include("./Quaternions/index.i"); @>
   </div>
   </main>
-  @{include("./../navigation.i")}
+  <@ include("./../navigation.i"); @>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
-      <div>Website maintained by @{siteAuthor}.</div>
-      <div>Last modified on @{dayOfMonth()} @{monthName()} @{year()}.</div>
+      <div>Website maintained by <@ emit(siteAuthor); @>.</div>
+      <div>Last modified on <@ emit(dayOfMonth()); @> <@ emit(monthName()); @> <@ emit(year()); @>.</div>
     </div>
   </footer>
 </body>

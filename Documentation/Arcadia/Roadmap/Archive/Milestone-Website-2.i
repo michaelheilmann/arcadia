@@ -13,8 +13,8 @@ It will <i>parse</i> the <code>.t</code> file to create the target <code>.html</
 The directives are not written to the target file. Instead, they are interpreted. There are two kinds of directives:
 </p>
 <ul>
-  <li><code>@@@@</code> directive results in <code>@@</code> in being written to the target file.</li>
-  <li><code>@@include(&lt;filename&gt;)</code> directive *parses* the file specified by <code>&lt;filename&gt;</code>.
+  <li><code>@@</code> directive results in <code>@</code> in being written to the target file.</li>
+  <li><code>@include(&lt;filename&gt;)</code> directive *parses* the file specified by <code>&lt;filename&gt;</code>.
 </ul>
 <p>
 Recursive include directives yield an error.

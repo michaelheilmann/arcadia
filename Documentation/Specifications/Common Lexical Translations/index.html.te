@@ -1,44 +1,44 @@
-  @{include("./../../Commons/header-common.i")}
+  <@ include("./../../Commons/header-common.i"); @>
 
   <style>
-  @{include("./../specification.css.i")}
+  <@ include("./../specification.css.i"); @>
   </style>
 
-  <link rel='canonical' href='@{siteAddress}/specifications/common-lexical-translations/index.html'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/specifications/common-lexical-translations/index.html'>
   <title>Common Lexical Translations</title>
 </head>
 <body class="my-content-page-1 specification">
   <a class="specification-skip" href="#introduction">Skip to specification</a>
   <header>
-  @{include("./../../Commons/mathjax-definitions.i")}
+  <@ include("./../../Commons/mathjax-definitions.i"); @>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
-    @{include("./../../Commons/contents-jump.i")}
+    <@ include("./../../Commons/contents-jump.i"); @>
   </header>
   <main>
     <div class="left-column"></div>
     <div class="right-column">
-      @{include("./../../Commons/contents-panel-start.i")}
-          @{include("./contents-navigation.i")}
-        @{include("./../../Commons/contents-panel-end.i")}
+      <@ include("./../../Commons/contents-panel-start.i"); @>
+          <@ include("./contents-navigation.i"); @>
+        <@ include("./../../Commons/contents-panel-end.i"); @>
     </div>
     <div class="center-column">
     <h1>Common Lexical Translations</h1>
-    <div class="abstract">@{include("./0. Abstract.i")}</div>
+    <div class="abstract"><@ include("./0. Abstract.i"); @></div>
 
-    @{include("./1. Introduction.i")}
-    @{include("./2. Productions.i")}
+    <@ include("./1. Introduction.i"); @>
+    <@ include("./2. Productions.i"); @>
 
   </div>
   </main>
-  @{include("./../navigation.i")}
+  <@ include("./../navigation.i"); @>
   <footer>
     <div class="left-column"></div>
     <div class="center-column"></div>
     <div class="right-column">
-      <div>Website maintained by @{siteAuthor}.</div>
-      <div>Last modified on @{dayOfMonth()} @{monthName()} @{year()}.</div>
+      <div>Website maintained by <@ emit(siteAuthor); @>.</div>
+      <div>Last modified on <@ emit(dayOfMonth()); @> <@ emit(monthName()); @> <@ emit(year()); @>.</div>
     </div>
   </footer>
 </body>

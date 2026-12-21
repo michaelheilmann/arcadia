@@ -1,12 +1,12 @@
-  @{include("./../Commons/header-common.i")}
+  <@ include("./../Commons/header-common.i"); @>
 
-  <link rel='canonical' href='@{siteAddress}/Arcadia/news'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/news'>
   <title>News</title>
 </head>
 <body class="my-content-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a>
     </div>
   </header>
   <main>
@@ -17,30 +17,30 @@
     <p>Entries from October 2026 through 2026-12-05 are retrospective development milestones compiled on 2026-12-05.</p>
 
     <div class="news">
-    @{include("./News/news-2026-12-11.i")}
-    @{include("./News/news-2026-12-10.i")}
-    @{include("./News/news-2026-12-05.i")}
-    @{include("./News/news-2026-11-27.i")}
-    @{include("./News/news-2026-11-20.i")}
-    @{include("./News/news-2026-11-18.i")}
-    @{include("./News/news-2026-11-12.i")}
-    @{include("./News/news-2026-11-02.i")}
-    @{include("./News/news-2026-10-16.i")}
-    @{include("./News/news-2026-10-11.i")}
-    @{include("./News/news-2026-09-29.i")}
-    @{include("./News/news-2026-03-30.i")}
-    @{include("./News/news-2026-03-07.i")}
-    @{include("./News/news-2025-12-24.i")}
-    @{include("./News/news-2025-12-07.i")}
-    @{include("./News/news-2024-02-11.i")}
-    @{include("./News/news-2023-12-23.i")}
-    @{include("./News/news-2023-10-23.i")}
-    @{include("./News/news-2023-10-13.i")}
+    <@ include("./News/news-2026-12-11.i"); @>
+    <@ include("./News/news-2026-12-10.i"); @>
+    <@ include("./News/news-2026-12-05.i"); @>
+    <@ include("./News/news-2026-11-27.i"); @>
+    <@ include("./News/news-2026-11-20.i"); @>
+    <@ include("./News/news-2026-11-18.i"); @>
+    <@ include("./News/news-2026-11-12.i"); @>
+    <@ include("./News/news-2026-11-02.i"); @>
+    <@ include("./News/news-2026-10-16.i"); @>
+    <@ include("./News/news-2026-10-11.i"); @>
+    <@ include("./News/news-2026-09-29.i"); @>
+    <@ include("./News/news-2026-03-30.i"); @>
+    <@ include("./News/news-2026-03-07.i"); @>
+    <@ include("./News/news-2025-12-24.i"); @>
+    <@ include("./News/news-2025-12-07.i"); @>
+    <@ include("./News/news-2024-02-11.i"); @>
+    <@ include("./News/news-2023-12-23.i"); @>
+    <@ include("./News/news-2023-10-23.i"); @>
+    <@ include("./News/news-2023-10-13.i"); @>
     </div>
 
   </div>
   <div class="right-column"></div>
   </main>
-  @{include("./../footer.i")}
+  <@ include("./../footer.i"); @>
 </body>
 </html>

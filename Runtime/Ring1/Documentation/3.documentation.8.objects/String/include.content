@@ -13,22 +13,22 @@
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromBoolean.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromBoolean.i"); @>
 
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromInteger16.i")}
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromInteger32.i")}
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromInteger64.i")}
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromInteger8.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromInteger16.i"); @>
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromInteger32.i"); @>
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromInteger64.i"); @>
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromInteger8.i"); @>
 
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromNatural16.i")}
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromNatural32.i")}
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromNatural64.i")}
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromNatural8.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromNatural16.i"); @>
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromNatural32.i"); @>
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromNatural64.i"); @>
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromNatural8.i"); @>
 
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromReal32.i")}
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromReal64.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromReal32.i"); @>
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromReal64.i"); @>
 
-@{include("3.documentation.8.objects/String/Arcadia_String_createFromVoid.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_createFromVoid.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
@@ -335,60 +335,60 @@
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_getNumberOfBytes.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_getNumberOfBytes.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_getBytes.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_getBytes.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_getByteAt.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_getByteAt.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toBoolean.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toBoolean.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toInteger16.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toInteger16.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toInteger32.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toInteger32.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toInteger64.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toInteger64.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toInteger8.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toInteger8.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toNatural16.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toNatural16.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toNatural32.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toNatural32.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toNatural64.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toNatural64.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toNatural8.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toNatural8.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toReal32.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toReal32.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toReal64.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toReal64.i"); @>
 
 <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-@{include("3.documentation.8.objects/String/Arcadia_String_toVoid.i")}
+<@ include("3.documentation.8.objects/String/Arcadia_String_toVoid.i"); @>

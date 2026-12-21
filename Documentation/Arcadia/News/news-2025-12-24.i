@@ -9,7 +9,7 @@
   <div class="news-item-body">
 
     <p>
-    <a href="@{siteAddress}/specifications/data-definition-language-schema/">Data Definition Language Schema specification</a> was updated to version 0.2
+    <a href="<@ emit(siteAddress); @>/specifications/data-definition-language-schema/">Data Definition Language Schema specification</a> was updated to version 0.2
     This new version includes the <em>Choice</em> node:
     A DDLS choice nodes validates a DDL node against a list of DDLS nodes. If one DDLS node accepts, the DDLS choice node accepts. Otherwise the DDLS choice node rejects.
     </p>
@@ -28,7 +28,7 @@
       <li>opengl</li>
       <li>zlib</li>
     </ul>
-    <p>The binary archive is available as a <a href="@{arcadiaGitHubAddress}-dependencies/releases/tag/michaelheilmann.com-dependencies-v1.0.62">release</a>.</p>
+    <p>The binary archive is available as a <a href="<@ emit(arcadiaGitHubAddress); @>-dependencies/releases/tag/michaelheilmann.com-dependencies-v1.0.62">release</a>.</p>
 
   </div>
 

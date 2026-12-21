@@ -49,14 +49,14 @@ body.my-content-page-1 > header > .contents-jump {
   display: none;
 }
 
-@@media (max-width: 70rem) {
+@media (max-width: 70rem) {
   body.my-content-page-1:has(> main > .right-column > .contents-panel) > header > .contents-jump:not([hidden]) {
     display: inline;
     text-decoration: underline;
   }
 }
 
-@@media (max-width: 64rem) {
+@media (max-width: 64rem) {
   :where(html:not(:has(> head > link[rel="canonical"][href*="/specifications/"]))) body.my-content-page-1:where(:not(.specification)) {
     & > header > .contents-jump {
       display: inline;

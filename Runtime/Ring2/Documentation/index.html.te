@@ -1,11 +1,11 @@
-@{include("header.i")}
+<@ include("header.i"); @>
 
   <div class="center-column">
   <h1>Michael Heilmann's Arcadia Ring 2</h1>
   <p>
   This is the documentation for Michael  Heilmann's Arcadia Ring 2.
   Arcadia Ring 2 facilitates the creation of C programs - in particular interpreters - that are portable, maintainable, as well as safe.
-  Arcadia Ring 2 is available at <a href="@{siteAddress}/Arcadia/Ring1">michaelheilmann.com/Arcadia/Ring2</a>.
+  Arcadia Ring 2 is available at <a href="<@ emit(siteAddress); @>/Arcadia/Ring1">michaelheilmann.com/Arcadia/Ring2</a>.
   </p>
 
   <p>Features:</p>
@@ -17,15 +17,15 @@
     <li>File System implementation for Windows and Linux supporting creation and deletation of files, reading and writing files, enumerating contents of folder</li>
   </ul>
 
-@{include("1.files.i")}
-@{include("2.further-references.i")}
+<@ include("1.files.i"); @>
+<@ include("2.further-references.i"); @>
 
 <h2>String extensions</h2>
-@{include("3.documentation.1.string-extensions.i")}
+<@ include("3.documentation.1.string-extensions.i"); @>
 
 <h2>Time</h2>
-@{include("3.documentation.2.time.i")}
+<@ include("3.documentation.2.time.i"); @>
 
   </div>
 
-@{include("footer.i")}
+<@ include("footer.i"); @>
