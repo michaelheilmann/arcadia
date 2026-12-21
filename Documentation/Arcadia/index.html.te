@@ -1,11 +1,11 @@
-@{include("./../Commons/header-common.i")}
-  <link rel='canonical' href='@{siteAddress}/Arcadia/'>
+<@ include("./../Commons/header-common.i"); @>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/'>
   <title>Michael Heilmann's Arcadia</title>
 </head>
 <body class="my-index-page-1 my-subindex-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a>
     </div>
     <div class="banner">
       <div>Michael Heilmann's</div>
@@ -40,28 +40,28 @@
       <div class="body">
         <h3>Documentation</h3>
         <div class="entries">
-          <a href='@{siteAddress}/Arcadia/ARMS'>Arcadia ARMS</a>
-          <a href='@{siteAddress}/Arcadia/Ring1'>Arcadia Ring1</a>
-          <a href='@{siteAddress}/Arcadia/Ring2'>Arcadia Ring2</a>
-          <a href='@{siteAddress}/Arcadia/Collections'>Arcadia Collections</a>
-          <a href='@{siteAddress}/Arcadia/FileSystem'>Arcadia FileSystem</a>
-          <a href='@{siteAddress}/Arcadia/Media'>Arcadia Media</a>
-          <a href='@{siteAddress}/Arcadia/Engine'>Arcadia Engine</a>
-          <a href='@{siteAddress}/Arcadia/UI'>Arcadia UI</a>
-          <a href='@{siteAddress}/Arcadia/Math'>Arcadia Math</a>
-          <a href='@{siteAddress}/Arcadia/ADL'>Arcadia ADL</a>
-          <a href='@{siteAddress}/Arcadia/TemplateEngine'>Arcadia Template Engine</a>
-          <a href='@{siteAddress}/Arcadia/CAS'>Arcadia CAS</a>
-          <a href='@{siteAddress}/Arcadia/Sanitizer'>Arcadia Sanitizer</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/ARMS'>Arcadia ARMS</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/Ring1'>Arcadia Ring1</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/Ring2'>Arcadia Ring2</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/Collections'>Arcadia Collections</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/FileSystem'>Arcadia FileSystem</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/Media'>Arcadia Media</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/Engine'>Arcadia Engine</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/UI'>Arcadia UI</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/Math'>Arcadia Math</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/ADL'>Arcadia ADL</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/TemplateEngine'>Arcadia Template Engine</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/CAS'>Arcadia CAS</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/Sanitizer'>Arcadia Sanitizer</a>
         </div>
         <h3>Specifications</h3>
         <div class="entries">
-          <a href='@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs'>Mathematical Definitions, Notations, and Proofs</a>
-          <a href='@{siteAddress}/specifications/common-lexical-translations'>Common Lexical Translations</a>
-          <a href='@{siteAddress}/specifications/data-definition-language'>Data Definition Language</a>
-          <a href='@{siteAddress}/specifications/data-definition-language-schema'>Data Definition Language Schema (draft)</a>
-          <a href='@{siteAddress}/specifications/program-definition-language'>Program Definition Language</a>
-          <a href='@{siteAddress}/specifications/visuals-programming-language'>Visuals Programming Language (draft)</a>
+          <a href='<@ emit(siteAddress); @>/specifications/mathematical-definitions-notations-and-proofs'>Mathematical Definitions, Notations, and Proofs</a>
+          <a href='<@ emit(siteAddress); @>/specifications/common-lexical-translations'>Common Lexical Translations</a>
+          <a href='<@ emit(siteAddress); @>/specifications/data-definition-language'>Data Definition Language</a>
+          <a href='<@ emit(siteAddress); @>/specifications/data-definition-language-schema'>Data Definition Language Schema (draft)</a>
+          <a href='<@ emit(siteAddress); @>/specifications/program-definition-language'>Program Definition Language</a>
+          <a href='<@ emit(siteAddress); @>/specifications/visuals-programming-language'>Visuals Programming Language (draft)</a>
         </div>
       </div>
     </div>
@@ -71,15 +71,15 @@
       </div>
       <div class="body">
         <div class="entries">
-          <a href='@{siteAddress}/building'>Building Arcadia</a>
-          <a href='@{arcadiaGitHubAddress}'>Arcadia GitHub repository</a>
-          <a href='@{arcadiaDependenciesGitHubAddress}'>GitHub repository for external dependencies</a>
-          <a href='@{siteAddress}/Arcadia/news'>News</a>
-          <a href='@{siteAddress}/Arcadia/roadmap'>Roadmap</a>
+          <a href='<@ emit(siteAddress); @>/building'>Building Arcadia</a>
+          <a href='<@ emit(arcadiaGitHubAddress); @>'>Arcadia GitHub repository</a>
+          <a href='<@ emit(arcadiaDependenciesGitHubAddress); @>'>GitHub repository for external dependencies</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/news'>News</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/roadmap'>Roadmap</a>
         </div>
       </div>
     </div>
   </main>
-  @{include("./../footer.i")}
+  <@ include("./../footer.i"); @>
 </body>
 </html>

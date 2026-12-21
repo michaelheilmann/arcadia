@@ -1,18 +1,18 @@
-@{include("./../../Documentation/Commons/header-common.i")}
-<link rel='canonical' href='@{siteAddress}/Arcadia/ADL/Specification/'>
+<@ include("./../../Documentation/Commons/header-common.i"); @>
+<link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/ADL/Specification/'>
 <title>Specification of the Arcadia Asset Definition Language (draft, v0.2)</title>
 </head>
 <body class="my-content-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a> / <a href="@{siteAddress}/Arcadia/ADL/">Arcadia ADL</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a> / <a href="<@ emit(siteAddress); @>/Arcadia/ADL/">Arcadia ADL</a>
     </div>
-    @{include("./../../Documentation/Commons/contents-jump.i")}
+    <@ include("./../../Documentation/Commons/contents-jump.i"); @>
   </header>
   <main>
     <div class="left-column"></div>
     <div class="right-column">
-      @{include("./../../Documentation/Commons/contents-panel-start.i")}
+      <@ include("./../../Documentation/Commons/contents-panel-start.i"); @>
         <ul style="list-style: none">
           <li><a href="#introduction">1 Introduction</a></li>
           <li><a href="#notation">2 Notation</a></li>
@@ -24,22 +24,22 @@
           <li><a href="#registered-type-names">8 Registered type names</a></li>
           <li><a href="#graph-composition">9 Graph composition</a></li>
         </ul>
-      @{include("./../../Documentation/Commons/contents-panel-end.i")}
+      <@ include("./../../Documentation/Commons/contents-panel-end.i"); @>
     </div>
     <div class="center-column">
       <h1>Specification of the Arcadia Asset Definition Language (draft, v0.2)</h1>
-      @{include("./Specification/1. Introduction.i")}
-      @{include("./Specification/2. Notation.i")}
-      @{include("./Specification/3. Structure of an asset.i")}
-      @{include("./Specification/4. Visuals definitions.i")}
-      @{include("./Specification/5. Audials definitions.i")}
-      @{include("./Specification/6. User interface definitions.i")}
-      @{include("./Specification/7. Enumerations.i")}
-      @{include("./Specification/8. Registered type names.i")}
-      @{include("./Specification/9. Graph composition.i")}
+      <@ include("./Specification/1. Introduction.i"); @>
+      <@ include("./Specification/2. Notation.i"); @>
+      <@ include("./Specification/3. Structure of an asset.i"); @>
+      <@ include("./Specification/4. Visuals definitions.i"); @>
+      <@ include("./Specification/5. Audials definitions.i"); @>
+      <@ include("./Specification/6. User interface definitions.i"); @>
+      <@ include("./Specification/7. Enumerations.i"); @>
+      <@ include("./Specification/8. Registered type names.i"); @>
+      <@ include("./Specification/9. Graph composition.i"); @>
     </div>
     
   </main>
-  @{include("./../../Documentation/footer.i")}
+  <@ include("./../../Documentation/footer.i"); @>
 </body>
 </html>

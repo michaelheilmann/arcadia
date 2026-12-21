@@ -10,7 +10,7 @@ cmake --build build --target Arcadia.TemplateEngine.CLI</code></pre>
 
   <h3>First template</h3>
   <p>Create a UTF-8 file named <code>hello.te</code> containing:</p>
-  <pre><code>&lt;h1&gt;Hello, @@{project}!&lt;/h1&gt;</code></pre>
+  <pre><code>&lt;h1&gt;Hello, &lt;@ emit(project); @&gt;!&lt;/h1&gt;</code></pre>
   <p>Create an environment file named <code>example.env</code>, using the
   Arcadia Data Definition Language (DDL) map syntax:</p>
   <pre><code>{
@@ -37,7 +37,7 @@ cmake --build build --target Arcadia.TemplateEngine.CLI</code></pre>
   <p>And <code>page.env</code> can contain:</p>
   <pre><code>{ title : "Tools" }</code></pre>
   <pre><code>Arcadia.TemplateEngine.CLI '--source="page.te"' '--target="page.html"' '--dependencies="page.d"' '--environment="common.env"' '--environment="page.env"'</code></pre>
-  <p>The template <code>@@{project}: @@{title}</code> renders as
+  <p>The template <code>&lt;@ emit(project); @&gt;: &lt;@ emit(title); @&gt;</code> renders as
   <code>Arcadia: Tools</code>. Every file must be valid; later files override
   only the names they define. All supplied files are tracked as dependencies.</p>
   <pre><code>OnTemplateEngine("${CMAKE_CURRENT_SOURCE_DIR}/page.te"

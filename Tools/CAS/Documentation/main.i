@@ -13,10 +13,10 @@
       </ul>
     </nav>
 
-@{include("Introduction.i")}
-@{include("ConceptsAndTerms.i")}
-@{include("Specification.i")}
-@{include("ModuleInterface.i")}
+<@ include("Introduction.i"); @>
+<@ include("ConceptsAndTerms.i"); @>
+<@ include("Specification.i"); @>
+<@ include("ModuleInterface.i"); @>
   </div>
   <div class="right-column"></div>
 </main>

@@ -1,7 +1,7 @@
 <h2 id="lexical-translation">5 Lexical translation</h2>
 <p>Lexical translation turns the input sequence of Unicode code points into words (tokens).</p>
 <p>The lexical translation of the <em>Data Definition Language</em> is based on
-<a href="@{siteAddress}/specifications/common-lexical-translations/index.html">Common Lexical Translations</a>.</p>
+<a href="<@ emit(siteAddress); @>/specifications/common-lexical-translations/index.html">Common Lexical Translations</a>.</p>
 <p>DDL selects only the double-quoted alternative of the shared string category.
 Within this specification, \(\text{Lexical.String}\) is restricted by</p>
 <my-formula-box class="align-left">\[\text{Lexical.String} : \text{Lexical.DoubleQuotedString}\]</my-formula-box>
@@ -50,7 +50,7 @@ It plays the end-of-line role described by the shared lexical categories; the la
 <p>The lexical translation translates a sequence of Unicode code points into words.
     This resulting sequence of words is then consumed by the syntactical translation.</p>
 <p><code>Lexical.Colon</code> denotes <code>:</code>, as defined in
-<a href="@{siteAddress}/specifications/common-lexical-translations/index.html#productions-colon">Common Lexical Translations</a>.
+<a href="<@ emit(siteAddress); @>/specifications/common-lexical-translations/index.html#productions-colon">Common Lexical Translations</a>.
 The current reader recognizes spaces and tabs, CR, LF and CRLF, <code>//</code> line comments and
 <code>/* ... */</code> block comments. Comments are not nested. Names and keywords are case-sensitive.
 See <a href="#conformance">conformance</a> for DDL-specific selections and reader edge cases.</p>

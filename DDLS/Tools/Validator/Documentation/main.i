@@ -32,9 +32,9 @@
   </p>
 
   <p>
-  The <my-mv>environment file</my-mv> is an <a href="@{siteAddress}/specifications/data-definition-language">Data Definition Language</a> file
+  The <my-mv>environment file</my-mv> is an <a href="<@ emit(siteAddress); @>/specifications/data-definition-language">Data Definition Language</a> file
   which must consist of a single value of type <em>Map</em>. The values of the map element values of this map value must be of type <em>String</em>.
-  These map values represent variables which can be used in the template directives (see <a href="@{siteAddress}/Arcadia/TemplateEngine/#TemplateLanguage">Template Language</a> of this template engine invocation.
+  These map values represent variables which can be used in the template directives (see <a href="<@ emit(siteAddress); @>/Arcadia/TemplateEngine/#TemplateLanguage">Template Language</a> of this template engine invocation.
   Note: Definitions in this environment file shadow definitions of default variables and default procedures.
   </p>
 
@@ -59,10 +59,10 @@
   </p>
 
   <h3>Ampersand Directive</h3>
-  <p>The <em>ampersand directive</em> is of the form <code>@@@@</code> and is used output a single ampersand.</p>
+  <p>The <em>ampersand directive</em> is of the form <code>@@</code> and is used output a single ampersand.</p>
 
   <h3>Expression Directive</h3>
-  <p>Expression directives start with an ampersand <code>@@</code> followed by curly bracket <code>{</code> followed
+  <p>Expression directives start with an ampersand <code>@</code> followed by curly bracket <code>{</code> followed
   by a name. Optionally, the name is followed by an argument list which is opened by a left parenthesis <code>(</code>
   and closed by a right parenthesis <code>)</code>. The parentheses enclosed zero or more literals separated by commas
   <code>,</code>. Expressions without an argument list are <em>variable load</em> expression, expressions with an argument

@@ -43,7 +43,7 @@ by ordinary <code>SampleBuffer.dsp</code> after linking. Reference parameters
 remain Color-only; no output/source type-equality check is added.
 </p>
 <p>
-See <a href="@{siteAddress}/Arcadia/ADL/Specification/#graph-composition">Graph
+See <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Specification/#graph-composition">Graph
 composition</a> for accepted local types, parameter bindings, generated names and
 the current reference-validation limitations. That section describes the current
 source implementation, not a broader historical graph-composition proposal.

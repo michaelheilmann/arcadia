@@ -18,9 +18,9 @@ the visit callback function, and the finalize callback function. If <code>Arcadi
   <tr><td><code>Arcadia_ARMS_Status_AllocationFailed</code></td><td>an allocation failed</td></tr>
 </table>
 
-@{include("managed-memory/type-removed-callback-function.i")}
-@{include("managed-memory/visit-callback-function.i")}
-@{include("managed-memory/finalize-callback-function.i")}
+<@ include("managed-memory/type-removed-callback-function.i"); @>
+<@ include("managed-memory/visit-callback-function.i"); @>
+<@ include("managed-memory/finalize-callback-function.i"); @>
 
 <h4>Creating objects</h4>
 <p>
@@ -44,7 +44,7 @@ The following table lists the possible values returned in case of failure
 
 <h4>Freeing resources</h4>
 <p>To relinquish resources, the user invokes <code>Arcadia_ARMS_Status Arcadia_ARMS_run(Arcadia_ARMS_RunStatistics* statistics)</code> which destroys dead objects \(D\) such that the new universe
-only contains live objects, in other terms \(U@@new = U@@old - D\) or equivalently \(U@@new = L\) holds.</p>
+only contains live objects, in other terms \(U@new = U@old - D\) or equivalently \(U@new = L\) holds.</p>
 
 <p>With a valid writable statistics pointer and a correctly maintained collector state, <code>Arcadia_ARMS_run</code> is conditionally infallible.</p>
 

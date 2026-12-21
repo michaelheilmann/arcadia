@@ -1,29 +1,29 @@
-@{include("./Module-Interface/header.i")}
+<@ include("./Module-Interface/header.i"); @>
 <h2>Module Interface</h2>
-@{include("./Module-Interface/Context.i")}
-@{include("./Module-Interface/Reader.i")}
-@{include("./Module-Interface/Definition.i")}
-@{include("./Module-Interface/Definitions.i")}
-@{include("./Module-Interface/Reference.i")}
-@{include("./Module-Interface/Graphs.i")}
-@{include("./Module-Interface/Color.i")}
-@{include("./Module-Interface/Mesh.i")}
-@{include("./Module-Interface/Model.i")}
-@{include("./Module-Interface/Material.i")}
-@{include("./Module-Interface/MeshGenerator.i")}
-@{include("./Module-Interface/BoxMeshGenerator.i")}
-@{include("./Module-Interface/PlaneMeshGenerator.i")}
-@{include("./Module-Interface/SphereMeshGenerator.i")}
-@{include("./Module-Interface/PixelBuffer.i")}
-@{include("./Module-Interface/Texture.i")}
-@{include("./Module-Interface/FillOperation.i")}
-@{include("./Module-Interface/CheckerboardFillOperation.i")}
-@{include("./Module-Interface/SampleBuffer.i")}
-@{include("./Module-Interface/DSPStreamProvider.i")}
-@{include("./Module-Interface/SoundSourceNode.i")}
-@{include("./Module-Interface/StreamingSoundSourceNode.i")}
-@{include("./Module-Interface/DSP.i")}
-@{include("./Module-Interface/Button.i")}
-@{include("./Module-Interface/Input.i")}
-@{include("./Module-Interface/Enumerations.i")}
-@{include("./Module-Interface/footer.i")}
+<@ include("./Module-Interface/Context.i"); @>
+<@ include("./Module-Interface/Reader.i"); @>
+<@ include("./Module-Interface/Definition.i"); @>
+<@ include("./Module-Interface/Definitions.i"); @>
+<@ include("./Module-Interface/Reference.i"); @>
+<@ include("./Module-Interface/Graphs.i"); @>
+<@ include("./Module-Interface/Color.i"); @>
+<@ include("./Module-Interface/Mesh.i"); @>
+<@ include("./Module-Interface/Model.i"); @>
+<@ include("./Module-Interface/Material.i"); @>
+<@ include("./Module-Interface/MeshGenerator.i"); @>
+<@ include("./Module-Interface/BoxMeshGenerator.i"); @>
+<@ include("./Module-Interface/PlaneMeshGenerator.i"); @>
+<@ include("./Module-Interface/SphereMeshGenerator.i"); @>
+<@ include("./Module-Interface/PixelBuffer.i"); @>
+<@ include("./Module-Interface/Texture.i"); @>
+<@ include("./Module-Interface/FillOperation.i"); @>
+<@ include("./Module-Interface/CheckerboardFillOperation.i"); @>
+<@ include("./Module-Interface/SampleBuffer.i"); @>
+<@ include("./Module-Interface/DSPStreamProvider.i"); @>
+<@ include("./Module-Interface/SoundSourceNode.i"); @>
+<@ include("./Module-Interface/StreamingSoundSourceNode.i"); @>
+<@ include("./Module-Interface/DSP.i"); @>
+<@ include("./Module-Interface/Button.i"); @>
+<@ include("./Module-Interface/Input.i"); @>
+<@ include("./Module-Interface/Enumerations.i"); @>
+<@ include("./Module-Interface/footer.i"); @>

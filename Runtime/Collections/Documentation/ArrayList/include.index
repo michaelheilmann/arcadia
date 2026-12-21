@@ -1,3 +1,3 @@
 <li>Array List</li>
-<li><a href="@{siteAddress}/Arcadia/Collections/#Arcadia_ArrayList">Arcadia_ArrayList</a></li>
-<li><a href="@{siteAddress}/Arcadia/Collections/#Arcadia_ArrayList_create">Arcadia_ArrayList_create</a></li>
+<li><a href="<@ emit(siteAddress); @>/Arcadia/Collections/#Arcadia_ArrayList">Arcadia_ArrayList</a></li>
+<li><a href="<@ emit(siteAddress); @>/Arcadia/Collections/#Arcadia_ArrayList_create">Arcadia_ArrayList_create</a></li>

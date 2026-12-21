@@ -3,38 +3,38 @@
     xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd"
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc>@{siteAddress}/</loc>
+        <loc><@ emit(siteAddress); @>/</loc>
         <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
-        <loc>@{siteAddress}/building</loc>
+        <loc><@ emit(siteAddress); @>/building</loc>
         <lastmod>2026-09-29</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.3</priority>
     </url>
     <url>
-        <loc>@{siteAddress}/specifications/common-lexical-translations</loc>
+        <loc><@ emit(siteAddress); @>/specifications/common-lexical-translations</loc>
         <lastmod>2026-10-11</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
     <url>
-        <loc>@{siteAddress}/specifications/data-definition-language</loc>
+        <loc><@ emit(siteAddress); @>/specifications/data-definition-language</loc>
         <lastmod>2025-12-14</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.3</priority>
     </url>
     <url>
-        <loc>@{siteAddress}/specifications/mathematical-definitions-notations-and-proofs</loc>
+        <loc><@ emit(siteAddress); @>/specifications/mathematical-definitions-notations-and-proofs</loc>
         <lastmod>2026-12-10</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.3</priority>
     </url>
-    @{include("./Arcadia/sitemap.xml.i")}
+    <@ include("./Arcadia/sitemap.xml.i"); @>
     <url>
-        <loc>@{siteAddress}/specifications/visuals-programming-language</loc>
+        <loc><@ emit(siteAddress); @>/specifications/visuals-programming-language</loc>
         <lastmod>2026-10-11</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.3</priority>

@@ -1,6 +1,6 @@
-// The author of this software is Michael Heilmann (contact@@michaelheilmann.com).
+// The author of this software is Michael Heilmann (contact@michaelheilmann.com).
 //
-// Copyright(c) 2024-@{year()} Michael Heilmann (contact@@michaelheilmann.com).
+// Copyright(c) 2024-<@ emit(year()); @> Michael Heilmann (contact@michaelheilmann.com).
 //
 // Permission to use, copy, modify, and distribute this software for any
 // purpose without fee is hereby granted, provided that this entire notice
@@ -13,62 +13,62 @@
 // REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
 // OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
 
-#if !defined(ARCADIA_MATH_AXISANGLE@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED)
-#define ARCADIA_MATH_AXISANGLE@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED
+#if !defined(ARCADIA_MATH_AXISANGLE<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED)
+#define ARCADIA_MATH_AXISANGLE<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED
 
 #include "Arcadia/Ring1/Include.h"
-typedef struct Arcadia_Math_Vector@{dimensionality}@{scalarSuffix} Arcadia_Math_Vector@{dimensionality}@{scalarSuffix};
+typedef struct Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @> Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>;
 
-Arcadia_declareObjectType(u8"Arcadia.Math.AxisAngle@{dimensionality}@{scalarSuffix}", Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix},
+Arcadia_declareObjectType(u8"Arcadia.Math.AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>", Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>,
                           u8"Arcadia.Object");
 
-struct Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix}Dispatch {
+struct Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>Dispatch {
   Arcadia_ObjectDispatch _parent;
 };
 
-struct Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix} {
+struct Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @> {
   Arcadia_Object _parent;
-  Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* axis;
-  @{scalarType} angle;
+  Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* axis;
+  <@ emit(scalarType); @> angle;
 };
 
-/// @@brief Create an axis-angle representation from a direction vector and an angle.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this ray.
-/// @@param direction The direction vector representing the axis of rotation. Must be a non-zero vector.
-/// @@param angle The angle of rotation, in degrees.
-/// @@remarks The direction vector is not modified by this function and is no longer required after the function terminates.
-Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix}_create
+/// @brief Create an axis-angle representation from a direction vector and an angle.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this ray.
+/// @param direction The direction vector representing the axis of rotation. Must be a non-zero vector.
+/// @param angle The angle of rotation, in degrees.
+/// @remarks The direction vector is not modified by this function and is no longer required after the function terminates.
+Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_create
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}* direction,
-    @{scalarType} angle
+    Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* direction,
+    <@ emit(scalarType); @> angle
   );
 
-/// @@brief Get the axis vector.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this axis-angle.
-/// @@return The axis vector.
-/// @@remarks A copy of the object is returned.
-/// @@remarks The axis vector is a unit vector.
-Arcadia_Math_Vector@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix}_getAxis
+/// @brief Get the axis vector.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this axis-angle.
+/// @return The axis vector.
+/// @remarks A copy of the object is returned.
+/// @remarks The axis vector is a unit vector.
+Arcadia_Math_Vector<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getAxis
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-/// @@brief Get the angle.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this axis-angle.
-/// @@return The angle.
-/// @@remarks The angle is guaranteed to be within the bounds of [0,360).
-@{scalarType}
-Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix}_getAngle
+/// @brief Get the angle.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this axis-angle.
+/// @return The angle.
+/// @remarks The angle is guaranteed to be within the bounds of [0,360).
+<@ emit(scalarType); @>
+Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getAngle
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_AxisAngle@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_AxisAngle<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-#endif // ARCADIA_MATH_AXISANGLE@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED
+#endif // ARCADIA_MATH_AXISANGLE<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED

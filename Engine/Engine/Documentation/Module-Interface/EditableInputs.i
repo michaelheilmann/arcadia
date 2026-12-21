@@ -4,7 +4,7 @@
 deriving from <code>WidgetNode</code>. The ADL types <code>UI.TextInput</code>
 and <code>UI.NumericInput</code> instantiate the same runtime node, with a
 numeric editing state in the latter case. See the
-<a href="@{siteAddress}/Arcadia/ADL/Specification/#ui-text-input">ADL input definitions</a>
+<a href="<@ emit(siteAddress); @>/Arcadia/ADL/Specification/#ui-text-input">ADL input definitions</a>
 for literal properties and validation.</p>
 <p>The node implements Focusable, HitTestable, KeyboardInput, TextInput,
 PointerInput and Renderable. Committed UTF-8 text is delivered through TextInput;

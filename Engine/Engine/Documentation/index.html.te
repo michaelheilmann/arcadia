@@ -1,11 +1,11 @@
-@{include("./../../../Documentation/Commons/header-common.i")}
-<link rel='canonical' href='@{siteAddress}/Arcadia/Engine/'>
+<@ include("./../../../Documentation/Commons/header-common.i"); @>
+<link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/Engine/'>
 <title>Michael Heilmann's Arcadia Engine</title>
 </head>
 <body class="my-content-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a>
     </div>
   </header>
   <main>
@@ -21,12 +21,12 @@
 
       <h2>Documentation</h2>
       <ul>
-        <li><a href="@{siteAddress}/Arcadia/Engine/Module-Interface/">Module Interface</a></li>
-        <li><a href="@{siteAddress}/Arcadia/Engine/Concepts-and-Terms/">Concepts and Terms</a></li>
+        <li><a href="<@ emit(siteAddress); @>/Arcadia/Engine/Module-Interface/">Module Interface</a></li>
+        <li><a href="<@ emit(siteAddress); @>/Arcadia/Engine/Concepts-and-Terms/">Concepts and Terms</a></li>
       </ul>
     </div>
     <div class="right-column"></div>
   </main>
-  @{include("./../../../Documentation/footer.i")}
+  <@ include("./../../../Documentation/footer.i"); @>
 </body>
 </html>

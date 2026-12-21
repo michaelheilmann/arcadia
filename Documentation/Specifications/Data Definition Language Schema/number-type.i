@@ -16,7 +16,7 @@ The handling of unrelated definition fields is unchanged.</p>
 decimal denoted by the DDL Number spelling <code>x</code>, equivalently its signed
 integral significand multiplied by a power of ten. DDL Number values retain
 their original text, according to
-<a href="@{siteAddress}/specifications/data-definition-language/index.html#type-number">DDL Number semantical translation</a>.
+<a href="<@ emit(siteAddress); @>/specifications/data-definition-language/index.html#type-number">DDL Number semantical translation</a>.
 Numeric order must be exact, with no lexical string ordering or loss of digits
 through conversion to machine floating point. Consequently
 <code>N(+01) = N(1.0) = N(1e0)</code> and

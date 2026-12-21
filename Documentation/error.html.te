@@ -1,12 +1,12 @@
-  @{include("./Commons/header-common.i")}
-  <link rel='canonical' href='@{siteAddress}/error.html'>
+  <@ include("./Commons/header-common.i"); @>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/error.html'>
   <title>Something went wrong ...</title>
 </head>
 <body class="my-error-page-1">
   <!-- flex-direction: row ~ from left to right -->
   <header>
   <div>
-  <a href="@{siteAddress}/">Home</a>
+  <a href="<@ emit(siteAddress); @>/">Home</a>
   </div>
   </header>
   <main>
@@ -17,6 +17,6 @@
   <div class="right-column">
   </div>
   </main>
-  @{include("./footer.i")}
+  <@ include("./footer.i"); @>
 </body>
 </html>

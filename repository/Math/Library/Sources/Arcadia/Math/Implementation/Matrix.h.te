@@ -1,6 +1,6 @@
-// The author of this software is Michael Heilmann (contact@@michaelheilmann.com).
+// The author of this software is Michael Heilmann (contact@michaelheilmann.com).
 //
-// Copyright(c) 2024-@{year()} Michael Heilmann (contact@@michaelheilmann.com).
+// Copyright(c) 2024-<@ emit(year()); @> Michael Heilmann (contact@michaelheilmann.com).
 //
 // Permission to use, copy, modify, and distribute this software for any
 // purpose without fee is hereby granted, provided that this entire notice
@@ -13,186 +13,186 @@
 // REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
 // OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
 
-#if !defined(ARCADIA_MATH_IMPLEMENTATION_MATRIX@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED)
-#define ARCADIA_MATH_IMPLEMENTATION_MATRIX@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED
+#if !defined(ARCADIA_MATH_IMPLEMENTATION_MATRIX<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED)
+#define ARCADIA_MATH_IMPLEMENTATION_MATRIX<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED
 
 #include "Arcadia/Ring1/Include.h"
 
-Arcadia_declareObjectType(u8"Arcadia.Math.Matrix@{dimensionality}@{scalarSuffix}", Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix},
+Arcadia_declareObjectType(u8"Arcadia.Math.Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>", Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>,
                           u8"Arcadia.Object");
 
-struct Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}Dispatch {
+struct Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>Dispatch {
   Arcadia_ObjectDispatch _parent;
 };
 
-struct Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix} {
+struct Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @> {
   Arcadia_Object _parent;
-  @{scalarType} elements[@{dimensionality}][@{dimensionality}];
+  <@ emit(scalarType); @> elements[<@ emit(dimensionality); @>][<@ emit(dimensionality); @>];
 };
 
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_create
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_create
   (
     Arcadia_Thread* thread
   );
 
-/// @@brief Create a matrix by copying @{dimensionality} * @{dimensionality} values.
-/// @@param thread A pointer to this thread.
-/// @@param values A row-major array of matrix components, owned by the caller.
-/// @@return A new matrix whose components are independent of the input array.
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_createWithValues
+/// @brief Create a matrix by copying <@ emit(dimensionality); @> * <@ emit(dimensionality); @> values.
+/// @param thread A pointer to this thread.
+/// @param values A row-major array of matrix components, owned by the caller.
+/// @return A new matrix whose components are independent of the input array.
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_createWithValues
   (
     Arcadia_Thread* thread,
-    @{scalarType} const* values
+    <@ emit(scalarType); @> const* values
   );
 
-/// @@brief Copy matrix components into a caller-owned row-major array.
-/// @@param thread A pointer to this thread.
-/// @@param self The matrix to read.
-/// @@param values An output array of at least @{dimensionality} * @{dimensionality} elements.
-/// @@remarks No managed objects are allocated or returned. The output must
+/// @brief Copy matrix components into a caller-owned row-major array.
+/// @param thread A pointer to this thread.
+/// @param self The matrix to read.
+/// @param values An output array of at least <@ emit(dimensionality); @> * <@ emit(dimensionality); @> elements.
+/// @remarks No managed objects are allocated or returned. The output must
 /// refer to a contiguous scalar array, not the matrix's nested arrays.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_copyValues
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_copyValues
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    @{scalarType}* values
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    <@ emit(scalarType); @>* values
   );
 
-/// @@brief Assign this matrix the values of an identity matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
+/// @brief Assign this matrix the values of an identity matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_setIdentity
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_setIdentity
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-/// @@brief Assign this matrix the values of an zero matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
+/// @brief Assign this matrix the values of an zero matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_setZero
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_setZero
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-/// @@brief Assign the values of another matrix to this matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
-/// @@param other A pointer to the other matrix.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This matrix was assigned the values of the other matrix.
+/// @brief Assign the values of another matrix to this matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
+/// @param other A pointer to the other matrix.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This matrix was assigned the values of the other matrix.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_assign
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_assign
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Compute the additive inverse of one matrix and assign the result to this matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
-/// @@param other A pointer to the other matrix.
-/// @@post This matrix was assigned the values of the inversion of the other matrix.
+/// @brief Compute the additive inverse of one matrix and assign the result to this matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
+/// @param other A pointer to the other matrix.
+/// @post This matrix was assigned the values of the inversion of the other matrix.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_additiveInverse
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_additiveInverse
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Compute the sum of this matrix and another matrix and assign the result to this matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
-/// @@param other A pointer to the other matrix.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This matrix was assigned the result.
+/// @brief Compute the sum of this matrix and another matrix and assign the result to this matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
+/// @param other A pointer to the other matrix.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This matrix was assigned the result.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_add
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_add
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Compute the difference of this matrix and another matrix and assign the result to this matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
-/// @@param other A pointer to the other matrix.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This matrix was assigned the result.
+/// @brief Compute the difference of this matrix and another matrix and assign the result to this matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
+/// @param other A pointer to the other matrix.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This matrix was assigned the result.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_subtract
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_subtract
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Linearily interpolate between this matrix and another matrix and assign the result to this matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
-/// @@param other A pointer to the other matrix.
-/// @@param t The interpolation value.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This matrix was assigned the result.
+/// @brief Linearily interpolate between this matrix and another matrix and assign the result to this matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
+/// @param other A pointer to the other matrix.
+/// @param t The interpolation value.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This matrix was assigned the result.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_lerp
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_lerp
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* other,
-    @{scalarType} t
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other,
+    <@ emit(scalarType); @> t
   );
 
-/// @@brief Assign the specified values to this matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
-/// @@param values A pointer to an array or of @{dimensionality}*@{dimensionality} values.
-/// The element @@code{i, j} is assigned the value @@code{i * @{dimensionality} + j} from that array.
+/// @brief Assign the specified values to this matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
+/// @param values A pointer to an array or of <@ emit(dimensionality); @>*<@ emit(dimensionality); @> values.
+/// The element @code{i, j} is assigned the value @code{i * <@ emit(dimensionality); @> + j} from that array.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_setWithValues
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_setWithValues
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    @{scalarType} const* values
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    <@ emit(scalarType); @> const* values
   );
 
-/// @@brief Compute the product of this matrix with another matrix.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this matrix.
-/// @@param other A pointer to the other matrix.
-/// @@return The product matrix.
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}*
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_multiply
+/// @brief Compute the product of this matrix with another matrix.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this matrix.
+/// @param other A pointer to the other matrix.
+/// @return The product matrix.
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>*
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_multiply
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Assign the transpose of other to self. Both may denote the same object.
+/// @brief Assign the transpose of other to self. Both may denote the same object.
 void
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_transpose
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_transpose
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* other
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self,
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* other
   );
 
-/// @@brief Return the determinant without modifying this matrix.
-@{scalarType}
-Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}_getDeterminant
+/// @brief Return the determinant without modifying this matrix.
+<@ emit(scalarType); @>
+Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>_getDeterminant
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Matrix@{dimensionality}@{scalarSuffix}* self
+    Arcadia_Math_Matrix<@ emit(dimensionality); @><@ emit(scalarSuffix); @>* self
   );
 
-#endif // ARCADIA_MATH_IMPLEMENTATION_MATRIX@{dimensionality}@{scalarSuffixUppercase}_H_INCLUDED
+#endif // ARCADIA_MATH_IMPLEMENTATION_MATRIX<@ emit(dimensionality); @><@ emit(scalarSuffixUppercase); @>_H_INCLUDED

@@ -134,7 +134,7 @@
   stable descriptive IDs for new destinations. If a heading or location changes,
   retain old destinations through appropriate aliases/redirects rather than silently
   breaking links. Do not repurpose an old anchor for unrelated content.
-- Use `@{siteAddress}` for site cross-links and explicit fragments for section
+- Use `<@ emit(siteAddress); @>` for site cross-links and explicit fragments for section
   references. Verify local anchors and cross-page targets across included fragments,
   not just within the edited file. Repair the broken links identified in the E01
   audit in the owning page's editorial task, targeting the existing destination IDs.

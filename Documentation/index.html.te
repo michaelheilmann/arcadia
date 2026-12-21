@@ -1,13 +1,13 @@
-@{include("./Commons/header-common.i")}
+<@ include("./Commons/header-common.i"); @>
 
-  <link rel='canonical' href='@{siteAddress}/'>
+  <link rel='canonical' href='<@ emit(siteAddress); @>/'>
   <title>Michael Heilmann's Project Arcadia</title>
 
   <meta property="og:title" content="Michael Heilmann's Project Arcadia">
   <meta property="og:description" content="Arcadia is an open environment for creating, regenerating, and preserving games. A game is a set of clear, editable text documents rather than a binary, so it can be read, shared, regenerated, and kept long after its engine is gone.">
   <meta name="description" content="Arcadia is an open environment for creating, regenerating, and preserving games. A game is a set of clear, editable text documents rather than a binary, so it can be read, shared, regenerated, and kept long after its engine is gone.">
   <meta name="keywords" content="Arcadia, Game Development, Procedural Generation, Audials, Visuals, Open Source, Free Software">
-  <meta name="author" content="@{siteAuthor}">
+  <meta name="author" content="<@ emit(siteAuthor); @>">
 </head>
 <body class="my-index-page-1">
   <header>
@@ -17,9 +17,9 @@
     </div>
     <nav>
       <ul>
-        <li><a href="@{siteAddress}/Arcadia/">Documentation</a></li>
-        <li><a href="@{siteAddress}/building">Building</a></li>
-        <li><a href='@{arcadiaGitHubAddress}'>GitHub</a></li>
+        <li><a href="<@ emit(siteAddress); @>/Arcadia/">Documentation</a></li>
+        <li><a href="<@ emit(siteAddress); @>/building">Building</a></li>
+        <li><a href='<@ emit(arcadiaGitHubAddress); @>'>GitHub</a></li>
         <li><a href='https://discord.gg/XtPA6pwAsp'>Discord</a></li>
       </ul>
     </nav>
@@ -64,10 +64,10 @@
       </div>
       <div class="body">
         <div class="entries">
-          <a href='@{siteAddress}/Arcadia/'>Documentation</a>
-          <a href='@{siteAddress}/building'>Building Arcadia</a>
-          <a href='@{siteAddress}/Arcadia/roadmap'>Roadmap</a>
-          <a href='@{arcadiaGitHubAddress}'>Arcadia GitHub repository</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/'>Documentation</a>
+          <a href='<@ emit(siteAddress); @>/building'>Building Arcadia</a>
+          <a href='<@ emit(siteAddress); @>/Arcadia/roadmap'>Roadmap</a>
+          <a href='<@ emit(arcadiaGitHubAddress); @>'>Arcadia GitHub repository</a>
           <a href='https://discord.gg/XtPA6pwAsp'>Discord server</a>
         </div>
       </div>
@@ -82,19 +82,19 @@
     <h2>News</h2>
     <ul class="news-latest">
       <li>
-        <a href="@{siteAddress}/Arcadia/news">2026-12-10</a>
+        <a href="<@ emit(siteAddress); @>/Arcadia/news">2026-12-10</a>
         <span>Expanded mathematical reference: linear algebra, geometry, transformations and quaternions.</span>
       </li>
       <li>
-        <a href="@{siteAddress}/Arcadia/news">2026-12-05</a>
+        <a href="<@ emit(siteAddress); @>/Arcadia/news">2026-12-05</a>
         <span>Unicode text input, editable widgets, font handling, networking tests and Anima options.</span>
       </li>
       <li>
-        <a href="@{siteAddress}/Arcadia/news">2026-11-27</a>
+        <a href="<@ emit(siteAddress); @>/Arcadia/news">2026-11-27</a>
         <span>Arbitrary-precision decimals, stronger asset validation and Unicode string editing.</span>
       </li>
     </ul>
   </div>
-  @{include("./footer.i")}
+  <@ include("./footer.i"); @>
 </body>
 </html>

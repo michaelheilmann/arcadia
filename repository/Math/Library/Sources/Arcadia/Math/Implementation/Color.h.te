@@ -1,6 +1,6 @@
-// The author of this software is Michael Heilmann (contact@@michaelheilmann.com).
+// The author of this software is Michael Heilmann (contact@michaelheilmann.com).
 //
-// Copyright(c) 2024-@{year()} Michael Heilmann (contact@@michaelheilmann.com).
+// Copyright(c) 2024-<@ emit(year()); @> Michael Heilmann (contact@michaelheilmann.com).
 //
 // Permission to use, copy, modify, and distribute this software for any
 // purpose without fee is hereby granted, provided that this entire notice
@@ -13,120 +13,120 @@
 // REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
 // OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
 
-#if !defined(ARCADIA_MATH_IMPLEMENTATION_COLOR@{numberOfComponents}@{componentSuffixUppercase}_H_INCLUDED)
-#define ARCADIA_MATH_IMPLEMENTATION_COLOR@{numberOfComponents}@{componentSuffixUppercase}_H_INCLUDED
+#if !defined(ARCADIA_MATH_IMPLEMENTATION_COLOR<@ emit(numberOfComponents); @><@ emit(componentSuffixUppercase); @>_H_INCLUDED)
+#define ARCADIA_MATH_IMPLEMENTATION_COLOR<@ emit(numberOfComponents); @><@ emit(componentSuffixUppercase); @>_H_INCLUDED
 
 #include "Arcadia/Ring1/Include.h"
 
-Arcadia_declareObjectType(u8"Arcadia.Math.Color@{numberOfComponents}@{componentSuffix}", Arcadia_Math_Color@{numberOfComponents}@{componentSuffix},
+Arcadia_declareObjectType(u8"Arcadia.Math.Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>", Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>,
                           u8"Arcadia.Object");
 
-struct Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}Dispatch {
+struct Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>Dispatch {
   Arcadia_ObjectDispatch _parent;
 };
 
-struct Arcadia_Math_Color@{numberOfComponents}@{componentSuffix} {
+struct Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @> {
   Arcadia_Object _parent;
-  @{componentType} components[@{numberOfComponents}];
+  <@ emit(componentType); @> components[<@ emit(numberOfComponents); @>];
 };
 
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}*
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_create
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>*
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_create
   (
     Arcadia_Thread* thread
   );
 
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}*
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_create4
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>*
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_create4
   (
     Arcadia_Thread* thread,
-    @{componentType} r,
-    @{componentType} g,
-    @{componentType} b,
-    @{componentType} a
+    <@ emit(componentType); @> r,
+    <@ emit(componentType); @> g,
+    <@ emit(componentType); @> b,
+    <@ emit(componentType); @> a
   );
 
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}*
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_create4v
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>*
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_create4v
   (
     Arcadia_Thread* thread,
-    @{componentType} const* values
+    <@ emit(componentType); @> const* values
   );
 
-/// @@brief Assign the values of another color to this color.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this color.
-/// @@param other A pointer to the other color.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This color was assigned the values of the other color.
+/// @brief Assign the values of another color to this color.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this color.
+/// @param other A pointer to the other color.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This color was assigned the values of the other color.
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_assign
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_assign
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other
   );
 
-/// @@brief Interpolate from this color toward another color, updating this color.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this color.
-/// @@param other A pointer to the other color.
-/// @@param t Interpolation factor; outside [0,1] the closest endpoint is used.
-/// @@remarks Interior values clamp every resulting component to [0,1].
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This color was assigned the result.
+/// @brief Interpolate from this color toward another color, updating this color.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this color.
+/// @param other A pointer to the other color.
+/// @param t Interpolation factor; outside [0,1] the closest endpoint is used.
+/// @remarks Interior values clamp every resulting component to [0,1].
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This color was assigned the result.
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_lerp
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_lerp
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other,
-    @{componentType} t
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other,
+    <@ emit(componentType); @> t
   );
 
-/// @@brief Copy all RGBA components to caller-owned storage.
-/// @@param thread A pointer to this thread.
-/// @@param self The color to read.
-/// @@param result A caller-owned array with @{numberOfComponents} elements.
+/// @brief Copy all RGBA components to caller-owned storage.
+/// @param thread A pointer to this thread.
+/// @param self The color to read.
+/// @param result A caller-owned array with <@ emit(numberOfComponents); @> elements.
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_copyValues
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_copyValues
   (
     Arcadia_Thread* thread,
-    const Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    @{componentType} result[@{numberOfComponents}]
+    const Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    <@ emit(componentType); @> result[<@ emit(numberOfComponents); @>]
   );
 
-/// @@brief Compute the inversion of one color and assign the result to this color.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this color.
-/// @@param other A pointer to the other color.
-/// @@post This color was assigned the values of the inversion of the other color.
-/// @@remarks
+/// @brief Compute the inversion of one color and assign the result to this color.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this color.
+/// @param other A pointer to the other color.
+/// @post This color was assigned the values of the inversion of the other color.
+/// @remarks
 /// For colors with component values within the range of \f$[l,h]\f$ where \f$l < h\f$ denotes mininum intensity and \f$h\f$ denotes maximum intensity,
 /// the inverse \f$B\f$ of a color \f$A = (a_0, \ldots, a_{n-1})$ is given by \f$B = (h - a_0, \ldots, h - a_{n-1})\f$.
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_invert
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_invert
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other
   );
 
-/// @@brief Compute the sum of this color and another color and assign the result to this color.
-/// @@param thread A pointer to this thread.
-/// @@param self A pointer to this color.
-/// @@param other A pointer to the other color.
-/// @@remarks @@a self and @@a other may refer to the same object.
-/// @@post This color was assigned the result.
-/// @@remarks
+/// @brief Compute the sum of this color and another color and assign the result to this color.
+/// @param thread A pointer to this thread.
+/// @param self A pointer to this color.
+/// @param other A pointer to the other color.
+/// @remarks @a self and @a other may refer to the same object.
+/// @post This color was assigned the result.
+/// @remarks
 /// For colors with component values within the range of \f$[l,h]\f$ where \f$l < h\f$ denotes mininum intensity and \f$h\f$ denotes maximum intensity,
 /// the sum \f$C\f$ of a color \f$A = (a_0, \ldots, a_{n-1})$ and a color \f$B = (b_0, \ldots, b_{n-1})\f$ is given by \f$C = (\max(\min(a_0 + b_0, h), l), \ldots, \max(\min(a_{n-1} + b_{n-1}, h), l))\f$.
 void
-Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}_add
+Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>_add
   (
     Arcadia_Thread* thread,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* self,
-    Arcadia_Math_Color@{numberOfComponents}@{componentSuffix}* other
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* self,
+    Arcadia_Math_Color<@ emit(numberOfComponents); @><@ emit(componentSuffix); @>* other
   );
 
-#endif // ARCADIA_MATH_IMPLEMENTATION_COLOR@{numberOfComponents}@{componentSuffixUppercase}_H_INCLUDED
+#endif // ARCADIA_MATH_IMPLEMENTATION_COLOR<@ emit(numberOfComponents); @><@ emit(componentSuffixUppercase); @>_H_INCLUDED

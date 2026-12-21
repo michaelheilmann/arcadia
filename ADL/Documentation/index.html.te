@@ -1,11 +1,11 @@
-@{include("./../../Documentation/Commons/header-common.i")}
-<link rel='canonical' href='@{siteAddress}/Arcadia/ADL/'>
+<@ include("./../../Documentation/Commons/header-common.i"); @>
+<link rel='canonical' href='<@ emit(siteAddress); @>/Arcadia/ADL/'>
 <title>Michael Heilmann's Arcadia ADL</title>
 </head>
 <body class="my-content-page-1">
   <header>
     <div class="navigation breadcrumbs">
-      <a href="@{siteAddress}/">Home</a>
+      <a href="<@ emit(siteAddress); @>/">Home</a>
     </div>
   </header>
   <main>
@@ -23,14 +23,14 @@
 
       <h2>Documentation</h2>
       <ul>
-        <li><a href="@{siteAddress}/Arcadia/ADL/Introduction/">Introduction</a></li>
-        <li><a href="@{siteAddress}/Arcadia/ADL/Concepts-and-Terms/">Concepts and Terms</a></li>
-        <li><a href="@{siteAddress}/Arcadia/ADL/Module-Interface/">Module Interface</a></li>
-        <li><a href="@{siteAddress}/Arcadia/ADL/Specification/">Specification of the ADL asset format</a></li>
+        <li><a href="<@ emit(siteAddress); @>/Arcadia/ADL/Introduction/">Introduction</a></li>
+        <li><a href="<@ emit(siteAddress); @>/Arcadia/ADL/Concepts-and-Terms/">Concepts and Terms</a></li>
+        <li><a href="<@ emit(siteAddress); @>/Arcadia/ADL/Module-Interface/">Module Interface</a></li>
+        <li><a href="<@ emit(siteAddress); @>/Arcadia/ADL/Specification/">Specification of the ADL asset format</a></li>
       </ul>
     </div>
     <div class="right-column"></div>
   </main>
-  @{include("./../../Documentation/footer.i")}
+  <@ include("./../../Documentation/footer.i"); @>
 </body>
 </html>

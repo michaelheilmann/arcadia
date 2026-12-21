@@ -10,7 +10,7 @@
   <ul style="list-style-position: inside">
     <li>
     The former <em>Machine Interface Language</em> is now the <em>Arcadia Program Definition Language</em>, or
-    <em>Arcadia PDL</em> for short. Its <a href="@{siteAddress}/specifications/program-definition-language/">specification</a>
+    <em>Arcadia PDL</em> for short. Its <a href="<@ emit(siteAddress); @>/specifications/program-definition-language/">specification</a>
     documents the grammar accepted by the current parser, which covers modules, procedures, classes with fields,
     constructors and methods, and enumerations. It replaces the earlier MIL specification.
     </li>
@@ -22,10 +22,10 @@
     DDLS schema before it compiles.
     </li>
     <li>
-    <em>Arcadia ADL</em> is now documented. The <a href="@{siteAddress}/Arcadia/ADL/Introduction/">Introduction</a>,
-    <a href="@{siteAddress}/Arcadia/ADL/Concepts-and-Terms/">Concepts and Terms</a>,
-    <a href="@{siteAddress}/Arcadia/ADL/Specification/">Specification</a>, and
-    <a href="@{siteAddress}/Arcadia/ADL/Module-Interface/">Module Interface</a> documents describe the language,
+    <em>Arcadia ADL</em> is now documented. The <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Introduction/">Introduction</a>,
+    <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Concepts-and-Terms/">Concepts and Terms</a>,
+    <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Specification/">Specification</a>, and
+    <a href="<@ emit(siteAddress); @>/Arcadia/ADL/Module-Interface/">Module Interface</a> documents describe the language,
     its concepts, its grammar, and the definitions the module provides.
     </li>
     <li>

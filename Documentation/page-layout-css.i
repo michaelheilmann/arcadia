@@ -148,7 +148,7 @@ body.my-error-page-1 {
 }
 
 /* The error message does not need the desktop side columns on narrow screens. */
-@@media (max-width: 64rem) {
+@media (max-width: 64rem) {
   body.my-error-page-1 {
     & main {
       & div.left-column,
@@ -165,7 +165,7 @@ body.my-error-page-1 {
 }
 
 /* Preserve the specification-owned shell and keep document source order. */
-@@media (max-width: 64rem) {
+@media (max-width: 64rem) {
   :where(html:not(:has(> head > link[rel="canonical"][href*="/specifications/"]))) body.my-content-page-1:where(:not(.specification)) {
     & > header {
       flex-wrap: wrap;
@@ -237,7 +237,7 @@ body.my-content-page-1 > main:has(> .right-column > .contents-panel) {
   }
 }
 
-@@media (max-width: 70rem) {
+@media (max-width: 70rem) {
   body.my-content-page-1 > main:has(> .right-column > .contents-panel) {
     display: flex;
     flex-direction: column;

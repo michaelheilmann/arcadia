@@ -1,5 +1,5 @@
 
   </main>
-  @{include("./../../../Documentation/footer.i")}
+  <@ include("./../../../Documentation/footer.i"); @>
   </body>
 </html>

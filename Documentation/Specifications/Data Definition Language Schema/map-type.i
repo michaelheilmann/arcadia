@@ -13,7 +13,7 @@ with the same <code>name</code> do not form a valid map definition.</p>
 contain <code>optional</code>. If present, <code>optional</code> must be a DDL
 Boolean value, expressed by the unquoted keyword <code>true</code> or
 <code>false</code>, as defined by the
-<a href="@{siteAddress}/specifications/data-definition-language/index.html#type-boolean">DDL Boolean semantical translation</a>.
+<a href="<@ emit(siteAddress); @>/specifications/data-definition-language/index.html#type-boolean">DDL Boolean semantical translation</a>.
 It must not be a DDL String, Number, Void, List or Map value. If absent,
 <code>optional</code> defaults to <code>false</code>. Entry fields are
 matched by name, regardless of their order in the DDL map.</p>

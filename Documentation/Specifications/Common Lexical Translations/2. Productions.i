@@ -183,7 +183,7 @@ Lexical.NameSuffixCharacter : #5f
 </div>
 
 <p>The shared name production requires an ASCII letter after any leading underscores.
-DDL's <a href="@{siteAddress}/specifications/data-definition-language/index.html#lexical-translation">name profile</a>
+DDL's <a href="<@ emit(siteAddress); @>/specifications/data-definition-language/index.html#lexical-translation">name profile</a>
 also permits underscore-only names. That language-specific refinement does not replace the shared production above.</p>
 
 <h3 id="productions-number-literal">2.10 Number literal</h3>

@@ -27,9 +27,9 @@ Follow the repository-wide [documentation guidelines](../AGENTS/Documentation.md
 ## Template Conventions
 
 - `.html.te`, `.css.te`, `.xml.te`, and `.htaccess.te` files are template-engine sources.
-- `.i` files are reusable include fragments consumed with `@{include("...")}`.
-- Template variables use `@{name}` syntax, for example `@{siteAddress}` and `@{siteAuthor}`.
-- Date helper calls such as `@{dayOfMonth()}`, `@{monthName()}`, and `@{year()}` appear in footers.
+- `.i` files are reusable include fragments consumed with `<@ include("..."); @>`.
+- Template variable output uses `<@ emit(name); @>` syntax, for example `<@ emit(siteAddress); @>` and `<@ emit(siteAuthor); @>`.
+- Date helper calls such as `<@ emit(dayOfMonth()); @>`, `<@ emit(monthName()); @>`, and `<@ emit(year()); @>` appear in footers.
 - Common page headers are usually included from `Commons/header-common.i`.
 - Specification pages commonly include `Specifications/specification.css.i` inside an inline `<style>` block.
 - Preserve canonical URLs in generated pages when moving or renaming documentation paths.

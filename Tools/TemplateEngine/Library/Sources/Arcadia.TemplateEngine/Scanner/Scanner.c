@@ -329,26 +329,29 @@ Arcadia_TemplateEngine_Scanner_textStepImpl
     Arcadia_TemplateEngine_Scanner* self
   )
 {
+  // Deliver text one code point at a time to avoid consuming an opener
+  // before the parser has received the preceding text.
   Arcadia_Natural32Value codePoint = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
-  if ('@' != codePoint) {
-    do {
-      Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &codePoint, 1, self->temporaryBuffer);
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-      if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
-        break; // Deliver the text until the end of the input.
-      }
-      if (Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
-        break; // Deliver the text until the error of the input.
-      }
-      codePoint = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
-    } while ('@' != codePoint);
-    self->wordType = Arcadia_TemplateEngine_WordType_Text;
-    return;
-  } else {
-    self->wordType = Arcadia_TemplateEngine_WordType_StartOfDirective;
+  Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+  if (codePoint == '<' &&
+      Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) &&
+      !Arcadia_UnicodeCodePointReader_hasError(thread, self->reader) &&
+      Arcadia_UnicodeCodePointReader_getValue(thread, self->reader) == '@') {
     Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+    self->wordType = Arcadia_TemplateEngine_WordType_StartOfDirective;
     return;
   }
+  Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &codePoint, 1, self->temporaryBuffer);
+  while (Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) &&
+         !Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
+    codePoint = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
+    if (codePoint == '<') {
+      break;
+    }
+    Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &codePoint, 1, self->temporaryBuffer);
+    Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+  }
+  self->wordType = Arcadia_TemplateEngine_WordType_Text;
 }
 
 static void
@@ -359,10 +362,24 @@ Arcadia_TemplateEngine_Scanner_directivesStepImpl
   )
 {
   Arcadia_Natural32Value current = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
+  while (current == ' ' || current == '\t' || current == '\r' || current == '\n') {
+    Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+    if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
+      self->wordType = Arcadia_TemplateEngine_WordType_EndOfInput;
+      return;
+    }
+    current = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
+  }
   switch (current) {
     case '@': {
       Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-      self->wordType = Arcadia_TemplateEngine_WordType_AtLiteral;
+      if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) ||
+          Arcadia_UnicodeCodePointReader_getValue(thread, self->reader) != '>') {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+        Arcadia_Thread_jump(thread);
+      }
+      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+      self->wordType = Arcadia_TemplateEngine_WordType_EndOfDirective;
     } break;
     case '(': {
       Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
@@ -372,13 +389,9 @@ Arcadia_TemplateEngine_Scanner_directivesStepImpl
       Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
       self->wordType = Arcadia_TemplateEngine_WordType_RightParenthesis;
     } break;
-    case '{': {
+    case ';': {
       Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-      self->wordType = Arcadia_TemplateEngine_WordType_LeftCurlyBracket;
-    } break;
-    case '}': {
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-      self->wordType = Arcadia_TemplateEngine_WordType_RightCurlyBracket;
+      self->wordType = Arcadia_TemplateEngine_WordType_Semicolon;
     } break;
     case '"': {
       scanString(thread, self);

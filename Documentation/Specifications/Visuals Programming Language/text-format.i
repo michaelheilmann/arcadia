@@ -121,18 +121,18 @@ terminator   : '(' 'branch' id ')' | '(' 'branch_if' operand id id ')'
 
       <h3 id="text-example">10.3 Complete examples</h3>
       <p>This exact source is also read and verified by <code>Arcadia.VPL.Tests.Text</code>:</p>
-      <pre><code>@{include("./example.vpl")}</code></pre>
+      <pre><code><@ include("./example.vpl"); @></code></pre>
       <p>The following two hand-authored modules are also read, published, materialized, and
       round-tripped by that test. <code>Arcadia.VPL.Tests.GLSL.Driver</code> compiles and links those
       same files and checks their opaque-green fragment results on a native OpenGL driver.</p>
       <h4 id="text-example-control-flow">Loop and helper call</h4>
       <p>This module uses an explicit loop back-edge, mutable registers, a forward-referenced helper,
       a parameter load, and explicit integer-to-floating conversion.</p>
-      <pre><code>@{include("./control-flow.vpl")}</code></pre>
+      <pre><code><@ include("./control-flow.vpl"); @></code></pre>
       <h4 id="text-example-aggregate-storage">Nested aggregate storage</h4>
       <p>This module initializes a complete local array of records before a dynamic indexed field
       store and load. The derived reference aliases storage in the local register.</p>
-      <pre><code>@{include("./aggregate-storage.vpl")}</code></pre>
+      <pre><code><@ include("./aggregate-storage.vpl"); @></code></pre>
 
       <h2 id="publication">11. Text APIs and verified publication</h2>
       <p><code>Arcadia_VPL_Text_read</code> accepts bytes, byte count, diagnostics, and an optional
