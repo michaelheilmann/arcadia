@@ -23,102 +23,109 @@
 #include "Arcadia.TemplateEngine/Context.h"
 #include "Arcadia.TemplateEngine/Environment.h"
 
-static void
-evalInvoke
+static Arcadia_Value
+evalValue
   (
     Arcadia_Thread* thread,
     FileContext* context,
     Directives_Tree* ast
   );
 
-static void
-eval
-  (
-    Arcadia_Thread* thread,
-    FileContext* context,
-    Directives_Tree* ast
-  );
-
-static void
-evalInvoke
+static Arcadia_Value
+evalInvocation
   (
     Arcadia_Thread* thread,
     FileContext* context,
     Directives_Tree* ast
   )
 {
-  Arcadia_Value k = Arcadia_Value_makeObjectReferenceValue((Arcadia_ObjectReferenceValue)ast->invokeExpr.target);
-  Arcadia_Value v = Environment_get(thread, context->environment, k, Arcadia_BooleanValue_True);
-  if (Arcadia_Value_isVoidValue(&v)) {
-    // Error.
-    Arcadia_StringBuilder* sb = Arcadia_StringBuilder_create(thread);
-    Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"variable `");
-    Arcadia_StringBuilder_insertBack(thread, sb, k);
-    Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"` not defined\n");
-
-    Arcadia_Log_error(thread, context->context->consoleLog, Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(sb)));
-
+  Arcadia_Value name = Arcadia_Value_makeObjectReferenceValue((Arcadia_ObjectReferenceValue)ast->invokeExpr.target);
+  Arcadia_Value procedure = Environment_get(thread, context->environment, name, Arcadia_BooleanValue_True);
+  if (!Arcadia_Value_isForeignProcedureValue(&procedure)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
     Arcadia_Thread_jump(thread);
   }
-  if (!Arcadia_Value_isForeignProcedureValue(&v)) {
-    // Error.
-    Arcadia_StringBuilder* sb = Arcadia_StringBuilder_create(thread);
-    Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"variable `");
-    Arcadia_StringBuilder_insertBack(thread, sb, k);
-    Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"` is not of procedure string\n");
-
-    Arcadia_Log_error(thread, context->context->consoleLog, Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(sb)));
-
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
-    Arcadia_Thread_jump(thread);
-  }
-  Arcadia_ForeignProcedure* p = Arcadia_Value_getForeignProcedureValue(&v);
-  Arcadia_Value targetValue = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
-
   Arcadia_SizeValue oldStackSize = Arcadia_ValueStack_getSize(thread);
-  Arcadia_SizeValue numberOfValues = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)ast->invokeExpr.arguments);
-  if (numberOfValues > Arcadia_Natural8Value_Maximum - 1) {
+  Arcadia_SizeValue numberOfArguments = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)ast->invokeExpr.arguments);
+  if (numberOfArguments > Arcadia_Natural8Value_Maximum - 1) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  for (Arcadia_SizeValue i = 0, n = numberOfValues; i < n; ++i) {
-    Arcadia_Value temporary = Arcadia_List_getAt(thread, ast->invokeExpr.arguments, i);
-    Arcadia_ValueStack_pushValue(thread, &temporary);
+  for (Arcadia_SizeValue i = 0; i < numberOfArguments; ++i) {
+    Directives_Tree* argument = (Directives_Tree*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, ast->invokeExpr.arguments, i, _Directives_Tree_getType(thread));
+    Arcadia_Value value = evalValue(thread, context, argument);
+    Arcadia_ValueStack_pushValue(thread, &value);
   }
-  Arcadia_ValueStack_pushNatural8Value(thread, numberOfValues);
-  (*p)(thread);
-  if (oldStackSize > Arcadia_ValueStack_getSize(thread) || (Arcadia_ValueStack_getSize(thread) - oldStackSize) != 1) {
-    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - oldStackSize);
+  Arcadia_ValueStack_pushNatural8Value(thread, numberOfArguments);
+  (*Arcadia_Value_getForeignProcedureValue(&procedure))(thread);
+  if (oldStackSize > Arcadia_ValueStack_getSize(thread) || Arcadia_ValueStack_getSize(thread) - oldStackSize != 1) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_StackCorruption);
     Arcadia_Thread_jump(thread);
   }
-  targetValue = Arcadia_ValueStack_getValue(thread, 0);
+  Arcadia_Value result = Arcadia_ValueStack_getValue(thread, 0);
   Arcadia_ValueStack_popValues(thread, 1);
+  return result;
+}
 
-
-  Arcadia_String* string = NULL;
-  if (Arcadia_Value_isInteger16Value(&targetValue)) {
-    string = Arcadia_String_createFromInteger16(thread, Arcadia_Value_getInteger16Value(&targetValue));
-  } else if (Arcadia_Value_isInteger32Value(&targetValue)) {
-    string = Arcadia_String_createFromInteger32(thread, Arcadia_Value_getInteger32Value(&targetValue));
-  } else if (Arcadia_Value_isInteger64Value(&targetValue)) {
-    string = Arcadia_String_createFromInteger64(thread, Arcadia_Value_getInteger64Value(&targetValue));
-  } else if (Arcadia_Value_isInteger8Value(&targetValue)) {
-    string = Arcadia_String_createFromInteger8(thread, Arcadia_Value_getInteger8Value(&targetValue));
-  } else  if (Arcadia_Value_isObjectReferenceValue(&targetValue)) {
-    Arcadia_Object* object = Arcadia_Value_getObjectReferenceValue(&targetValue);
-    if (!Arcadia_TypeDescriptor_isDescendantType(thread, Arcadia_Object_getType(thread, object), _Arcadia_String_getType(thread))) {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
+static Arcadia_Value
+evalValue
+  (
+    Arcadia_Thread* thread,
+    FileContext* context,
+    Directives_Tree* ast
+  )
+{
+  switch (ast->type) {
+    case Arcadia_TemplateEngine_TreeType_StringLiteralExpr: {
+      return Arcadia_Value_makeObjectReferenceValue((Arcadia_ObjectReferenceValue)ast->stringLiteralExpr.string);
+    } break;
+    case Arcadia_TemplateEngine_TreeType_NameExpr: {
+      Arcadia_Value name = Arcadia_Value_makeObjectReferenceValue((Arcadia_ObjectReferenceValue)ast->nameExpr.name);
+      Arcadia_Value value = Environment_get(thread, context->environment, name, Arcadia_BooleanValue_True);
+      if (Arcadia_Value_isVoidValue(&value)) {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
+        Arcadia_Thread_jump(thread);
+      }
+      return value;
+    } break;
+    case Arcadia_TemplateEngine_TreeType_InvokeExpr: {
+      if (Arcadia_String_isEqualTo_pn(thread, ast->invokeExpr.target, u8"emit", sizeof(u8"emit") - 1) ||
+          Arcadia_String_isEqualTo_pn(thread, ast->invokeExpr.target, u8"include", sizeof(u8"include") - 1)) {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
+        Arcadia_Thread_jump(thread);
+      }
+      return evalInvocation(thread, context, ast);
+    } break;
+    default: {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
       Arcadia_Thread_jump(thread);
-    }
-    string = (Arcadia_String*)object;
-  } else {
-    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
-    Arcadia_Thread_jump(thread);
+    } break;
   }
-  Arcadia_ByteArrayBuilder_insertBackBytes(thread, context->context->targetBuffer, Arcadia_String_getBytes(thread, string), Arcadia_String_getNumberOfBytes(thread, string));
+}
 
+static Arcadia_String*
+toOutputString
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Value value
+  )
+{
+  if (Arcadia_Value_isInteger16Value(&value)) {
+    return Arcadia_String_createFromInteger16(thread, Arcadia_Value_getInteger16Value(&value));
+  } else if (Arcadia_Value_isInteger32Value(&value)) {
+    return Arcadia_String_createFromInteger32(thread, Arcadia_Value_getInteger32Value(&value));
+  } else if (Arcadia_Value_isInteger64Value(&value)) {
+    return Arcadia_String_createFromInteger64(thread, Arcadia_Value_getInteger64Value(&value));
+  } else if (Arcadia_Value_isInteger8Value(&value)) {
+    return Arcadia_String_createFromInteger8(thread, Arcadia_Value_getInteger8Value(&value));
+  } else if (Arcadia_Value_isObjectReferenceValue(&value)) {
+    Arcadia_Object* object = Arcadia_Value_getObjectReferenceValue(&value);
+    if (Arcadia_Object_isInstanceOf(thread, object, _Arcadia_String_getType(thread))) {
+      return (Arcadia_String*)object;
+    }
+  }
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
+  Arcadia_Thread_jump(thread);
 }
 
 static void
@@ -129,77 +136,37 @@ eval
     Directives_Tree* ast
   )
 {
-  switch (ast->type) {
-    case Arcadia_TemplateEngine_TreeType_Text: {
-      Arcadia_Unicode_Encoder_encodeString(thread, context->context->target, ast->text.text, context->context->targetBuffer);
-    } break;
-    case Arcadia_TemplateEngine_TreeType_AtLiteralExpr: {
-      Arcadia_Natural32Value targetCodePoint = '@';
-      Arcadia_Unicode_Encoder_encodeCodePoints(thread, context->context->target, &targetCodePoint, 1, context->context->targetBuffer);
-    } break;
-    case Arcadia_TemplateEngine_TreeType_NameExpr: {
-      Arcadia_Value k = Arcadia_Value_makeObjectReferenceValue((Arcadia_ObjectReferenceValue)ast->nameExpr.name);
-      Arcadia_Value v = Environment_get(thread, context->environment, k, Arcadia_BooleanValue_True);
-      if (Arcadia_Value_isVoidValue(&v)) {
-        // Error.
-        Arcadia_StringBuilder* sb = Arcadia_StringBuilder_create(thread);
-        Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"variable `");
-        Arcadia_StringBuilder_insertBack(thread, sb, k);
-        Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"` not defined\n");
-        fwrite(Arcadia_StringBuilder_getBytes(thread, sb), 1, Arcadia_StringBuilder_getNumberOfBytes(thread, sb), stderr);
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
-        Arcadia_Thread_jump(thread);
-      } else  if (!Arcadia_Value_isObjectReferenceValue(&v)) {
-        // Error.
-        Arcadia_StringBuilder* sb = Arcadia_StringBuilder_create(thread);
-        Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"variable `");
-        Arcadia_StringBuilder_insertBack(thread, sb, k);
-        Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"` is not of type string\n");
-        fwrite(Arcadia_StringBuilder_getBytes(thread, sb), 1, Arcadia_StringBuilder_getNumberOfBytes(thread, sb), stderr);
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
-        Arcadia_Thread_jump(thread);
-      }
-      Arcadia_Object* object = Arcadia_Value_getObjectReferenceValue(&v);
-      if (!Arcadia_TypeDescriptor_isDescendantType(thread, Arcadia_Object_getType(thread, object), _Arcadia_String_getType(thread))) {
-        // Error.
-        Arcadia_StringBuilder* sb = Arcadia_StringBuilder_create(thread);
-        Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"variable `");
-        Arcadia_StringBuilder_insertBack(thread, sb, k);
-        Arcadia_StringBuilder_insertBackCxxString(thread, sb, u8"` is not of type string\n");
-        fwrite(Arcadia_StringBuilder_getBytes(thread, sb), 1, Arcadia_StringBuilder_getNumberOfBytes(thread, sb), stderr);
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
-        Arcadia_Thread_jump(thread);
-      }
-      Arcadia_ByteArrayBuilder_insertBackBytes(thread, context->context->targetBuffer, Arcadia_String_getBytes(thread, (Arcadia_String*)object), Arcadia_String_getNumberOfBytes(thread, (Arcadia_String*)object));
-    } break;
-    case Arcadia_TemplateEngine_TreeType_InvokeExpr: {
-      if (Arcadia_String_isEqualTo_pn(thread, ast->invokeExpr.target, u8"include", sizeof(u8"include") - 1)) {
-        if (1 != Arcadia_Collection_getSize(thread, (Arcadia_Collection*)ast->invokeExpr.arguments)) {
-          Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-          Arcadia_Thread_jump(thread);
-        }
-        Arcadia_Object* object = Arcadia_List_getObjectReferenceValueAt(thread, ast->invokeExpr.arguments, 0);
-        if (!Arcadia_Object_isInstanceOf(thread, object, _Arcadia_String_getType(thread))) {
-          Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
-          Arcadia_Thread_jump(thread);
-        }
-        Arcadia_String* string = (Arcadia_String*)object;
-        Arcadia_FilePath* filePath = Arcadia_FilePath_parseGeneric(thread, string);
-        Arcadia_Value value;
-        Arcadia_Value_setObjectReferenceValue(&value, filePath);
-        Arcadia_Stack_push(thread, context->context->stack, value);
-        Context_onRunInner(thread, context->context, context->includedFilePath);
-      } else {
-        evalInvoke(thread, context, ast);
-      }
-    } break;
-    case Arcadia_TemplateEngine_TreeType_StringLiteralExpr: {
-      Arcadia_Unicode_Encoder_encodeString(thread, context->context->target, ast->stringLiteralExpr.string, context->context->targetBuffer);
-    } break;
-    default: {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+  if (ast->type == Arcadia_TemplateEngine_TreeType_Text) {
+    Arcadia_Unicode_Encoder_encodeString(thread, context->context->target, ast->text.text, context->context->targetBuffer);
+    return;
+  }
+  if (ast->type != Arcadia_TemplateEngine_TreeType_InvokeExpr) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_SizeValue count = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)ast->invokeExpr.arguments);
+  if (Arcadia_String_isEqualTo_pn(thread, ast->invokeExpr.target, u8"emit", sizeof(u8"emit") - 1)) {
+    if (count != 1) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
       Arcadia_Thread_jump(thread);
-    } break;
+    }
+    Directives_Tree* argument = (Directives_Tree*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, ast->invokeExpr.arguments, 0, _Directives_Tree_getType(thread));
+    Arcadia_String* output = toOutputString(thread, evalValue(thread, context, argument));
+    Arcadia_ByteArrayBuilder_insertBackBytes(thread, context->context->targetBuffer, Arcadia_String_getBytes(thread, output), Arcadia_String_getNumberOfBytes(thread, output));
+  } else if (Arcadia_String_isEqualTo_pn(thread, ast->invokeExpr.target, u8"include", sizeof(u8"include") - 1)) {
+    if (count != 1) {
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
+      Arcadia_Thread_jump(thread);
+    }
+    Directives_Tree* argument = (Directives_Tree*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, ast->invokeExpr.arguments, 0, _Directives_Tree_getType(thread));
+    Arcadia_Value value = evalValue(thread, context, argument);
+    Arcadia_String* path = toOutputString(thread, value);
+    Arcadia_FilePath* filePath = Arcadia_FilePath_parseGeneric(thread, path);
+    Arcadia_Stack_push(thread, context->context->stack, Arcadia_Value_makeObjectReferenceValue((Arcadia_ObjectReferenceValue)filePath));
+    Context_onRunInner(thread, context->context, context->includedFilePath);
+  } else {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
   }
 }
 

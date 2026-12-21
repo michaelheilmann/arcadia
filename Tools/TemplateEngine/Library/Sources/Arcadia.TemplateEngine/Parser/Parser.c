@@ -263,34 +263,38 @@ parseExpression
     Arcadia_TemplateEngine_Parser* self
   )
 {
-  Directives_Tree* ast = NULL;
+  if (self->scanner->wordType == Arcadia_TemplateEngine_WordType_StringLiteral) {
+    Directives_Tree* ast = Directives_Tree_createStringLiteralExpr(thread, getWordText(thread, self));
+    step(thread, self);
+    return ast;
+  }
   if (self->scanner->wordType != Arcadia_TemplateEngine_WordType_Name) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
   Arcadia_String* name = getWordText(thread, self);
   step(thread, self);
-  if (isLeftParenthesis(thread, self)) {
-    step(thread, self);
-    Arcadia_List* arguments = (Arcadia_List*)Arcadia_ArrayList_create(thread);
-    while (self->scanner->wordType == Arcadia_TemplateEngine_WordType_StringLiteral) {
-      Arcadia_String* argument = getWordText(thread, self);
-      Arcadia_List_insertBackObjectReferenceValue(thread, arguments, (Arcadia_ObjectReferenceValue)argument);
-      step(thread, self);
-      if (self->scanner->wordType == Arcadia_TemplateEngine_WordType_Comma) {
-        step(thread, self);
-      }
-    }
-    if (!isRightParenthesis(thread, self)) {
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-      Arcadia_Thread_jump(thread);
-    }
-    step(thread, self);
-    ast = Directives_Tree_createInvokeExpr(thread, name, arguments);
-  } else {
-    ast = Directives_Tree_createNameExpr(thread, name);
+  if (!isLeftParenthesis(thread, self)) {
+    return Directives_Tree_createNameExpr(thread, name);
   }
-  return ast;
+  step(thread, self);
+  Arcadia_List* arguments = (Arcadia_List*)Arcadia_ArrayList_create(thread);
+  if (!isRightParenthesis(thread, self)) {
+    for (;;) {
+      Directives_Tree* argument = parseExpression(thread, self);
+      Arcadia_List_insertBackObjectReferenceValue(thread, arguments, (Arcadia_ObjectReferenceValue)argument);
+      if (self->scanner->wordType != Arcadia_TemplateEngine_WordType_Comma) {
+        break;
+      }
+      step(thread, self);
+    }
+  }
+  if (!isRightParenthesis(thread, self)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  step(thread, self);
+  return Directives_Tree_createInvokeExpr(thread, name, arguments);
 }
 
 static Directives_Tree*
@@ -300,7 +304,14 @@ parseStatement
     Arcadia_TemplateEngine_Parser* self
   )
 {
-  return parseExpression(thread, self);
+  Directives_Tree* ast = parseExpression(thread, self);
+  if (ast->type != Arcadia_TemplateEngine_TreeType_InvokeExpr ||
+      self->scanner->wordType != Arcadia_TemplateEngine_WordType_Semicolon) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  step(thread, self);
+  return ast;
 }
 
 static Directives_Tree*
@@ -311,29 +322,14 @@ parseDirective
   )
 {
   step(thread, self);
-  switch (self->scanner->wordType) {
-    case Arcadia_TemplateEngine_WordType_AtLiteral: {
-      Directives_Tree* ast = Directives_Tree_createAtLiteralExpr(thread);
-      return ast;
-    } break;
-    case Arcadia_TemplateEngine_WordType_LeftCurlyBracket: {
-      step(thread, self);
-      Directives_Tree* ast = parseStatement(thread, self);
-      if (self->scanner->wordType != Arcadia_TemplateEngine_WordType_RightCurlyBracket) {
-        Arcadia_Languages_Diagnostic* diagnostic = (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, self->scanner->wordType);
-        Arcadia_Languages_Diagnostics_add(thread, Arcadia_Languages_Parser_getDiagnostics(thread, (Arcadia_Languages_Parser*)self), diagnostic);
-        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-        Arcadia_Thread_jump(thread);
-      }
-      return ast;
-    } break;
-    default: {
-      Arcadia_Languages_Diagnostic* diagnostic = (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, self->scanner->wordType);
-      Arcadia_Languages_Diagnostics_add(thread, Arcadia_Languages_Parser_getDiagnostics(thread, (Arcadia_Languages_Parser*)self), diagnostic);
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-      Arcadia_Thread_jump(thread);
-    } break;
-  };
+  Directives_Tree* ast = parseStatement(thread, self);
+  if (self->scanner->wordType != Arcadia_TemplateEngine_WordType_EndOfDirective) {
+    Arcadia_Languages_Diagnostic* diagnostic = (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, self->scanner->wordType);
+    Arcadia_Languages_Diagnostics_add(thread, Arcadia_Languages_Parser_getDiagnostics(thread, (Arcadia_Languages_Parser*)self), diagnostic);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  return ast;
 }
 
 static Directives_Tree*
@@ -361,6 +357,10 @@ parseFile
       Directives_Tree* ast = Directives_Tree_createText(thread, Arcadia_Languages_Scanner_getWordText(thread, (Arcadia_Languages_Scanner*)self->scanner));
       Arcadia_List_insertBackObjectReferenceValue(thread, fileAST->file.children, (Arcadia_Object*)ast);
     }
+  }
+  if (self->scanner->wordType == Arcadia_TemplateEngine_WordType_Error) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_SyntacticalError);
+    Arcadia_Thread_jump(thread);
   }
   return fileAST;
 }

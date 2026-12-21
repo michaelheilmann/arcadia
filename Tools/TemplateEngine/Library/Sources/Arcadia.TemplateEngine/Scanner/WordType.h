@@ -40,6 +40,8 @@ enum Arcadia_TemplateEngine_WordType {
 
   Arcadia_TemplateEngine_WordType_StartOfDirective,
   Arcadia_TemplateEngine_WordType_Text,
+  Arcadia_TemplateEngine_WordType_EndOfDirective,
+  Arcadia_TemplateEngine_WordType_Semicolon,
 
 };
 
