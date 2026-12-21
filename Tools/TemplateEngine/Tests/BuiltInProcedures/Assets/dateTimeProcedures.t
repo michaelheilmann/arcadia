@@ -1,1 +1,1 @@
-@{dayOfMonth()} @{monthName()} @{year()}
+<@ emit(dayOfMonth()); @> <@ emit(monthName()); @> <@ emit(year()); @>
