@@ -1,6 +1,6 @@
 <section id="ConceptsAndTerms">
   <h2>Concepts and Terms</h2>
-  <dl>
+  <dl class="definition-list">
     <dt>Template</dt>
     <dd>A UTF-8 text file containing ordinary text and computational regions.
     Ordinary text is copied to the output in order.</dd>
