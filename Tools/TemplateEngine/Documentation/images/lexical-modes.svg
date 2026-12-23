@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="640" height="280"
+     role="img" aria-labelledby="lexical-modes-title lexical-modes-desc">
+  <title id="lexical-modes-title">Template Engine lexical modes</title>
+  <desc id="lexical-modes-desc">Template input starts in text mode. The opening delimiter switches to computational mode, and the closing delimiter switches back. Standalone input starts in computational mode with no template delimiter transitions.</desc>
+  <style>
+    .surface { fill: #f8fafc; }
+    .ink { fill: #334155; }
+    .edge { stroke: #475569; }
+    .text-state { fill: #e2e8f0; stroke: #64748b; }
+    .code-state { fill: #dbeafe; stroke: #2563eb; }
+    .code-ink { fill: #1e3a8a; }
+    @media (prefers-color-scheme: dark) {
+      .surface { fill: #172033; }
+      .ink { fill: #e2e8f0; }
+      .edge { stroke: #cbd5e1; }
+      .text-state { fill: #334155; stroke: #94a3b8; }
+      .code-state { fill: #1e3a5f; stroke: #93c5fd; }
+      .code-ink { fill: #dbeafe; }
+    }
+  </style>
+  <rect class="surface" x="1" y="1" width="638" height="278" rx="12"/>
+  <g font-family="sans-serif" text-anchor="middle">
+    <g class="ink" font-size="17">
+      <text x="135" y="31">Template input</text>
+      <text x="135" y="51">initial mode</text>
+    </g>
+    <g class="edge" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M135 59 V84 M129 77 L135 84 L141 77"/>
+      <path d="M240 110 H392 M383 103 L392 110 L383 117"/>
+      <path d="M400 151 H248 M257 144 L248 151 L257 158"/>
+    </g>
+    <rect class="text-state" x="30" y="88" width="210" height="86" rx="10" stroke-width="2"/>
+    <rect class="code-state" x="400" y="88" width="210" height="86" rx="10" stroke-width="2"/>
+    <g font-size="21" font-weight="bold">
+      <text class="ink" x="135" y="124">Template</text>
+      <text class="ink" x="135" y="149">text mode</text>
+      <text class="code-ink" x="505" y="124">Computational</text>
+      <text class="code-ink" x="505" y="149">mode</text>
+    </g>
+    <g class="ink" font-family="monospace" font-size="22" font-weight="bold">
+      <text x="320" y="99">&lt;@</text>
+      <text x="320" y="178">@&gt;</text>
+    </g>
+    <g class="edge" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M505 208 V180 M499 187 L505 180 L511 187"/>
+    </g>
+    <g class="ink" font-size="17">
+      <text x="505" y="229">Standalone input</text>
+      <text x="505" y="249">no delimiter transitions</text>
+    </g>
+    <g class="ink" font-size="15">
+      <text x="135" y="209">Delimiters in strings</text>
+      <text x="135" y="229">and comments do not</text>
+      <text x="135" y="249">switch modes.</text>
+    </g>
+  </g>
+</svg>
