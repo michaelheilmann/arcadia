@@ -73,6 +73,8 @@ Example:
 
 ## Documentation Diagrams And Static Assets
 
+- Actively use explanatory illustrations throughout repository documentation when they improve reader understanding. When authoring or revising documentation, consider diagrams, annotated examples, plots, screenshots, and other relevant images as part of the content, not merely decoration or optional polish.
+- Prefer visual explanations for structures, relationships, state transitions, data and control flow, spatial concepts, and algorithms where prose alone is harder to follow. Place illustrations near the material they explain, keep them accurate as the material evolves, and distinguish implemented behavior from proposals. In specifications, illustrations supplement rather than replace normative text and formal productions.
 - Prefer separately maintained SVG source files for documentation diagrams instead of embedding large inline SVG blocks in HTML or template fragments.
 - Register each SVG as a documentation resource with the existing CMake file-copy mechanism (`MyCopyFile` within the relevant `BeginTemplateEngine` / `EndTemplateEngine` group); do not invent an independent copier.
 - Copy static assets alongside the generated HTML page, under its `.Website` subtree. Reference them with relative `<img src="...">` paths so locally generated pages and published pages resolve the same resources.
