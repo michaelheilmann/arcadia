@@ -67,6 +67,7 @@ struct Arcadia_Games_Anima_MenuScene {
   Arcadia_Engine_UI_LayoutPanelNode* mouseSensitivityRow;
   Arcadia_Engine_UI_LayoutPanelNode* subtitlesRow;
   Arcadia_Engine_UI_LayoutPanelNode* highContrastRow;
+  Arcadia_Engine_UI_LabelNode* saveStatusLabel;
   Arcadia_Engine_UI_ButtonNode* continueButton;
   Arcadia_Engine_UI_ButtonNode* newGameButton;
   Arcadia_Engine_UI_ButtonNode* optionsButton;
@@ -122,6 +123,29 @@ Arcadia_Games_Anima_MenuScene_create
     Arcadia_Engine* engine,
     Arcadia_Engine_SceneManager* sceneManager,
     Arcadia_Engine_Application* application
+  );
+
+/// Push the shared settings presentation above the currently active scene.
+void
+Arcadia_Games_Anima_MenuScene_openOptions
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
+  );
+
+/// Called by OptionsScene on entering and leaving the stack.
+void
+Arcadia_Games_Anima_MenuScene_beginOptions
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
+  );
+
+void
+Arcadia_Games_Anima_MenuScene_endOptions
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
   );
 
 #endif // ARCADIA_GAMES_ANIMA_MENUSCENE_H_INCLUDED

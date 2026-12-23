@@ -522,6 +522,210 @@ Arcadia_Engine_Scene_handleMousePointerEvent
 }
 
 static void
+Arcadia_Engine_Scene_enter_impl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+    Arcadia_Thread_jump(thread);
+  }
+  for (Arcadia_SizeValue i = 0; i < 5; ++i) Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+  pdlPut(thread, base, 4, pdlBoxObjectReference(self));
+pdlReturn:;
+  pdlPut(thread, base, 0, Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void));
+  { Arcadia_Value v = pdlGet(thread, base, 0); pdlRequire(thread, Arcadia_Value_isVoidValue(&v)); }
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+  return;
+}
+
+void
+Arcadia_Engine_Scene_enter
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_Value selfValue = pdlBoxObjectReference(self);
+  Arcadia_ValueStack_pushValue(thread, &selfValue);
+  pdlRequire(thread, self && Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)self, _Arcadia_Engine_Scene_getType(thread)));
+  Arcadia_Engine_SceneDispatch* dispatch = (Arcadia_Engine_SceneDispatch*)Arcadia_ObjectType_getDispatch(Arcadia_Object_getType(thread, (Arcadia_Object*)self));
+  if (!dispatch->enter) { Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid); Arcadia_Thread_jump(thread); }
+  dispatch->enter(thread, (Arcadia_Engine_Scene*)self);
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+  return;
+}
+
+static void
+Arcadia_Engine_Scene_suspend_impl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+    Arcadia_Thread_jump(thread);
+  }
+  for (Arcadia_SizeValue i = 0; i < 5; ++i) Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+  pdlPut(thread, base, 4, pdlBoxObjectReference(self));
+pdlReturn:;
+  pdlPut(thread, base, 0, Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void));
+  { Arcadia_Value v = pdlGet(thread, base, 0); pdlRequire(thread, Arcadia_Value_isVoidValue(&v)); }
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+  return;
+}
+
+void
+Arcadia_Engine_Scene_suspend
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_Value selfValue = pdlBoxObjectReference(self);
+  Arcadia_ValueStack_pushValue(thread, &selfValue);
+  pdlRequire(thread, self && Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)self, _Arcadia_Engine_Scene_getType(thread)));
+  Arcadia_Engine_SceneDispatch* dispatch = (Arcadia_Engine_SceneDispatch*)Arcadia_ObjectType_getDispatch(Arcadia_Object_getType(thread, (Arcadia_Object*)self));
+  if (!dispatch->suspend) { Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid); Arcadia_Thread_jump(thread); }
+  dispatch->suspend(thread, (Arcadia_Engine_Scene*)self);
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+  return;
+}
+
+static void
+Arcadia_Engine_Scene_resume_impl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+    Arcadia_Thread_jump(thread);
+  }
+  for (Arcadia_SizeValue i = 0; i < 5; ++i) Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+  pdlPut(thread, base, 4, pdlBoxObjectReference(self));
+pdlReturn:;
+  pdlPut(thread, base, 0, Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void));
+  { Arcadia_Value v = pdlGet(thread, base, 0); pdlRequire(thread, Arcadia_Value_isVoidValue(&v)); }
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+  return;
+}
+
+void
+Arcadia_Engine_Scene_resume
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_Value selfValue = pdlBoxObjectReference(self);
+  Arcadia_ValueStack_pushValue(thread, &selfValue);
+  pdlRequire(thread, self && Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)self, _Arcadia_Engine_Scene_getType(thread)));
+  Arcadia_Engine_SceneDispatch* dispatch = (Arcadia_Engine_SceneDispatch*)Arcadia_ObjectType_getDispatch(Arcadia_Object_getType(thread, (Arcadia_Object*)self));
+  if (!dispatch->resume) { Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid); Arcadia_Thread_jump(thread); }
+  dispatch->resume(thread, (Arcadia_Engine_Scene*)self);
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+  return;
+}
+
+static void
+Arcadia_Engine_Scene_leave_impl
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+    Arcadia_Thread_jump(thread);
+  }
+  for (Arcadia_SizeValue i = 0; i < 5; ++i) Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+  pdlPut(thread, base, 4, pdlBoxObjectReference(self));
+pdlReturn:;
+  pdlPut(thread, base, 0, Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void));
+  { Arcadia_Value v = pdlGet(thread, base, 0); pdlRequire(thread, Arcadia_Value_isVoidValue(&v)); }
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
+  return;
+}
+
+void
+Arcadia_Engine_Scene_leave
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  )
+{
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_Value selfValue = pdlBoxObjectReference(self);
+  Arcadia_ValueStack_pushValue(thread, &selfValue);
+  pdlRequire(thread, self && Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)self, _Arcadia_Engine_Scene_getType(thread)));
+  Arcadia_Engine_SceneDispatch* dispatch = (Arcadia_Engine_SceneDispatch*)Arcadia_ObjectType_getDispatch(Arcadia_Object_getType(thread, (Arcadia_Object*)self));
+  if (!dispatch->leave) { Arcadia_Thread_setStatus(thread, Arcadia_Status_OperationInvalid); Arcadia_Thread_jump(thread); }
+  dispatch->leave(thread, (Arcadia_Engine_Scene*)self);
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+  return;
+}
+
+static void
 constructImpl
   (
     Arcadia_Thread* thread,
@@ -569,6 +773,10 @@ initializeDispatchImpl
   ((Arcadia_Engine_SceneDispatch*)self)->handleKeyboardKeyEvent = Arcadia_Engine_Scene_handleKeyboardKeyEvent_impl;
   ((Arcadia_Engine_SceneDispatch*)self)->handleMouseButtonEvent = Arcadia_Engine_Scene_handleMouseButtonEvent_impl;
   ((Arcadia_Engine_SceneDispatch*)self)->handleMousePointerEvent = Arcadia_Engine_Scene_handleMousePointerEvent_impl;
+  ((Arcadia_Engine_SceneDispatch*)self)->enter = Arcadia_Engine_Scene_enter_impl;
+  ((Arcadia_Engine_SceneDispatch*)self)->suspend = Arcadia_Engine_Scene_suspend_impl;
+  ((Arcadia_Engine_SceneDispatch*)self)->resume = Arcadia_Engine_Scene_resume_impl;
+  ((Arcadia_Engine_SceneDispatch*)self)->leave = Arcadia_Engine_Scene_leave_impl;
 }
 
 static const Arcadia_ObjectType_Operations objectOperations = {
@@ -719,6 +927,58 @@ boxedMethodAdapter_5
   return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
 }
 
+static Arcadia_Value
+boxedMethodAdapter_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  Arcadia_Engine_Scene_enter(thread, (Arcadia_Engine_Scene*)object);
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_7
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  Arcadia_Engine_Scene_suspend(thread, (Arcadia_Engine_Scene*)object);
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_8
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  Arcadia_Engine_Scene_resume(thread, (Arcadia_Engine_Scene*)object);
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
+static Arcadia_Value
+boxedMethodAdapter_9
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value const* args
+  )
+{
+  (void)args;
+  Arcadia_Engine_Scene_leave(thread, (Arcadia_Engine_Scene*)object);
+  return Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
+}
+
 static void
 publishMembersImpl
   (
@@ -726,7 +986,7 @@ publishMembersImpl
     Arcadia_TypeDescriptorValue owner
   )
 {
-  Arcadia_Name* volatile lockedNames[9] = { 0 };
+  Arcadia_Name* volatile lockedNames[13] = { 0 };
   volatile Arcadia_SizeValue lockedCount = 0;
   Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
   Arcadia_JumpTarget jumpTarget;
@@ -734,7 +994,7 @@ publishMembersImpl
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
     Arcadia_Status lockStatus;
     Arcadia_FieldSpecification fields[3] = { 0 };
-    Arcadia_MethodSpecification methods[6] = { 0 };
+    Arcadia_MethodSpecification methods[10] = { 0 };
     fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"engine", sizeof(u8"engine") - 1);
     lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
     if (lockStatus) {
@@ -861,7 +1121,51 @@ publishMembersImpl
     methods[5].parameterQualifiers = parameterQualifiers_5;
     methods[5].isVirtual = Arcadia_BooleanValue_True;
     methods[5].invoke = &boxedMethodAdapter_5;
-    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 3, methods, 6);
+    methods[6].name = Arcadia_Names_getOrCreateName(thread, u8"enter", sizeof(u8"enter") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[6].name;
+    methods[6].returnType = NULL;
+    methods[6].numberOfParameters = 0;
+    methods[6].isVirtual = Arcadia_BooleanValue_True;
+    methods[6].invoke = &boxedMethodAdapter_6;
+    methods[7].name = Arcadia_Names_getOrCreateName(thread, u8"suspend", sizeof(u8"suspend") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[7].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[7].name;
+    methods[7].returnType = NULL;
+    methods[7].numberOfParameters = 0;
+    methods[7].isVirtual = Arcadia_BooleanValue_True;
+    methods[7].invoke = &boxedMethodAdapter_7;
+    methods[8].name = Arcadia_Names_getOrCreateName(thread, u8"resume", sizeof(u8"resume") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[8].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[8].name;
+    methods[8].returnType = NULL;
+    methods[8].numberOfParameters = 0;
+    methods[8].isVirtual = Arcadia_BooleanValue_True;
+    methods[8].invoke = &boxedMethodAdapter_8;
+    methods[9].name = Arcadia_Names_getOrCreateName(thread, u8"leave", sizeof(u8"leave") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, methods[9].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = methods[9].name;
+    methods[9].returnType = NULL;
+    methods[9].numberOfParameters = 0;
+    methods[9].isVirtual = Arcadia_BooleanValue_True;
+    methods[9].invoke = &boxedMethodAdapter_9;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 3, methods, 10);
     Arcadia_Thread_popJumpTarget(thread);
     while (lockedCount) {
       Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
