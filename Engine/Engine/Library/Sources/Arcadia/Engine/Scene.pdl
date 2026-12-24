@@ -43,6 +43,12 @@ abstract class Arcadia.Engine.Scene extends Arcadia.Object {
   method handleKeyboardKeyEvent(variable event : Arcadia.Engine.Input.KeyboardKeyEvent) : Arcadia.Void {}
   method handleMouseButtonEvent(variable event : Arcadia.Engine.Input.MouseButtonEvent) : Arcadia.Void {}
   method handleMousePointerEvent(variable event : Arcadia.Engine.Input.MousePointerEvent) : Arcadia.Void {}
+
+  /// Lifecycle callbacks run after navigation state is published.
+  method enter : Arcadia.Void {}
+  method suspend : Arcadia.Void {}
+  method resume : Arcadia.Void {}
+  method leave : Arcadia.Void {}
 }
 
 procedure native "Arcadia_Engine_createSceneQuitRequestSignalImpl" Arcadia.Engine.createSceneQuitRequestSignal(variable engine : Arcadia.Engine, variable sceneManager : Arcadia.Engine.SceneManager) : Arcadia.Signal

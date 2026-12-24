@@ -23,6 +23,7 @@
 
 #include "Arcadia/Ring1/Include.h"
 
+typedef struct Arcadia_ArrayList Arcadia_ArrayList;
 typedef struct Arcadia_Engine Arcadia_Engine;
 typedef struct Arcadia_Engine_Scene Arcadia_Engine_Scene;
 typedef struct Arcadia_Engine_SceneManager Arcadia_Engine_SceneManager;
@@ -39,6 +40,8 @@ struct Arcadia_Engine_SceneManager {
   Arcadia_Object _parent;
   Arcadia_Engine* engine;
   Arcadia_Engine_Scene* scene;
+  Arcadia_ArrayList* history;
+  Arcadia_BooleanValue transitioning;
   Arcadia_Signal* sceneChangedEvent;
 };
 
@@ -55,6 +58,35 @@ Arcadia_Engine_SceneManager_setScene
     Arcadia_Thread* thread,
     Arcadia_Engine_SceneManager* self,
     Arcadia_Engine_Scene* scene
+  );
+
+void
+Arcadia_Engine_SceneManager_pushScene
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneManager* self,
+    Arcadia_Engine_Scene* scene
+  );
+
+void
+Arcadia_Engine_SceneManager_popScene
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneManager* self
+  );
+
+void
+Arcadia_Engine_SceneManager_popToRootScene
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneManager* self
+  );
+
+Arcadia_SizeValue
+Arcadia_Engine_SceneManager_getSceneCount
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_SceneManager* self
   );
 
 Arcadia_Engine_SceneManager*

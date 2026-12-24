@@ -15,8 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #include "Arcadia/Games/Anima/MenuScene.h"
+#include "Arcadia/Games/Anima/OptionsScene.h"
+#include "Arcadia/Games/Anima/GameScene.h"
+#include "Arcadia/Games/Anima/Savegame.h"
 
 #include "Arcadia/FileSystem/Include.h"
+
+static void
+ensureScene
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
+  );
 
 static void
 loadDefinitions
@@ -387,6 +397,55 @@ setMode
 }
 
 static void
+refreshContinue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
+  )
+{
+  Arcadia_BooleanValue exists = Arcadia_BooleanValue_False;
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (Arcadia_JumpTarget_save(&jump)) {
+    exists = Arcadia_Games_Anima_Savegame_exists(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+  }
+  Arcadia_Engine_UI_ButtonNode_setEnabled(thread, self->continueButton, exists);
+}
+
+static void
+startGame
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self,
+    Arcadia_BooleanValue newGame
+  )
+{
+  Arcadia_Integer64Value timestamp;
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (Arcadia_JumpTarget_save(&jump)) {
+    if (newGame) Arcadia_Games_Anima_Savegame_create(thread);
+    timestamp = Arcadia_Games_Anima_Savegame_load(thread);
+    Arcadia_Thread_popJumpTarget(thread);
+  } else {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+    Arcadia_Engine_UI_LabelNode_setText(thread, self->saveStatusLabel,
+      Arcadia_String_createFromCxxString(thread, newGame ? u8"Could not create savegame." : u8"Could not load savegame."));
+    refreshContinue(thread, self);
+    return;
+  }
+  Arcadia_Engine_UI_LabelNode_setText(thread, self->saveStatusLabel, Arcadia_String_createFromCxxString(thread, u8""));
+  refreshContinue(thread, self);
+  Arcadia_Games_Anima_GameScene* game = Arcadia_Games_Anima_GameScene_create(thread, self, timestamp);
+  Arcadia_Engine_SceneManager_pushScene(thread, ((Arcadia_Engine_Scene*)self)->sceneManager, (Arcadia_Engine_Scene*)game);
+}
+
+static void
 onButtonActivated
   (
     Arcadia_Thread* thread
@@ -396,17 +455,16 @@ onButtonActivated
   if (2 != n) { Arcadia_ValueStack_popValues(thread, n + 1); Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid); Arcadia_Thread_jump(thread); }
   Arcadia_Games_Anima_MenuScene* self = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Games_Anima_MenuScene_getType(thread));
   Arcadia_Engine_UI_ButtonNode* button = Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 1, _Arcadia_Engine_UI_ButtonNode_getType(thread));
-  if (button == self->optionsButton) {
-    captureOptionsSnapshot(thread, self);
-    setMode(thread, self, Arcadia_Games_Anima_MenuMode_Options);
+  if (button == self->newGameButton || button == self->continueButton) {
+    startGame(thread, self, button == self->newGameButton);
+  } else if (button == self->optionsButton) {
+    Arcadia_Games_Anima_MenuScene_openOptions(thread, self);
   } else if (button == self->applyButton) {
     commitOptionsSettings(thread, self);
   } else if (button == self->resetButton) {
     restoreOptionsSnapshot(thread, self);
   } else if (button == self->backButton) {
-    restoreOptionsSnapshot(thread, self);
-    self->optionsSnapshotValid = Arcadia_BooleanValue_False;
-    setMode(thread, self, Arcadia_Games_Anima_MenuMode_Start);
+    Arcadia_Engine_SceneManager_popScene(thread, ((Arcadia_Engine_Scene*)self)->sceneManager);
   } else if (button == self->exitButton) {
     Arcadia_Engine_Visuals_ApplicationQuitRequestedEvent* event = Arcadia_Engine_Visuals_ApplicationQuitRequestedEvent_create(thread, Arcadia_getTickCount(thread));
     Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)event);
@@ -1219,7 +1277,8 @@ ensureScene
     self->newGameButton = (Arcadia_Engine_UI_ButtonNode*)findWidget(thread, (Arcadia_Object*)self->startRoot, u8"Anima.Button.NewGame");
     self->optionsButton = (Arcadia_Engine_UI_ButtonNode*)findWidget(thread, (Arcadia_Object*)self->startRoot, u8"Anima.Button.Options");
     self->exitButton = (Arcadia_Engine_UI_ButtonNode*)findWidget(thread, (Arcadia_Object*)self->startRoot, u8"Anima.Button.Exit");
-    Arcadia_Engine_UI_ButtonNode_setEnabled(thread, self->continueButton, Arcadia_BooleanValue_False);
+    self->saveStatusLabel = (Arcadia_Engine_UI_LabelNode*)findWidget(thread, (Arcadia_Object*)self->startRoot, u8"Anima.Label.SaveStatus");
+    refreshContinue(thread, self);
     Arcadia_Signal_connect(thread, Arcadia_Engine_UI_ButtonNode_getActivatedSignal(thread, self->continueButton), (Arcadia_Object*)self, &onButtonActivated);
     Arcadia_Signal_connect(thread, Arcadia_Engine_UI_ButtonNode_getActivatedSignal(thread, self->newGameButton), (Arcadia_Object*)self, &onButtonActivated);
     Arcadia_Signal_connect(thread, Arcadia_Engine_UI_ButtonNode_getActivatedSignal(thread, self->optionsButton), (Arcadia_Object*)self, &onButtonActivated);
@@ -1373,6 +1432,7 @@ constructImpl
   self->bindingService = NULL; self->jumpBindingController = NULL; self->sprintBindingController = NULL;
   self->vsyncRow = NULL; self->brightnessRow = NULL; self->masterVolumeRow = NULL; self->musicVolumeRow = NULL; self->effectsVolumeRow = NULL; self->uiVolumeRow = NULL; self->voiceVolumeRow = NULL; self->mouseSensitivityRow = NULL; self->subtitlesRow = NULL; self->highContrastRow = NULL;
   self->resolutionRow = NULL; self->resolutionSelector = NULL;
+  self->saveStatusLabel = NULL;
   self->continueButton = NULL; self->newGameButton = NULL; self->optionsButton = NULL; self->exitButton = NULL;
   self->masterVolumeValueLabel = NULL; self->musicVolumeValueLabel = NULL; self->effectsVolumeValueLabel = NULL; self->uiVolumeValueLabel = NULL; self->voiceVolumeValueLabel = NULL;
   self->resolutionLabel = NULL;
@@ -1382,12 +1442,28 @@ constructImpl
 }
 
 static void
+leaveMenu
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* scene
+  )
+{
+  Arcadia_Games_Anima_MenuScene* self = (Arcadia_Games_Anima_MenuScene*)scene;
+  if (self->bindingService) Arcadia_Engine_UI_InputBindingService_cancelCapture(thread, self->bindingService);
+  if (self->resolutionDropdown) Arcadia_Engine_UI_DropdownController_close(thread, self->resolutionDropdown);
+  if (self->ambienceNode && self->ambienceNode->resource) {
+    Arcadia_Engine_Audials_StreamingSoundSourceNode_stop(thread, self->ambienceNode);
+  }
+}
+
+static void
 initializeDispatchImpl
   (
     Arcadia_Thread* thread,
     Arcadia_Games_Anima_MenuSceneDispatch* self
   )
 {
+  ((Arcadia_Engine_SceneDispatch*)self)->leave = &leaveMenu;
   ((Arcadia_Engine_SceneDispatch*)self)->updateVisuals = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Real64Value, Arcadia_Integer32Value, Arcadia_Integer32Value))&updateVisualsImpl;
   ((Arcadia_Engine_SceneDispatch*)self)->handleMouseButtonEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MouseButtonEvent*))&handleMouseButtonEventImpl;
   ((Arcadia_Engine_SceneDispatch*)self)->handleMousePointerEvent = (void (*)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MousePointerEvent*))&handleMousePointerEventImpl;
@@ -1412,6 +1488,7 @@ visitImpl
   if (self->viewportNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->viewportNode);
   if (self->canvasNode) Arcadia_Object_visit(thread, (Arcadia_Object*)self->canvasNode);
   if (self->startRoot) Arcadia_Object_visit(thread, (Arcadia_Object*)self->startRoot);
+  if (self->saveStatusLabel) Arcadia_Object_visit(thread, (Arcadia_Object*)self->saveStatusLabel);
   if (self->optionsRoot) Arcadia_Object_visit(thread, (Arcadia_Object*)self->optionsRoot);
   if (self->optionsStatusLabel) Arcadia_Object_visit(thread, (Arcadia_Object*)self->optionsStatusLabel);
   if (self->resolutionDropdownButton) Arcadia_Object_visit(thread, (Arcadia_Object*)self->resolutionDropdownButton);
@@ -1531,4 +1608,41 @@ Arcadia_Games_Anima_MenuScene_create
   Arcadia_ValueStack_pushObjectReferenceValue(thread, application);
   Arcadia_ValueStack_pushNatural8Value(thread, 3);
   _Arcadia_EndCreate(Arcadia_Games_Anima_MenuScene);
+}
+
+void
+Arcadia_Games_Anima_MenuScene_openOptions
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
+  )
+{
+  Arcadia_Engine_SceneManager* manager = ((Arcadia_Engine_Scene*)self)->sceneManager;
+  if (!Arcadia_Engine_SceneManager_getScene(thread, manager) || self->mode != Arcadia_Games_Anima_MenuMode_Start) return;
+  Arcadia_Games_Anima_OptionsScene* options = Arcadia_Games_Anima_OptionsScene_create(thread, self);
+  Arcadia_Engine_SceneManager_pushScene(thread, manager, (Arcadia_Engine_Scene*)options);
+}
+
+void
+Arcadia_Games_Anima_MenuScene_beginOptions
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
+  )
+{
+  ensureScene(thread, self);
+  captureOptionsSnapshot(thread, self);
+  setMode(thread, self, Arcadia_Games_Anima_MenuMode_Options);
+}
+
+void
+Arcadia_Games_Anima_MenuScene_endOptions
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Games_Anima_MenuScene* self
+  )
+{
+  restoreOptionsSnapshot(thread, self);
+  self->optionsSnapshotValid = Arcadia_BooleanValue_False;
+  setMode(thread, self, Arcadia_Games_Anima_MenuMode_Start);
 }

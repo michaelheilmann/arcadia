@@ -48,6 +48,14 @@ struct Arcadia_Engine_SceneDispatch {
   void (*handleMouseButtonEvent)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MouseButtonEvent*);
 
   void (*handleMousePointerEvent)(Arcadia_Thread*, Arcadia_Engine_Scene*, Arcadia_Engine_Input_MousePointerEvent*);
+
+  void (*enter)(Arcadia_Thread*, Arcadia_Engine_Scene*);
+
+  void (*suspend)(Arcadia_Thread*, Arcadia_Engine_Scene*);
+
+  void (*resume)(Arcadia_Thread*, Arcadia_Engine_Scene*);
+
+  void (*leave)(Arcadia_Thread*, Arcadia_Engine_Scene*);
 };
 
 struct Arcadia_Engine_Scene {
@@ -107,6 +115,34 @@ Arcadia_Engine_Scene_handleMousePointerEvent
     Arcadia_Thread* thread,
     Arcadia_Engine_Scene* self,
     Arcadia_Engine_Input_MousePointerEvent* event
+  );
+
+void
+Arcadia_Engine_Scene_enter
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  );
+
+void
+Arcadia_Engine_Scene_suspend
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  );
+
+void
+Arcadia_Engine_Scene_resume
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
+  );
+
+void
+Arcadia_Engine_Scene_leave
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Scene* self
   );
 
 #endif // ARCADIA_ENGINE_SCENE_H_INCLUDED

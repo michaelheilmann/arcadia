@@ -1,0 +1,8 @@
+{ kind : "Schema", name : "Anima.Savegame", definition : { kind : "Map", entries : [
+  { kind : "MapEntry", name : "year", type : { kind : "Number" } },
+  { kind : "MapEntry", name : "month", type : { kind : "Number" } },
+  { kind : "MapEntry", name : "day", type : { kind : "Number" } },
+  { kind : "MapEntry", name : "hour", type : { kind : "Number" } },
+  { kind : "MapEntry", name : "second", type : { kind : "Number" } },
+  { kind : "MapEntry", name : "timestamp", type : { kind : "Number" } }
+] } }

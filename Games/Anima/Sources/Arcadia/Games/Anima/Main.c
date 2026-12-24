@@ -64,6 +64,7 @@ onSceneChanged
     }
     if (self->sceneOnQuitRequestedSlot) {
       Arcadia_Slot_disconnect(thread, self->sceneOnQuitRequestedSlot);
+      self->sceneOnQuitRequestedSlot = NULL;
     }
     if (newScene) {
       self->sceneOnQuitRequestedSlot = Arcadia_Signal_connect(thread, newScene->applicationQuitRequestSignal, (Arcadia_Object*)self, &onQuitRequested);
