@@ -87,22 +87,25 @@ constructImpl
   )
 {
   Arcadia_EnterConstructor(Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic);
-  if (2 != _numberOfArguments) {
+  if (3 != _numberOfArguments) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
   {
-    Arcadia_Value value = Arcadia_ValueStack_getValue(thread, 2);
+    Arcadia_Value value = Arcadia_ValueStack_getValue(thread, 3);
     Arcadia_ValueStack_pushValue(thread,  &value);
-    Arcadia_ValueStack_pushNatural8Value(thread, 1);
+    Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+    Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+    Arcadia_ValueStack_pushNatural8Value(thread, 3);
     Arcadia_superTypeConstructor(thread, _type, self);
   }
-  Arcadia_EnumerationValue enumerationValue = Arcadia_ValueStack_getEnumerationValue(thread, 1);
+  Arcadia_EnumerationValue enumerationValue = Arcadia_ValueStack_getEnumerationValue(thread, 2);
   if (!Arcadia_TypeDescriptor_isDescendantType(thread, enumerationValue.type, _Arcadia_TemplateEngine_WordType_getType(thread))) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
     Arcadia_Thread_jump(thread);
   }
   self->received = (Arcadia_TemplateEngine_WordType)enumerationValue.value;
+  self->expected = Arcadia_ValueStack_getNatural64Value(thread, 1);
   Arcadia_LeaveConstructor(Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic);
 }
 
@@ -187,6 +190,111 @@ wordTypeToString
     case Arcadia_TemplateEngine_WordType_StringLiteral: {
       return Arcadia_String_createFromCxxString(thread, u8"<string literal>");
     } break;
+    case Arcadia_TemplateEngine_WordType_IntegerLiteral: {
+      return Arcadia_String_createFromCxxString(thread, u8"<integer literal>");
+    } break;
+    case Arcadia_TemplateEngine_WordType_BooleanLiteral: {
+      return Arcadia_String_createFromCxxString(thread, u8"<Boolean literal>");
+    } break;
+    case Arcadia_TemplateEngine_WordType_VoidLiteral: {
+      return Arcadia_String_createFromCxxString(thread, u8"void");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Period: {
+      return Arcadia_String_createFromCxxString(thread, u8".");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Colon: {
+      return Arcadia_String_createFromCxxString(thread, u8":");
+    } break;
+    case Arcadia_TemplateEngine_WordType_LeftSquareBracket: {
+      return Arcadia_String_createFromCxxString(thread, u8"[");
+    } break;
+    case Arcadia_TemplateEngine_WordType_RightSquareBracket: {
+      return Arcadia_String_createFromCxxString(thread, u8"]");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Plus: {
+      return Arcadia_String_createFromCxxString(thread, u8"+");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Minus: {
+      return Arcadia_String_createFromCxxString(thread, u8"-");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Asterisk: {
+      return Arcadia_String_createFromCxxString(thread, u8"*");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Solidus: {
+      return Arcadia_String_createFromCxxString(thread, u8"/");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Percent: {
+      return Arcadia_String_createFromCxxString(thread, u8"%");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Concatenate: {
+      return Arcadia_String_createFromCxxString(thread, u8"..");
+    } break;
+    case Arcadia_TemplateEngine_WordType_LessThan: {
+      return Arcadia_String_createFromCxxString(thread, u8"<");
+    } break;
+    case Arcadia_TemplateEngine_WordType_LessThanOrEqual: {
+      return Arcadia_String_createFromCxxString(thread, u8"<=");
+    } break;
+    case Arcadia_TemplateEngine_WordType_GreaterThan: {
+      return Arcadia_String_createFromCxxString(thread, u8">");
+    } break;
+    case Arcadia_TemplateEngine_WordType_GreaterThanOrEqual: {
+      return Arcadia_String_createFromCxxString(thread, u8">=");
+    } break;
+    case Arcadia_TemplateEngine_WordType_EqualTo: {
+      return Arcadia_String_createFromCxxString(thread, u8"==");
+    } break;
+    case Arcadia_TemplateEngine_WordType_NotEqualTo: {
+      return Arcadia_String_createFromCxxString(thread, u8"!=");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Assign: {
+      return Arcadia_String_createFromCxxString(thread, u8"=");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Var: {
+      return Arcadia_String_createFromCxxString(thread, u8"var");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Procedure: {
+      return Arcadia_String_createFromCxxString(thread, u8"procedure");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Return: {
+      return Arcadia_String_createFromCxxString(thread, u8"return");
+    } break;
+    case Arcadia_TemplateEngine_WordType_If: {
+      return Arcadia_String_createFromCxxString(thread, u8"if");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Else: {
+      return Arcadia_String_createFromCxxString(thread, u8"else");
+    } break;
+    case Arcadia_TemplateEngine_WordType_While: {
+      return Arcadia_String_createFromCxxString(thread, u8"while");
+    } break;
+    case Arcadia_TemplateEngine_WordType_For: {
+      return Arcadia_String_createFromCxxString(thread, u8"for");
+    } break;
+    case Arcadia_TemplateEngine_WordType_In: {
+      return Arcadia_String_createFromCxxString(thread, u8"in");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Break: {
+      return Arcadia_String_createFromCxxString(thread, u8"break");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Continue: {
+      return Arcadia_String_createFromCxxString(thread, u8"continue");
+    } break;
+    case Arcadia_TemplateEngine_WordType_And: {
+      return Arcadia_String_createFromCxxString(thread, u8"and");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Or: {
+      return Arcadia_String_createFromCxxString(thread, u8"or");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Not: {
+      return Arcadia_String_createFromCxxString(thread, u8"not");
+    } break;
+    case Arcadia_TemplateEngine_WordType_EndOfDirective: {
+      return Arcadia_String_createFromCxxString(thread, u8"@>");
+    } break;
+    case Arcadia_TemplateEngine_WordType_Semicolon: {
+      return Arcadia_String_createFromCxxString(thread, u8";");
+    } break;
     default: {
       Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
       Arcadia_Thread_jump(thread);
@@ -202,8 +310,21 @@ getMessageImpl
   )
 {
   Arcadia_StringBuilder* stringBuffer = Arcadia_StringBuilder_create(thread);
-  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"lexical error: received ");
+  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"syntactical error: received ");
   Arcadia_StringBuilder_insertBackString(thread, stringBuffer, wordTypeToString(thread, self, self->received));
+  if (self->expected) {
+    Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"; expected ");
+    Arcadia_BooleanValue first = Arcadia_BooleanValue_True;
+    for (Arcadia_SizeValue i = 0; i < 64; ++i) {
+      if (self->expected & (Arcadia_Natural64Value_Literal(1) << i)) {
+        if (!first) {
+          Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8", ");
+        }
+        Arcadia_StringBuilder_insertBackString(thread, stringBuffer, wordTypeToString(thread, self, (Arcadia_TemplateEngine_WordType)i));
+        first = Arcadia_BooleanValue_False;
+      }
+    }
+  }
   Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"\n");
   return Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(stringBuffer));
 }
@@ -213,12 +334,14 @@ Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic_create
   (
     Arcadia_Thread* thread,
     Arcadia_Languages_DiagnosticType type,
-    Arcadia_TemplateEngine_WordType received
+    Arcadia_TemplateEngine_WordType received,
+    Arcadia_Natural64Value expected
   )
 {
   _Arcadia_BeginCreate(Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic);
   Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Languages_DiagnosticType_getType(thread), type));
   Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_TemplateEngine_WordType_getType(thread), received));
-  Arcadia_ValueStack_pushNatural8Value(thread, 2);
+  Arcadia_ValueStack_pushNatural64Value(thread, expected);
+  Arcadia_ValueStack_pushNatural8Value(thread, 3);
   _Arcadia_EndCreate(Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic);
 }

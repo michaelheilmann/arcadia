@@ -23,7 +23,7 @@
 /// @brief A diagnostic message of the compiler.
 /// This diagnostic, if emitted, yields the following error message
 /// @code
-/// lexical error: received <word type>
+/// syntactical error: received <word type>; expected <word types>
 /// @endode
 /// where @code{<word>} is replaced by a textual description of the received word type.
 Arcadia_declareObjectType(u8"Arcadia.TemplateEngine.Diagnostics.UnexpectedWordDiagnostic", Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic,
@@ -37,6 +37,8 @@ struct Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic {
   Arcadia_Languages_Diagnostic _parent;
   /// @brief The received word type.
   Arcadia_TemplateEngine_WordType received;
+  /// Expected word types, ordered by enumeration value.
+  Arcadia_Natural64Value expected;
 };
 
 Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic*
@@ -44,7 +46,8 @@ Arcadia_TemplateEngine_Diagnostics_UnexpectedWordDiagnostic_create
   (
     Arcadia_Thread* thread,
     Arcadia_Languages_DiagnosticType type,
-    Arcadia_TemplateEngine_WordType received
+    Arcadia_TemplateEngine_WordType received,
+    Arcadia_Natural64Value expected
   );
 
 #endif // ARCADIA_TOOLS_TEMPLATEENGINE_DIAGNOSTICS_UNEXPECTEDWORDDIAGNOSTIC_H_INCLUDED

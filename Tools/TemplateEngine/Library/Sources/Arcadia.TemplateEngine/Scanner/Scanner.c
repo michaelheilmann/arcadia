@@ -16,6 +16,8 @@
 
 #include "Arcadia.TemplateEngine/Scanner/Scanner.h"
 
+#include <string.h>
+
 #include "Arcadia/Logging/Include.h"
 #include "Arcadia.TemplateEngine/Diagnostics/UnclosedStringLiteralDiagnostic.h"
 #include "Arcadia.TemplateEngine/Diagnostics/UnexpectedSymbolDiagnostic.h"
@@ -121,8 +123,8 @@ is
     Arcadia_Natural32Value expectedCodePoint
   );
 
-static Arcadia_BooleanValue
-isSign
+static void
+scanInteger
   (
     Arcadia_Thread* thread,
     Arcadia_TemplateEngine_Scanner* self
@@ -204,6 +206,9 @@ Arcadia_TemplateEngine_Scanner_visit
   if (self->file) {
     Arcadia_Object_visit(thread, (Arcadia_Object*)self->file);
   }
+  if (self->inputFile) {
+    Arcadia_Object_visit(thread, (Arcadia_Object*)self->inputFile);
+  }
   if (self->reader) {
     Arcadia_Object_visit(thread, (Arcadia_Object*)self->reader);
   }
@@ -232,7 +237,10 @@ Arcadia_TemplateEngine_Scanner_constructImpl
     Arcadia_Thread_jump(thread);
   }
 
-  self->textMode = Arcadia_BooleanValue_False;
+  self->templateInput = Arcadia_BooleanValue_True;
+  self->textMode = Arcadia_BooleanValue_True;
+  self->inputFile = NULL;
+  self->startOffset = self->endOffset = self->offset = 0;
 
   self->diagnostics = (Arcadia_Languages_Diagnostics*)Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 4, _Arcadia_Languages_Diagnostics_getType(thread));
   self->stringTable = Arcadia_Languages_StringTable_getOrCreate(thread);
@@ -319,7 +327,23 @@ Arcadia_TemplateEngine_Scanner_setInputImpl
   )
 {
   self->reader = reader;
+  self->textMode = self->templateInput;
+  self->startOffset = self->endOffset = self->offset = 0;
+  self->inputFile = NULL;
   self->wordType = Arcadia_TemplateEngine_WordType_StartOfInput;
+}
+
+static void
+advance
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self
+  )
+{
+  Arcadia_SizeValue start, length;
+  Arcadia_UnicodeCodePointReader_getByteRange(thread, self->reader, &start, &length);
+  self->offset = start + length;
+  Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
 }
 
 static void
@@ -332,12 +356,13 @@ Arcadia_TemplateEngine_Scanner_textStepImpl
   // Deliver text one code point at a time to avoid consuming an opener
   // before the parser has received the preceding text.
   Arcadia_Natural32Value codePoint = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
-  Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+  advance(thread, self);
   if (codePoint == '<' &&
       Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) &&
       !Arcadia_UnicodeCodePointReader_hasError(thread, self->reader) &&
       Arcadia_UnicodeCodePointReader_getValue(thread, self->reader) == '@') {
-    Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+    advance(thread, self);
+    self->textMode = Arcadia_BooleanValue_False;
     self->wordType = Arcadia_TemplateEngine_WordType_StartOfDirective;
     return;
   }
@@ -349,7 +374,7 @@ Arcadia_TemplateEngine_Scanner_textStepImpl
       break;
     }
     Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &codePoint, 1, self->temporaryBuffer);
-    Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+    advance(thread, self);
   }
   self->wordType = Arcadia_TemplateEngine_WordType_Text;
 }
@@ -361,47 +386,171 @@ Arcadia_TemplateEngine_Scanner_directivesStepImpl
     Arcadia_TemplateEngine_Scanner* self
   )
 {
-  Arcadia_Natural32Value current = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
-  while (current == ' ' || current == '\t' || current == '\r' || current == '\n') {
-    Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+  Arcadia_Natural32Value current;
+  for (;;) {
+    self->startOffset = self->offset;
+    if (Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
+      self->wordType = Arcadia_TemplateEngine_WordType_Error;
+      return;
+    }
     if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
       self->wordType = Arcadia_TemplateEngine_WordType_EndOfInput;
       return;
     }
     current = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
+    if (current == ' ' || current == '\t' || current == '\r' || current == '\n') {
+      advance(thread, self);
+      continue;
+    }
+    if (current != '/') {
+      break;
+    }
+    advance(thread, self);
+    if (is(thread, self, '/')) {
+      advance(thread, self);
+      while (Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) &&
+             !Arcadia_UnicodeCodePointReader_hasError(thread, self->reader) &&
+             !is(thread, self, '\r') && !is(thread, self, '\n')) {
+        advance(thread, self);
+      }
+    } else if (is(thread, self, '*')) {
+      advance(thread, self);
+      for (;;) {
+        if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) ||
+            Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
+          Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+          Arcadia_Thread_jump(thread);
+        }
+        Arcadia_BooleanValue asterisk = is(thread, self, '*');
+        advance(thread, self);
+        if (asterisk && is(thread, self, '/')) {
+          advance(thread, self);
+          break;
+        }
+      }
+    } else {
+      self->wordType = Arcadia_TemplateEngine_WordType_Solidus;
+      return;
+    }
   }
   switch (current) {
     case '@': {
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-      if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) ||
-          Arcadia_UnicodeCodePointReader_getValue(thread, self->reader) != '>') {
+      advance(thread, self);
+      if (!self->templateInput || !is(thread, self, '>')) {
         Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
         Arcadia_Thread_jump(thread);
       }
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+      advance(thread, self);
+      self->textMode = Arcadia_BooleanValue_True;
       self->wordType = Arcadia_TemplateEngine_WordType_EndOfDirective;
     } break;
     case '(': {
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+      advance(thread, self);
       self->wordType = Arcadia_TemplateEngine_WordType_LeftParenthesis;
     } break;
     case ')': {
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+      advance(thread, self);
       self->wordType = Arcadia_TemplateEngine_WordType_RightParenthesis;
     } break;
     case ';': {
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+      advance(thread, self);
       self->wordType = Arcadia_TemplateEngine_WordType_Semicolon;
     } break;
     case '"': {
       scanString(thread, self);
     } break;
     case ',': {
-      Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+      advance(thread, self);
       self->wordType = Arcadia_TemplateEngine_WordType_Comma;
     } break;
+    case '{': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_LeftCurlyBracket;
+    } break;
+    case '}': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_RightCurlyBracket;
+    } break;
+    case '[': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_LeftSquareBracket;
+    } break;
+    case ']': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_RightSquareBracket;
+    } break;
+    case ':': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_Colon;
+    } break;
+    case '+': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_Plus;
+    } break;
+    case '-': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_Minus;
+    } break;
+    case '*': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_Asterisk;
+    } break;
+    case '%': {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_Percent;
+    } break;
+    case '.': {
+      advance(thread, self);
+      if (is(thread, self, '.')) {
+        advance(thread, self);
+        self->wordType = Arcadia_TemplateEngine_WordType_Concatenate;
+      } else {
+        self->wordType = Arcadia_TemplateEngine_WordType_Period;
+      }
+    } break;
+    case '<': {
+      advance(thread, self);
+      if (is(thread, self, '=')) {
+        advance(thread, self);
+        self->wordType = Arcadia_TemplateEngine_WordType_LessThanOrEqual;
+      } else {
+        self->wordType = Arcadia_TemplateEngine_WordType_LessThan;
+      }
+    } break;
+    case '>': {
+      advance(thread, self);
+      if (is(thread, self, '=')) {
+        advance(thread, self);
+        self->wordType = Arcadia_TemplateEngine_WordType_GreaterThanOrEqual;
+      } else {
+        self->wordType = Arcadia_TemplateEngine_WordType_GreaterThan;
+      }
+    } break;
+    case '=': {
+      advance(thread, self);
+      if (is(thread, self, '=')) {
+        advance(thread, self);
+        self->wordType = Arcadia_TemplateEngine_WordType_EqualTo;
+      } else {
+        self->wordType = Arcadia_TemplateEngine_WordType_Assign;
+      }
+    } break;
+    case '!': {
+      advance(thread, self);
+      if (is(thread, self, '=')) {
+        advance(thread, self);
+        self->wordType = Arcadia_TemplateEngine_WordType_NotEqualTo;
+      } else {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+        Arcadia_Thread_jump(thread);
+      }
+    } break;
     default: {
-      scanName(thread, self);
+      if (isDigit(thread, self)) {
+        scanInteger(thread, self);
+      } else {
+        scanName(thread, self);
+      }
     } break;
   }
 }
@@ -417,6 +566,7 @@ Arcadia_TemplateEngine_Scanner_stepImpl
   if (self->wordType == Arcadia_TemplateEngine_WordType_Error || self->wordType == Arcadia_TemplateEngine_WordType_EndOfInput) {
     return;
   }
+  self->startOffset = self->endOffset = self->offset;
   if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
     self->wordType = Arcadia_TemplateEngine_WordType_EndOfInput;
     return;
@@ -430,6 +580,7 @@ Arcadia_TemplateEngine_Scanner_stepImpl
   } else {
     Arcadia_TemplateEngine_Scanner_textStepImpl(thread, self);
   }
+  self->endOffset = self->offset;
 }
 
 static Arcadia_BooleanValue
@@ -440,21 +591,12 @@ is
     Arcadia_Natural32Value expectedCodePoint
   )
 {
-  if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
+  if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) ||
+      Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
     return Arcadia_BooleanValue_False;
   }
   Arcadia_Natural32Value currentCodePoint = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
   return expectedCodePoint == currentCodePoint;
-}
-
-static Arcadia_BooleanValue
-isSign
-  (
-    Arcadia_Thread* thread,
-    Arcadia_TemplateEngine_Scanner* self
-  )
-{
-  return is(thread, self, '+') || is(thread, self, '-');
 }
 
 static Arcadia_BooleanValue
@@ -464,7 +606,8 @@ isLetter
     Arcadia_TemplateEngine_Scanner* self
   )
 {
-  if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
+  if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) ||
+      Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
     return Arcadia_BooleanValue_False;
   }
   Arcadia_Natural32Value current = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
@@ -479,7 +622,8 @@ isDigit
     Arcadia_TemplateEngine_Scanner* self
   )
 {
-  if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
+  if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader) ||
+      Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
     return Arcadia_BooleanValue_False;
   }
   Arcadia_Natural32Value current = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
@@ -511,9 +655,177 @@ scanName
   do {
     Arcadia_Natural32Value targetCodePoint = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
     Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &targetCodePoint, 1, self->temporaryBuffer);
-    Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+    advance(thread, self);
   } while (isUnderscore(thread, self) || isLetter(thread, self) || isDigit(thread, self));
+  Arcadia_SizeValue length = Arcadia_ByteArrayBuilder_getNumberOfBytes(thread, self->temporaryBuffer);
+  const void* bytes = Arcadia_ByteArrayBuilder_getBytes(thread, self->temporaryBuffer);
+  if (length == 4 && !memcmp(bytes, u8"void", 4)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_VoidLiteral;
+    return;
+  }
+  if (length == 3 && !memcmp(bytes, u8"var", 3)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Var;
+    return;
+  }
+  if (length == 9 && !memcmp(bytes, u8"procedure", 9)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Procedure;
+    return;
+  }
+  if (length == 6 && !memcmp(bytes, u8"return", 6)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Return;
+    return;
+  }
+  if (length == 2 && !memcmp(bytes, u8"if", 2)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_If;
+    return;
+  }
+  if (length == 4 && !memcmp(bytes, u8"else", 4)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Else;
+    return;
+  }
+  if (length == 5 && !memcmp(bytes, u8"while", 5)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_While;
+    return;
+  }
+  if (length == 3 && !memcmp(bytes, u8"for", 3)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_For;
+    return;
+  }
+  if (length == 2 && !memcmp(bytes, u8"in", 2)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_In;
+    return;
+  }
+  if (length == 5 && !memcmp(bytes, u8"break", 5)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Break;
+    return;
+  }
+  if (length == 8 && !memcmp(bytes, u8"continue", 8)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Continue;
+    return;
+  }
+  if (length == 3 && !memcmp(bytes, u8"and", 3)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_And;
+    return;
+  }
+  if (length == 2 && !memcmp(bytes, u8"or", 2)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Or;
+    return;
+  }
+  if (length == 3 && !memcmp(bytes, u8"not", 3)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_Not;
+    return;
+  }
+  if (length == 4 && !memcmp(bytes, u8"true", 4)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_BooleanLiteral;
+    return;
+  }
+  if (length == 5 && !memcmp(bytes, u8"false", 5)) {
+    self->wordType = Arcadia_TemplateEngine_WordType_BooleanLiteral;
+    return;
+  }
   self->wordType = Arcadia_TemplateEngine_WordType_Name;
+}
+
+static void
+scanInteger
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self
+  )
+{
+  do {
+    Arcadia_Natural32Value codePoint = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
+    Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &codePoint, 1, self->temporaryBuffer);
+    advance(thread, self);
+  } while (isDigit(thread, self));
+  self->wordType = Arcadia_TemplateEngine_WordType_IntegerLiteral;
+}
+
+static void
+stringError
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self,
+    Arcadia_Languages_Diagnostic* diagnostic
+  )
+{
+  diagnostic->inputFile = self->inputFile;
+  diagnostic->inputPosition = Arcadia_Value_makeSizeValue(self->offset);
+  Arcadia_Languages_Diagnostics_add(thread, self->diagnostics, diagnostic);
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_LexicalError);
+  Arcadia_Thread_jump(thread);
+}
+
+static Arcadia_Natural32Value
+stringSymbol
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self
+  )
+{
+  if (Arcadia_UnicodeCodePointReader_hasError(thread, self->reader)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_LexicalError);
+    Arcadia_Thread_jump(thread);
+  }
+  if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
+    stringError(thread, self, (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext_EndOfInput));
+  }
+  return Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
+}
+
+static void
+unexpectedStringSymbol
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self,
+    Arcadia_Natural32Value symbol
+  )
+{
+  stringError(thread, self, (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnexpectedSymbolDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, symbol));
+}
+
+static Arcadia_Natural32Value
+scanUnicodeEscape
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self
+  )
+{
+  advance(thread, self);
+  Arcadia_Natural32Value current = stringSymbol(thread, self);
+  if (current != '{') {
+    unexpectedStringSymbol(thread, self, current);
+  }
+  advance(thread, self);
+  Arcadia_Natural32Value value = 0;
+  Arcadia_SizeValue count = 0;
+  for (;;) {
+    current = stringSymbol(thread, self);
+    if (current == '}') {
+      break;
+    }
+    Arcadia_Natural32Value digit = 0;
+    if ('0' <= current && current <= '9') {
+      digit = current - '0';
+    } else if ('a' <= current && current <= 'f') {
+      digit = current - 'a' + 10;
+    } else if ('A' <= current && current <= 'F') {
+      digit = current - 'A' + 10;
+    } else {
+      unexpectedStringSymbol(thread, self, current);
+    }
+    if (count == 6) {
+      unexpectedStringSymbol(thread, self, current);
+    }
+    value = value * 16 + digit;
+    ++count;
+    advance(thread, self);
+  }
+  if (!count || value > Arcadia_Unicode_CodePoint_Last ||
+      (0xd800 <= value && value <= 0xdfff)) {
+    unexpectedStringSymbol(thread, self, current);
+  }
+  return value;
 }
 
 static void
@@ -528,49 +840,40 @@ scanString
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-
-  Arcadia_BooleanValue lastWasSlash = Arcadia_BooleanValue_False;
-  while (true) {
-    if (!Arcadia_UnicodeCodePointReader_hasValue(thread, self->reader)) {
-      Arcadia_Languages_Diagnostic* diagnostic = (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext_EndOfInput);
-      Arcadia_Languages_Diagnostics_add(thread, Arcadia_Languages_Parser_getDiagnostics(thread, (Arcadia_Languages_Parser*)self), diagnostic);
-      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-      Arcadia_Thread_jump(thread);
+  advance(thread, self);
+  for (;;) {
+    Arcadia_Natural32Value current = stringSymbol(thread, self);
+    if (current == '"') {
+      advance(thread, self);
+      self->wordType = Arcadia_TemplateEngine_WordType_StringLiteral;
+      return;
     }
-    Arcadia_Natural32Value current = Arcadia_UnicodeCodePointReader_getValue(thread, self->reader);
-    if (lastWasSlash) {
+    if (current == '\r' || current == '\n') {
+      stringError(thread, self, (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext_EndOfLine));
+    }
+    if (current <= 0x1f) {
+      unexpectedStringSymbol(thread, self, current);
+    }
+    Arcadia_Natural32Value value = current;
+    if (current == '\\') {
+      advance(thread, self);
+      current = stringSymbol(thread, self);
       switch (current) {
-        case '\\': {
-          Arcadia_Natural32Value targetCodePoint = '\\';
-          Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &targetCodePoint, 1, self->temporaryBuffer);
-          lastWasSlash = Arcadia_BooleanValue_False;
-        } break;
-        case '"': {
-          Arcadia_Natural32Value targetCodePoint = '"';
-          Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &targetCodePoint, 1, self->temporaryBuffer);
-          lastWasSlash = Arcadia_BooleanValue_False;
-        } break;
-        default: {
-          Arcadia_Languages_Diagnostic* diagnostic = (Arcadia_Languages_Diagnostic*)Arcadia_TemplateEngine_Diagnostics_UnexpectedSymbolDiagnostic_create(thread, Arcadia_Languages_DiagnosticType_Error, current);
-          Arcadia_Languages_Diagnostics_add(thread, Arcadia_Languages_Parser_getDiagnostics(thread, (Arcadia_Languages_Parser*)self), diagnostic);
-          Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
-          Arcadia_Thread_jump(thread);
-        } break;
-      };
-    } else {
-      if (current == '"') {
-        Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-        self->wordType = Arcadia_TemplateEngine_WordType_StringLiteral;
-        return;
-      } else if (current == '\\') {
-        lastWasSlash = Arcadia_BooleanValue_True;
-        Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
-      } else {
-        Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &current, 1, self->temporaryBuffer);
-        Arcadia_UnicodeCodePointReader_nextValue(thread, self->reader);
+        case '\\': value = '\\'; break;
+        case '"': value = '"'; break;
+        case 'b': value = '\b'; break;
+        case 'f': value = '\f'; break;
+        case 'n': value = '\n'; break;
+        case 'r': value = '\r'; break;
+        case 't': value = '\t'; break;
+        case 'v': value = '\v'; break;
+        case '0': value = 0; break;
+        case 'u': value = scanUnicodeEscape(thread, self); break;
+        default: unexpectedStringSymbol(thread, self, current); break;
       }
     }
+    Arcadia_Unicode_Encoder_encodeCodePoints(thread, self->temporary, &value, 1, self->temporaryBuffer);
+    advance(thread, self);
   }
 }
 
@@ -604,4 +907,20 @@ Arcadia_TemplateEngine_Scanner_setPosition
 {
   self->file = file;
   self->line = line;
+}
+
+void
+Arcadia_TemplateEngine_Scanner_setTemplateInput
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self,
+    Arcadia_BooleanValue templateInput
+  )
+{
+  if (self->wordType != Arcadia_TemplateEngine_WordType_StartOfInput) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  self->templateInput = templateInput;
+  self->textMode = templateInput;
 }

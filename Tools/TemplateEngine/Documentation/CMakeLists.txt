@@ -23,4 +23,8 @@ BeginTemplateEngine(${MyProjectName}.TemplateEngine.BuildDocs "TemplateEngine")
                     "${REPOSITORY_SOURCE_DIR}/.Website/Arcadia/TemplateEngine/index.html"
                    "${CMAKE_CURRENT_SOURCE_DIR}/website.env")
 
+  MyCopyFile(${MyProjectName}.TemplateEngine.BuildDocs
+             "${CMAKE_CURRENT_SOURCE_DIR}/images/lexical-modes.svg"
+             "${REPOSITORY_SOURCE_DIR}/.Website/Arcadia/TemplateEngine/images/lexical-modes.svg")
+
 EndTemplateEngine()
