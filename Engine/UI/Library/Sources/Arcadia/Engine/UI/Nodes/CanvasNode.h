@@ -40,6 +40,10 @@ typedef Arcadia_BooleanValue (*Arcadia_Engine_UI_CanvasCaptureKeyboardHandler)
 typedef Arcadia_BooleanValue (*Arcadia_Engine_UI_CanvasCaptureMouseHandler)
   (Arcadia_Thread*, Arcadia_Object*, Arcadia_Engine_Input_MouseButtonEvent*);
 
+// Invoked after dismissal and focus restoration; owner is retained during the call.
+typedef void (*Arcadia_Engine_UI_CanvasDialogActionHandler)
+  (Arcadia_Thread*, Arcadia_Object*, Arcadia_BooleanValue);
+
 struct Arcadia_Engine_UI_CanvasNodeDispatch {
   Arcadia_Engine_UI_WidgetNodeDispatch _parent;
 };
@@ -63,6 +67,13 @@ struct Arcadia_Engine_UI_CanvasNode {
   // One canvas-owned modal popup, rendered above all normal children.
   Arcadia_Object* popup;
   Arcadia_Object* focusBeforePopup;
+  Arcadia_BooleanValue popupIsDialog;
+  Arcadia_Natural8Value dialogActivationKeys;
+  Arcadia_Natural8Value heldActivationKeys;
+  Arcadia_Slot* dialogAcceptSlot;
+  Arcadia_Slot* dialogCancelSlot;
+  Arcadia_Object* dialogActionOwner;
+  Arcadia_Engine_UI_CanvasDialogActionHandler dialogActionHandler;
   // Last requested popup placement. The canvas roots both managed widgets
   // while the overlay is active, so scrolling can move the overlay with its
   // trigger without requiring each application to forward scroll events.
@@ -103,6 +114,67 @@ Arcadia_Engine_UI_CanvasNode_showPopup
     Arcadia_Thread* thread,
     Arcadia_Engine_UI_CanvasNode* self,
     Arcadia_Object* popup
+  );
+
+/// @brief Show composed dialog content in the exclusive overlay slot.
+/// @remarks Content must be a LayoutPanelNode. Outside presses are consumed,
+///          Tab wraps within the panel, and Escape dismisses the dialog.
+///          Install an optional result handler after opening. No backdrop is provided yet.
+void
+Arcadia_Engine_UI_CanvasNode_showDialog
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel
+  );
+
+/// @brief Select an explicit initial focus target in the active dialog.
+/// @remarks The target must be a visible focusable direct child of the panel.
+///          Confirmation callers should select Cancel before returning to input dispatch.
+Arcadia_BooleanValue
+Arcadia_Engine_UI_CanvasNode_focusDialogChild
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel,
+    Arcadia_Object* child
+  );
+
+/// @brief Bind action buttons of the active dialog and select the safe initial focus.
+/// @remarks Accept is required. Cancel may be NULL. Both buttons must be direct children.
+///          Call once per opening. Connections are removed on dismissal.
+void
+Arcadia_Engine_UI_CanvasNode_bindDialogButtons
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel,
+    Arcadia_Object* accept,
+    Arcadia_Object* cancel
+  );
+
+/// @brief Register the result handler for the active dialog.
+/// @remarks Both arguments must be non-null. The canvas retains owner until close.
+void
+Arcadia_Engine_UI_CanvasNode_setDialogActionHandler
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* owner,
+    Arcadia_Engine_UI_CanvasDialogActionHandler handler
+  );
+
+/// @brief Close the specified active dialog and report its result once.
+/// @remarks Stale or repeated requests for a different or closed panel are ignored.
+///          True denotes acknowledgment/confirmation; false denotes cancellation.
+///          hidePopup is silent teardown. The callback may open another dialog.
+void
+Arcadia_Engine_UI_CanvasNode_finishDialog
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel,
+    Arcadia_BooleanValue accepted
   );
 
 /// @brief Dismiss the active popup, optionally preserving a previous focus target.
