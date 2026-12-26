@@ -268,7 +268,14 @@ Arcadia_Engine_UI_CanvasNode_constructImpl
   self->pressedChild = NULL;
   self->focusedChild = NULL;
   self->shiftSides = 0;
+  self->heldActivationKeys = 0;
   self->popup = NULL;
+  self->popupIsDialog = Arcadia_BooleanValue_False;
+  self->dialogActivationKeys = 0;
+  self->dialogAcceptSlot = NULL;
+  self->dialogCancelSlot = NULL;
+  self->dialogActionOwner = NULL;
+  self->dialogActionHandler = NULL;
   self->focusBeforePopup = NULL;
   self->popupPlacementAnchor = NULL;
   self->popupPlacementPopup = NULL;
@@ -316,6 +323,9 @@ Arcadia_Engine_UI_CanvasNode_visitImpl
   if (self->popupPlacementAnchor) Arcadia_Object_visit(thread, (Arcadia_Object*)self->popupPlacementAnchor);
   if (self->popupPlacementPopup) Arcadia_Object_visit(thread, (Arcadia_Object*)self->popupPlacementPopup);
   if (self->popupKeyboardOwner) Arcadia_Object_visit(thread, self->popupKeyboardOwner);
+  if (self->dialogAcceptSlot) Arcadia_Object_visit(thread, (Arcadia_Object*)self->dialogAcceptSlot);
+  if (self->dialogCancelSlot) Arcadia_Object_visit(thread, (Arcadia_Object*)self->dialogCancelSlot);
+  if (self->dialogActionOwner) Arcadia_Object_visit(thread, self->dialogActionOwner);
   if (self->captureOwner) Arcadia_Object_visit(thread, self->captureOwner);
   if (self->capturedTextOrigins) Arcadia_Object_visit(thread, (Arcadia_Object*)self->capturedTextOrigins);
 }
@@ -446,6 +456,14 @@ Arcadia_Engine_UI_CanvasNode_hidePopup
   Arcadia_Object* oldPopup = self->popup;
   Arcadia_ValueStack_pushObjectReferenceValue(thread, oldPopup);
   self->popup = NULL;
+  self->popupIsDialog = Arcadia_BooleanValue_False;
+  self->dialogActivationKeys = 0;
+  if (self->dialogAcceptSlot) Arcadia_Slot_disconnect(thread, self->dialogAcceptSlot);
+  if (self->dialogCancelSlot) Arcadia_Slot_disconnect(thread, self->dialogCancelSlot);
+  self->dialogAcceptSlot = NULL;
+  self->dialogCancelSlot = NULL;
+  self->dialogActionOwner = NULL;
+  self->dialogActionHandler = NULL;
   self->focusBeforePopup = NULL;
   // A replacement popup may already have been positioned before showPopup.
   // Do not destroy that replacement's placement when closing the old one.
@@ -469,7 +487,7 @@ Arcadia_Engine_UI_CanvasNode_showPopup
     Arcadia_Object* popup
   )
 {
-  if (self->captureOwner) {
+  if (self->captureOwner || (self->popupIsDialog && self->popup != popup)) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
     Arcadia_Thread_jump(thread);
   }
@@ -499,6 +517,145 @@ Arcadia_Engine_UI_CanvasNode_showPopup
   self->hoveredChild = NULL;
   self->pressedChild = NULL;
   focusChild(thread, self, popup);
+}
+
+void
+Arcadia_Engine_UI_CanvasNode_showDialog
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel
+  )
+{
+  if (!panel || !Arcadia_Object_isInstanceOf(thread, panel, _Arcadia_Engine_UI_LayoutPanelNode_getType(thread)) || self->popup) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_Engine_UI_CanvasNode_showPopup(thread, self, panel);
+  self->popupIsDialog = Arcadia_BooleanValue_True;
+  Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, (Arcadia_Engine_UI_LayoutPanelNode*)panel, false);
+}
+
+Arcadia_BooleanValue
+Arcadia_Engine_UI_CanvasNode_focusDialogChild
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel,
+    Arcadia_Object* child
+  )
+{
+  if (!self->popupIsDialog || self->popup != panel) return Arcadia_BooleanValue_False;
+  self->dialogActivationKeys = 0;
+  return Arcadia_Engine_UI_LayoutPanelNode_focusDirectChild(thread, (Arcadia_Engine_UI_LayoutPanelNode*)panel, child);
+}
+
+static void
+onDialogAccept
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_Engine_UI_CanvasNode* self = (Arcadia_Engine_UI_CanvasNode*)
+    Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Engine_UI_CanvasNode_getType(thread));
+  if (self->popupIsDialog && self->dialogAcceptSlot)
+    Arcadia_Engine_UI_CanvasNode_finishDialog(thread, self, self->popup, Arcadia_BooleanValue_True);
+}
+
+static void
+onDialogCancel
+  (
+    Arcadia_Thread* thread
+  )
+{
+  Arcadia_Engine_UI_CanvasNode* self = (Arcadia_Engine_UI_CanvasNode*)
+    Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 2, _Arcadia_Engine_UI_CanvasNode_getType(thread));
+  if (self->popupIsDialog && self->dialogCancelSlot)
+    Arcadia_Engine_UI_CanvasNode_finishDialog(thread, self, self->popup, Arcadia_BooleanValue_False);
+}
+
+void
+Arcadia_Engine_UI_CanvasNode_bindDialogButtons
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel,
+    Arcadia_Object* accept,
+    Arcadia_Object* cancel
+  )
+{
+  if (!self->popupIsDialog || self->popup != panel || self->dialogAcceptSlot || self->dialogCancelSlot ||
+      !accept || accept == cancel ||
+      !Arcadia_Object_isInstanceOf(thread, accept, _Arcadia_Engine_UI_ButtonNode_getType(thread)) ||
+      (cancel && !Arcadia_Object_isInstanceOf(thread, cancel, _Arcadia_Engine_UI_ButtonNode_getType(thread))) ||
+      !Arcadia_Engine_UI_CanvasNode_focusDialogChild(thread, self, panel, accept) ||
+      (cancel && !Arcadia_Engine_UI_CanvasNode_focusDialogChild(thread, self, panel, cancel))) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    if (self->dialogAcceptSlot) Arcadia_Slot_disconnect(thread, self->dialogAcceptSlot);
+    self->dialogAcceptSlot = NULL;
+    Arcadia_Thread_jump(thread);
+  }
+  self->dialogAcceptSlot = Arcadia_Signal_connect(thread,
+    Arcadia_Engine_UI_ButtonNode_getActivatedSignal(thread, (Arcadia_Engine_UI_ButtonNode*)accept),
+    (Arcadia_Object*)self, &onDialogAccept);
+  if (cancel) {
+    self->dialogCancelSlot = Arcadia_Signal_connect(thread,
+      Arcadia_Engine_UI_ButtonNode_getActivatedSignal(thread, (Arcadia_Engine_UI_ButtonNode*)cancel),
+      (Arcadia_Object*)self, &onDialogCancel);
+  }
+  Arcadia_Thread_popJumpTarget(thread);
+}
+
+void
+Arcadia_Engine_UI_CanvasNode_setDialogActionHandler
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* owner,
+    Arcadia_Engine_UI_CanvasDialogActionHandler handler
+  )
+{
+  if (!self->popupIsDialog || !owner || !handler) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  self->dialogActionOwner = owner;
+  self->dialogActionHandler = handler;
+}
+
+void
+Arcadia_Engine_UI_CanvasNode_finishDialog
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_CanvasNode* self,
+    Arcadia_Object* panel,
+    Arcadia_BooleanValue accepted
+  )
+{
+  if (!self->popupIsDialog || self->popup != panel) return;
+  Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
+  Arcadia_JumpTarget jump;
+  Arcadia_Thread_pushJumpTarget(thread, &jump);
+  if (!Arcadia_JumpTarget_save(&jump)) {
+    Arcadia_Thread_popJumpTarget(thread);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
+    Arcadia_Thread_jump(thread);
+  }
+  Arcadia_Object* owner = self->dialogActionOwner;
+  Arcadia_Engine_UI_CanvasDialogActionHandler handler = self->dialogActionHandler;
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)self);
+  Arcadia_ValueStack_pushObjectReferenceValue(thread, panel);
+  if (owner) Arcadia_ValueStack_pushObjectReferenceValue(thread, owner);
+  Arcadia_Engine_UI_CanvasNode_hidePopup(thread, self);
+  if (handler && owner) handler(thread, owner, accepted);
+  Arcadia_Thread_popJumpTarget(thread);
+  Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - base);
 }
 
 void
@@ -810,6 +967,7 @@ Arcadia_Engine_UI_CanvasNode_removeChildImpl
       if (canvas->hoveredChild == child) canvas->hoveredChild = NULL;
       if (canvas->pressedChild == child) canvas->pressedChild = NULL;
       if (canvas->focusedChild == child) canvas->focusedChild = NULL;
+      if (canvas->focusBeforePopup == child) canvas->focusBeforePopup = NULL;
       return;
     }
   }
@@ -825,6 +983,13 @@ Arcadia_Engine_UI_CanvasNode_handleKeyboardKeyEventImpl
 {
   Arcadia_Engine_UI_CanvasNode* canvas = (Arcadia_Engine_UI_CanvasNode*)self;
   Arcadia_Engine_Input_KeyboardKey currentKey = Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, event);
+  Arcadia_Natural8Value activationBit = currentKey == Arcadia_Engine_Input_KeyboardKey_Return ? 1 :
+    currentKey == Arcadia_Engine_Input_KeyboardKey_Space ? 2 : 0;
+  Arcadia_BooleanValue activationWasHeld = (canvas->heldActivationKeys & activationBit) != 0;
+  if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Pressed)
+    canvas->heldActivationKeys |= activationBit;
+  else if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Released)
+    canvas->heldActivationKeys &= ~activationBit;
   if (currentKey == Arcadia_Engine_Input_KeyboardKey_LeftShift || currentKey == Arcadia_Engine_Input_KeyboardKey_RightShift) {
     Arcadia_Natural8Value side = currentKey == Arcadia_Engine_Input_KeyboardKey_LeftShift ? 1 : 2;
     if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Pressed) canvas->shiftSides |= side;
@@ -866,13 +1031,35 @@ Arcadia_Engine_UI_CanvasNode_handleKeyboardKeyEventImpl
     return Arcadia_BooleanValue_True;
   }
   if (canvas->popup) {
+    if (canvas->popupIsDialog &&
+        (currentKey == Arcadia_Engine_Input_KeyboardKey_Return || currentKey == Arcadia_Engine_Input_KeyboardKey_Space)) {
+      Arcadia_Natural8Value bit = currentKey == Arcadia_Engine_Input_KeyboardKey_Return ? 1 : 2;
+      if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Pressed) {
+        if (!activationWasHeld) canvas->dialogActivationKeys |= bit;
+        else if (!(canvas->dialogActivationKeys & bit)) return Arcadia_BooleanValue_True;
+      } else if (event->action == Arcadia_Engine_Input_KeyboardKeyAction_Released) {
+        Arcadia_BooleanValue matched = (canvas->dialogActivationKeys & bit) != 0;
+        canvas->dialogActivationKeys &= ~bit;
+        if (!matched) return Arcadia_BooleanValue_True;
+      }
+    }
     if (Arcadia_Engine_Input_KeyboardKeyEvent_getAction(thread, event) == Arcadia_Engine_Input_KeyboardKeyAction_Released) {
       Arcadia_Engine_Input_KeyboardKey key = Arcadia_Engine_Input_KeyboardKeyEvent_getKey(thread, event);
       if (key == Arcadia_Engine_Input_KeyboardKey_Escape) {
-        Arcadia_Engine_UI_CanvasNode_hidePopup(thread, canvas);
+        if (canvas->popupIsDialog)
+          Arcadia_Engine_UI_CanvasNode_finishDialog(thread, canvas, canvas->popup, Arcadia_BooleanValue_False);
+        else
+          Arcadia_Engine_UI_CanvasNode_hidePopup(thread, canvas);
         return Arcadia_BooleanValue_True;
       }
       if (key == Arcadia_Engine_Input_KeyboardKey_Tabulator) {
+        if (canvas->popupIsDialog) {
+          canvas->dialogActivationKeys = 0;
+          Arcadia_Engine_UI_LayoutPanelNode* panel = (Arcadia_Engine_UI_LayoutPanelNode*)canvas->popup;
+          if (!Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, panel, canvas->shiftSides != 0))
+            Arcadia_Engine_UI_LayoutPanelNode_traverseFocus(thread, panel, canvas->shiftSides != 0);
+          return Arcadia_BooleanValue_True;
+        }
         Arcadia_Engine_UI_CanvasNode_hidePopup(thread, canvas);
         focusNextChild(thread, canvas);
         return Arcadia_BooleanValue_True;
@@ -969,6 +1156,8 @@ Arcadia_Engine_UI_CanvasNode_handleMouseButtonEventImpl
     return Arcadia_BooleanValue_True;
   }
   if (canvas->popup) {
+    if (canvas->popupIsDialog && event->action == Arcadia_Engine_Input_MouseButtonAction_Pressed)
+      canvas->dialogActivationKeys = 0;
     Arcadia_Object* popup = canvas->popup;
     Arcadia_ValueStack_pushObjectReferenceValue(thread, popup);
     Arcadia_BooleanValue inside = Arcadia_Engine_UI_HitTestable_hitTest(thread, popup,
@@ -976,7 +1165,7 @@ Arcadia_Engine_UI_CanvasNode_handleMouseButtonEventImpl
     if (!inside && event->action == Arcadia_Engine_Input_MouseButtonAction_Pressed) {
       // Dismiss without click-through. The release of this press is consumed too.
       canvas->consumePopupRelease = Arcadia_BooleanValue_True;
-      Arcadia_Engine_UI_CanvasNode_hidePopup(thread, canvas);
+      if (!canvas->popupIsDialog) Arcadia_Engine_UI_CanvasNode_hidePopup(thread, canvas);
     } else if (inside) {
       Arcadia_Engine_UI_PointerInput_handleMouseButtonEvent(thread, popup, event);
     }
