@@ -46,14 +46,6 @@ visitImpl
   );
 
 static Arcadia_String*
-symbolToString
-  (
-    Arcadia_Thread* thread,
-    Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic* self,
-    Arcadia_Natural32Value symbol
-  );
-
-static Arcadia_String*
 getMessageImpl
   (
     Arcadia_Thread* thread,
@@ -73,7 +65,7 @@ static const Arcadia_TypeDescriptor_Operations _typeOperations = {
   .objectTypeOperations = &_objectTypeOperations,
 };
 
-Arcadia_defineObjectType(u8"Arcadia.TemplateEngine.Diagnostics.UnexpectedSymbolDiagnostic", Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic,
+Arcadia_defineObjectType(u8"Arcadia.TemplateEngine.Diagnostics.UnclosedStringLiteralDiagnostic", Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic,
                          u8"Arcadia.Languages.Diagnostic", Arcadia_Languages_Diagnostic,
                          &_typeOperations);
 
@@ -92,10 +84,17 @@ constructImpl
   {
     Arcadia_Value value = Arcadia_ValueStack_getValue(thread, 2);
     Arcadia_ValueStack_pushValue(thread,  &value);
-    Arcadia_ValueStack_pushNatural8Value(thread, 1);
+    Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+    Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+    Arcadia_ValueStack_pushNatural8Value(thread, 3);
     Arcadia_superTypeConstructor(thread, _type, self);
   }
-  self->received = Arcadia_ValueStack_getNatural32Value(thread, 1);
+  Arcadia_EnumerationValue value = Arcadia_ValueStack_getEnumerationValue(thread, 1);
+  if (value.type != _Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext_getType(thread)) {
+    Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid);
+    Arcadia_Thread_jump(thread);
+  }
+  self->context = (Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext)value.value;
   Arcadia_LeaveConstructor(Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic);
 }
 
@@ -126,37 +125,21 @@ visitImpl
 {/*Intentionally empty.*/}
 
 static Arcadia_String*
-symbolToString
-  (
-    Arcadia_Thread* thread,
-    Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic* self,
-    Arcadia_Natural32Value symbol
-  )
-{
-  Arcadia_StringBuilder* stringBuffer = Arcadia_StringBuilder_create(thread);
-  Arcadia_Natural32Value digit;
-  do {
-    digit = symbol % 10;
-    symbol /= 10;
-    digit += 48;
-    Arcadia_StringBuilder_insertFrontCodePoint(thread, stringBuffer, digit);
-  } while (symbol);
-  Arcadia_StringBuilder_insertFrontString(thread, stringBuffer, Arcadia_String_createFromCxxString(thread, u8"U+"));
-  return Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(stringBuffer));
-}
-
-static Arcadia_String*
 getMessageImpl
   (
     Arcadia_Thread* thread,
     Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic* self
   )
 {
-  Arcadia_StringBuilder* stringBuffer = Arcadia_StringBuilder_create(thread);
-  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"lexical error: received ");
-  Arcadia_StringBuilder_insertBackString(thread, stringBuffer, symbolToString(thread, self, self->received));
-  Arcadia_StringBuilder_insertBackCxxString(thread, stringBuffer, u8"\n");
-  return Arcadia_String_create(thread, Arcadia_Value_makeObjectReferenceValue(stringBuffer));
+  switch (self->context) {
+    case Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext_EndOfLine:
+      return Arcadia_String_createFromCxxString(thread, u8"lexical error: unclosed string literal, encountered end of line\n");
+    case Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext_EndOfInput:
+      return Arcadia_String_createFromCxxString(thread, u8"lexical error: unclosed string literal, encountered end of input\n");
+    default:
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+      Arcadia_Thread_jump(thread);
+  }
 }
 
 Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic*

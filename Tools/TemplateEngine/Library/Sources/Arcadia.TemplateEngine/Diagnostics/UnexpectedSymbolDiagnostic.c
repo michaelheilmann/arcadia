@@ -92,7 +92,9 @@ constructImpl
   {
     Arcadia_Value value = Arcadia_ValueStack_getValue(thread, 2);
     Arcadia_ValueStack_pushValue(thread,  &value);
-    Arcadia_ValueStack_pushNatural8Value(thread, 1);
+    Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+    Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+    Arcadia_ValueStack_pushNatural8Value(thread, 3);
     Arcadia_superTypeConstructor(thread, _type, self);
   }
   self->received = Arcadia_ValueStack_getNatural32Value(thread, 1);
@@ -136,9 +138,9 @@ symbolToString
   Arcadia_StringBuilder* stringBuffer = Arcadia_StringBuilder_create(thread);
   Arcadia_Natural32Value digit;
   do {
-    digit = symbol % 10;
-    symbol /= 10;
-    digit += 48;
+    digit = symbol % 16;
+    symbol /= 16;
+    digit += digit < 10 ? '0' : 'A' - 10;
     Arcadia_StringBuilder_insertFrontCodePoint(thread, stringBuffer, digit);
   } while (symbol);
   Arcadia_StringBuilder_insertFrontString(thread, stringBuffer, Arcadia_String_createFromCxxString(thread, u8"U+"));

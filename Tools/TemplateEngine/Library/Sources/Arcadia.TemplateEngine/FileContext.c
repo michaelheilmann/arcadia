@@ -365,6 +365,9 @@ FileContext_execute
   }
   Arcadia_TemplateEngine_Parser_setPosition(thread, context->parser, Arcadia_FilePath_toGeneric(thread, context->includedFilePath), 1);
   Arcadia_Languages_Parser_setInput(thread, (Arcadia_Languages_Parser*)context->parser, context->reader);
+  context->scanner->inputFile = Arcadia_Languages_InputFile_create(thread, Arcadia_FilePath_toGeneric(thread, context->includedFilePath), context->includedFilePath);
+  // Diagnostics must refer to the exact bytes parsed, not a later file read.
+  context->scanner->inputFile->contents = context->fileBytes;
   Directives_Tree* fileAST = (Directives_Tree*)Arcadia_Value_getObjectReferenceValueChecked(thread, Arcadia_Languages_Parser_run(thread, (Arcadia_Languages_Parser*)context->parser), _Directives_Tree_getType(thread));
   for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)fileAST->file.children); i < n; ++i) {
     Directives_Tree* ast = (Directives_Tree*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, fileAST->file.children, i, _Directives_Tree_getType(thread));

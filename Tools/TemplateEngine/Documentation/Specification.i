@@ -274,6 +274,12 @@ regionClosing : '@&gt;'</code></pre>
   Computational words are the words of the computational lexical profile,
   with the region closing token recognized outside strings and comments.
   Empty computational regions are permitted by the segmentation grammar.</p>
+  <figure>
+    <img src="images/lexical-modes.svg" width="640" height="280"
+         alt="Template input begins in text mode. The opening delimiter enters computational mode and the closing delimiter returns to text mode. Standalone computational input has no template transitions." />
+    <figcaption>Lexical modes for template and standalone computational input.
+    Delimiters in computational strings and comments do not switch modes.</figcaption>
+  </figure>
   <p>Translate the segments in source order into a single token stream.
   Each nonempty template text segment contributes one literalText token
   carrying the original text and source span. Each computational region
@@ -505,8 +511,8 @@ odd = procedure(n) {
   <code>emit(T);</code>, with T a string literal value preserving the
   original text. Computational control flow applies equally to literal
   text, explicit emission and
-  inclusion. The parser controls the scanner's template and computational
-  lexical modes, retaining computational context across transitions.
+  inclusion. The scanner controls template and computational lexical modes;
+  the parser retains computational context across transitions.
   Literal text is translated directly to AST emission nodes rather than
   generated source text that must be reparsed.</p>
   <pre><code>&lt;@ for (var e in l) { @&gt;
