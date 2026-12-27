@@ -3,6 +3,25 @@
 This folder collects design notes for game projects built with Arcadia. Use this file as the common entry point before
 opening a specific subfolder.
 
+## Anima Design Principles
+
+### Decision Complexity over Computational Complexity
+
+The player's decision should be about what to optimize, not about figuring out how to calculate it.
+
+- **Meaningful Complexity:** Complex game mechanics are desirable when they enable meaningful decisions.
+- **Computational Abstraction:** The game performs the calculations required to evaluate complex relationships.
+- **Transparent Trade-offs:** Present the actual consequences of a decision clearly and in the relevant gameplay context.
+- **Progressive Disclosure:** Mathematical details remain accessible to interested players, but are not prerequisites for
+  informed decisions.
+- **Self-contained UX:** External guides, simulators, and spreadsheets must not be required to make informed decisions.
+
+This principle does not eliminate intentional uncertainty or knowledge limitations arising from the player's capabilities.
+It requires that information available to the player be presented in a form that supports decisions without unnecessary
+manual calculation. The game supports the player's judgment rather than making the decision for them.
+
+**Gameplay depth through decisions, not information barriers.**
+
 ## Folders
 
 - `Scenario I/`: fiction, setting truth, factions, room vocabulary, art direction, and key scenes for the current game
