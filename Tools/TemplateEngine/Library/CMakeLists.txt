@@ -26,6 +26,10 @@ if (NOT TARGET ${this})
 
   OnConfigurationFile(${this} ${CMAKE_CURRENT_BINARY_DIR}/Sources/Arcadia.TemplateEngine/Configure.h ${CMAKE_CURRENT_SOURCE_DIR}/Sources/Arcadia.TemplateEngine/Configure.h.i)
 
+  OnSourceFile(${this} Arcadia.TemplateEngine/Diagnostics/InvalidEncodingDiagnostic.c)
+  OnHeaderFile(${this} Arcadia.TemplateEngine/Diagnostics/InvalidEncodingDiagnostic.h)
+  OnSourceFile(${this} Arcadia.TemplateEngine/Diagnostics/UnclosedCommentDiagnostic.c)
+  OnHeaderFile(${this} Arcadia.TemplateEngine/Diagnostics/UnclosedCommentDiagnostic.h)
   OnSourceFile(${this} Arcadia.TemplateEngine/Diagnostics/UnexpectedSymbolDiagnostic.c)
   OnHeaderFile(${this} Arcadia.TemplateEngine/Diagnostics/UnexpectedSymbolDiagnostic.h)
   OnSourceFile(${this} Arcadia.TemplateEngine/Diagnostics/UnexpectedWordDiagnostic.c)

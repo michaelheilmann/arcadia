@@ -30,9 +30,10 @@ struct Arcadia_TemplateEngine_ScannerDispatch {
 struct Arcadia_TemplateEngine_Scanner {
   Arcadia_Languages_Scanner _parent;
 
-  /// @brief @a true the scanner is in text mode.
-  /// @a false the scanner is in directive mode.
-  bool textMode;
+  /// Whether this input uses template region delimiters (otherwise standalone computation).
+  Arcadia_BooleanValue templateInput;
+  /// Current lexical mode, maintained by the scanner.
+  Arcadia_BooleanValue textMode;
 
   /// @brief The diagnostics used by this scanner.
   Arcadia_Languages_Diagnostics* diagnostics;
@@ -44,6 +45,12 @@ struct Arcadia_TemplateEngine_Scanner {
   Arcadia_String* file;
   // The line.
   Arcadia_Natural64Value line;
+  /// Physical source snapshot, if available.
+  Arcadia_Languages_InputFile* inputFile;
+  /// Half-open byte range of the current word.
+  Arcadia_SizeValue startOffset, endOffset;
+  /// Byte position immediately after the last consumed code point.
+  Arcadia_SizeValue offset;
   // The reader.
   Arcadia_UnicodeCodePointReader* reader;
 
@@ -71,6 +78,16 @@ Arcadia_TemplateEngine_Scanner_setPosition
     Arcadia_TemplateEngine_Scanner* self,
     Arcadia_String* file,
     Arcadia_Natural64Value line
+  );
+
+/// Select the input form before scanning. Template input is the default.
+/// Resetting the input preserves this selection and resets lexical mode.
+void
+Arcadia_TemplateEngine_Scanner_setTemplateInput
+  (
+    Arcadia_Thread* thread,
+    Arcadia_TemplateEngine_Scanner* self,
+    Arcadia_BooleanValue templateInput
   );
 
 #endif // ARCADIA_TEMPLATEENGINE_SCANNER_SCANNER_H_INCLUDED

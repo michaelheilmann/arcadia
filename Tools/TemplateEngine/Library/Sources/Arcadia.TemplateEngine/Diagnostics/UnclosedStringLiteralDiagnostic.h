@@ -35,8 +35,8 @@ struct Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticDispatc
 
 struct Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic {
   Arcadia_Languages_Diagnostic _parent;
-  /// @brief The received symbol.
-  Arcadia_Natural32Value received;
+  /// @brief The reason the string literal is unclosed.
+  Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnosticContext context;
 };
 
 Arcadia_TemplateEngine_Diagnostics_UnclosedStringLiteralDiagnostic*
