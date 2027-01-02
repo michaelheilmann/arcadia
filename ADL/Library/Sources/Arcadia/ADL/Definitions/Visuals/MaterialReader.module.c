@@ -89,6 +89,8 @@ static const char* SCHEMA =
   "      { kind : \"MapEntry\", name : \"depthTestEnabled\", type : { kind : \"Boolean\" }, optional : true },\n"
   "      { kind : \"MapEntry\", name : \"depthWriteEnabled\", type : { kind : \"Boolean\" }, optional : true },\n"
   "      { kind : \"MapEntry\", name : \"depthCompareFunction\", type : { kind : \"String\", enum : [\"Always\", \"Never\", \"Equal\", \"NotEqual\", \"LessThan\", \"LessThanOrEqualTo\", \"GreaterThan\", \"GreaterThanOrEqualTo\"] }, optional : true },\n"
+  "      { kind : \"MapEntry\", name : \"cullMode\", type : { kind : \"String\", enum : [\"None\", \"Front\", \"Back\", \"FrontAndBack\", \"BackAndFront\"] }, optional : true },\n"
+  "      { kind : \"MapEntry\", name : \"windingMode\", type : { kind : \"String\", enum : [\"Clockwise\", \"CounterClockwise\"] }, optional : true },\n"
   "    ],\n"
   "  },\n"
   "}\n"
@@ -245,6 +247,59 @@ getDepthCompareFunctionValue
   Arcadia_Thread_jump(thread);
 }
 
+static Arcadia_ADL_CullMode
+getCullModeValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_DDL_MapNode* mapNode,
+    Arcadia_String* key
+  )
+{
+  Arcadia_String* string = Arcadia_ADL_Reader_getStringValueOptional(thread, mapNode, key);
+  if (!string) {
+    return Arcadia_ADL_CullMode_None;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"None", sizeof(u8"None") - 1)) {
+    return Arcadia_ADL_CullMode_None;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"Front", sizeof(u8"Front") - 1)) {
+    return Arcadia_ADL_CullMode_Front;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"Back", sizeof(u8"Back") - 1)) {
+    return Arcadia_ADL_CullMode_Back;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"FrontAndBack", sizeof(u8"FrontAndBack") - 1)) {
+    return Arcadia_ADL_CullMode_FrontAndBack;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"BackAndFront", sizeof(u8"BackAndFront") - 1)) {
+    return Arcadia_ADL_CullMode_BackAndFront;
+  }
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+  Arcadia_Thread_jump(thread);
+}
+
+static Arcadia_ADL_WindingMode
+getWindingModeValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_DDL_MapNode* mapNode,
+    Arcadia_String* key
+  )
+{
+  Arcadia_String* string = Arcadia_ADL_Reader_getStringValueOptional(thread, mapNode, key);
+  if (!string) {
+    return Arcadia_ADL_WindingMode_CounterClockwise;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"Clockwise", sizeof(u8"Clockwise") - 1)) {
+    return Arcadia_ADL_WindingMode_Clockwise;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"CounterClockwise", sizeof(u8"CounterClockwise") - 1)) {
+    return Arcadia_ADL_WindingMode_CounterClockwise;
+  }
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+  Arcadia_Thread_jump(thread);
+}
+
 static Arcadia_ADL_MaterialDefinition*
 Arcadia_ADL_MaterialReader_read
   (
@@ -276,10 +331,14 @@ Arcadia_ADL_MaterialReader_read
   Arcadia_BooleanValue depthTestEnabled = getDepthBooleanValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"depthTestEnabled"));
   Arcadia_BooleanValue depthWriteEnabled = getDepthBooleanValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"depthWriteEnabled"));
   Arcadia_ADL_DepthCompareFunction depthCompareFunction = getDepthCompareFunctionValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"depthCompareFunction"));
+  Arcadia_ADL_CullMode cullMode = getCullModeValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"cullMode"));
+  Arcadia_ADL_WindingMode windingMode = getWindingModeValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"windingMode"));
   Arcadia_ADL_MaterialDefinition* definition = Arcadia_ADL_MaterialDefinition_create(thread, definitions, name, materialType, ambientColorSource, ambientColorTextureName, blendSourceFunction, blendDestinationFunction);
   definition->depthTestEnabled = depthTestEnabled;
   definition->depthWriteEnabled = depthWriteEnabled;
   definition->depthCompareFunction = depthCompareFunction;
+  definition->cullMode = cullMode;
+  definition->windingMode = windingMode;
   return definition;
 }
 
