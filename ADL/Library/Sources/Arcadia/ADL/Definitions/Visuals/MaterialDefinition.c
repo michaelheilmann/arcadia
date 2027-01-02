@@ -151,6 +151,8 @@ Arcadia_ADL_MaterialDefinition_constructImpl
   self->depthTestEnabled = Arcadia_BooleanValue_True;
   self->depthWriteEnabled = Arcadia_BooleanValue_True;
   self->depthCompareFunction = Arcadia_ADL_DepthCompareFunction_LessThan;
+  self->cullMode = Arcadia_ADL_CullMode_None;
+  self->windingMode = Arcadia_ADL_WindingMode_CounterClockwise;
   Arcadia_LeaveConstructor(Arcadia_ADL_MaterialDefinition);
 }
 
