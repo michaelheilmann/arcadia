@@ -51,6 +51,8 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource_create
     Arcadia_BooleanValue depthTestEnabled,
     Arcadia_BooleanValue depthWriteEnabled,
     Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction,
+    Arcadia_Engine_Visuals_CullMode cullMode,
+    Arcadia_Engine_Visuals_WindingMode windingMode,
     Arcadia_Engine_Visuals_ColorSource ambientColorSource,
     Arcadia_Engine_Visuals_Implementation_OpenGL4_TextureResource* ambientColorTexture,
     Arcadia_Engine_Visuals_Implementation_OpenGL4_ProgramResource* program
