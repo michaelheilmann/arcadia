@@ -194,6 +194,15 @@ Arcadia_Engine_UI_LayoutPanelNode_getLayout
     Arcadia_Engine_UI_LayoutPanelNode* self
   );
 
+/// @brief Focus a visible direct child, returning whether it accepted focus.
+Arcadia_BooleanValue
+Arcadia_Engine_UI_LayoutPanelNode_focusDirectChild
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_LayoutPanelNode* self,
+    Arcadia_Object* child
+  );
+
 // Traverse visible focusable descendants in child order, without wrapping.
 // Returns false on exhaustion; the caller can continue in an ancestor.
 Arcadia_BooleanValue
