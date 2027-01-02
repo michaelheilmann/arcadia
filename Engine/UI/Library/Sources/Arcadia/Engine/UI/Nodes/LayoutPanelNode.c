@@ -101,6 +101,26 @@ isChildVisibleAt
 }
 
 Arcadia_BooleanValue
+Arcadia_Engine_UI_LayoutPanelNode_focusDirectChild
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_UI_LayoutPanelNode* self,
+    Arcadia_Object* child
+  )
+{
+  if (!child || !self->focused) return Arcadia_BooleanValue_False;
+  for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)self->children); i < n; ++i) {
+    if (Arcadia_List_getObjectReferenceValueAt(thread, self->children, i) != child) continue;
+    if (!isChildVisibleAt(self, i) ||
+        !hasInterface(thread, child, (Arcadia_InterfaceType*)_Arcadia_Engine_UI_Focusable_getType(thread)))
+      return Arcadia_BooleanValue_False;
+    focusChild(thread, self, child);
+    return Arcadia_Engine_UI_Focusable_isFocused(thread, child);
+  }
+  return Arcadia_BooleanValue_False;
+}
+
+Arcadia_BooleanValue
 Arcadia_Engine_UI_LayoutPanelNode_traverseFocus
   (
     Arcadia_Thread* thread,
