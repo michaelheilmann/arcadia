@@ -512,8 +512,10 @@ test
       Arcadia_ValueStack_pushBooleanValue(thread, true);
       Arcadia_ValueStack_pushBooleanValue(thread, true);
       Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread), Arcadia_Engine_Visuals_DepthCompareFunction_LessThan));
+      Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_CullMode_getType(thread), Arcadia_Engine_Visuals_CullMode_None));
+      Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_WindingMode_getType(thread), Arcadia_Engine_Visuals_WindingMode_CounterClockwise));
       Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), Arcadia_Engine_Visuals_ColorSource_Mesh));
-      Arcadia_ValueStack_pushNatural8Value(thread, 8);
+      Arcadia_ValueStack_pushNatural8Value(thread, 10);
       self->results[slots[i]] = _Arcadia_EndCreate0(thread, resources[i], entry);
     } else {
       self->results[slots[i]] = create(thread, resources[i], (void*)self);
