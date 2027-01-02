@@ -36,7 +36,7 @@ enum Arcadia_Engine_Visuals_CullMode {
 
   Arcadia_Engine_Visuals_CullMode_FrontAndBack = 3,
 
-  Arcadia_Engine_Visuals_CullMode_BackAndFront = 4,
+  Arcadia_Engine_Visuals_CullMode_BackAndFront = 3,
 
 };
 
