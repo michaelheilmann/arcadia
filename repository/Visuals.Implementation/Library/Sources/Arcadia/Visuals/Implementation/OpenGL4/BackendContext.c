@@ -206,7 +206,7 @@ createMaterialResourceImpl
     Arcadia_Engine_Visuals_Implementation_OpenGL4_ProgramResource* programResource
   )
 {
-  Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource* resource = Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource_create(thread, (Arcadia_Engine_Visuals_Implementation_OpenGL4_BackendContext*)self, blendEnabled, blendSourceFunction, blendDestinationFunction, depthTestEnabled, depthWriteEnabled, depthCompareFunction, ambientColorSource, ambientTexture, programResource);
+  Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource* resource = Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource_create(thread, (Arcadia_Engine_Visuals_Implementation_OpenGL4_BackendContext*)self, blendEnabled, blendSourceFunction, blendDestinationFunction, depthTestEnabled, depthWriteEnabled, depthCompareFunction, Arcadia_Engine_Visuals_CullMode_None, Arcadia_Engine_Visuals_WindingMode_CounterClockwise, ambientColorSource, ambientTexture, programResource);
   assert(((Arcadia_Engine_Visuals_Resource*)resource)->referenceCount == 0);
   Arcadia_List_insertBackObjectReferenceValue(thread, self->resources, (Arcadia_Object*)resource);
   return resource;
