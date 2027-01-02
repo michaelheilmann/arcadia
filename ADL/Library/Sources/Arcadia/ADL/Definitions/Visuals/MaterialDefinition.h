@@ -24,6 +24,8 @@
 #include "Arcadia/ADL/Definitions/Visuals/AmbientColorSource.h"
 #include "Arcadia/ADL/Definitions/Visuals/BlendFunction.h"
 #include "Arcadia/ADL/Definitions/Visuals/DepthCompareFunction.h"
+#include "Arcadia/ADL/Definitions/Visuals/CullMode.h"
+#include "Arcadia/ADL/Definitions/Visuals/WindingMode.h"
 #include "Arcadia/ADL/Definitions/Visuals/MaterialType.h"
 #include "Arcadia/ADL/Reference.h"
 
@@ -92,6 +94,8 @@ struct Arcadia_ADL_MaterialDefinition {
   Arcadia_BooleanValue depthTestEnabled;
   Arcadia_BooleanValue depthWriteEnabled;
   Arcadia_ADL_DepthCompareFunction depthCompareFunction;
+  Arcadia_ADL_CullMode cullMode;
+  Arcadia_ADL_WindingMode windingMode;
 };
 
 Arcadia_ADL_MaterialDefinition*
