@@ -25,6 +25,7 @@
 #include "Arcadia/Engine/BackendContext.h"
 #include "Arcadia/Engine/Visuals/BlendFunction.h"
 #include "Arcadia/Engine/Visuals/ColorSource.h"
+#include "Arcadia/Engine/Visuals/DepthCompareFunction.h"
 
 typedef struct Arcadia_Engine_Visuals_BackendContext Arcadia_Engine_Visuals_BackendContext;
 typedef struct Arcadia_Engine_Visuals_ConstantBufferResource Arcadia_Engine_Visuals_ConstantBufferResource;
@@ -59,7 +60,7 @@ struct Arcadia_Engine_Visuals_BackendContextDispatch {
 
   Arcadia_Engine_Visuals_EnterPassResource* (*createEnterPassResource)(Arcadia_Thread*, Arcadia_Engine_Visuals_BackendContext*);
 
-  Arcadia_Engine_Visuals_MaterialResource* (*createMaterialResource)(Arcadia_Thread*, Arcadia_Engine_Visuals_BackendContext*, Arcadia_BooleanValue, Arcadia_Engine_Visuals_BlendFunction, Arcadia_Engine_Visuals_BlendFunction, Arcadia_Engine_Visuals_ColorSource, Arcadia_Engine_Visuals_TextureResource*, Arcadia_Engine_Visuals_ProgramResource*);
+  Arcadia_Engine_Visuals_MaterialResource* (*createMaterialResource)(Arcadia_Thread*, Arcadia_Engine_Visuals_BackendContext*, Arcadia_BooleanValue, Arcadia_Engine_Visuals_BlendFunction, Arcadia_Engine_Visuals_BlendFunction, Arcadia_BooleanValue, Arcadia_BooleanValue, Arcadia_Engine_Visuals_DepthCompareFunction, Arcadia_Engine_Visuals_ColorSource, Arcadia_Engine_Visuals_TextureResource*, Arcadia_Engine_Visuals_ProgramResource*);
 
   Arcadia_Engine_Visuals_ModelResource* (*createModelResource)(Arcadia_Thread*, Arcadia_Engine_Visuals_BackendContext*, Arcadia_Engine_Visuals_ConstantBufferResource*, Arcadia_Engine_Visuals_VertexBufferResource*, Arcadia_Engine_Visuals_MaterialResource*);
 
@@ -126,6 +127,9 @@ Arcadia_Engine_Visuals_BackendContext_createMaterialResource
     Arcadia_BooleanValue blendEnabled,
     Arcadia_Engine_Visuals_BlendFunction blendSourceFunction,
     Arcadia_Engine_Visuals_BlendFunction blendDestinationFunction,
+    Arcadia_BooleanValue depthTestEnabled,
+    Arcadia_BooleanValue depthWriteEnabled,
+    Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction,
     Arcadia_Engine_Visuals_ColorSource ambientColorSource,
     Arcadia_Engine_Visuals_TextureResource* ambientTexture,
     Arcadia_Engine_Visuals_ProgramResource* program

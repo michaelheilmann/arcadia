@@ -51,6 +51,9 @@ abstract class Arcadia.Engine.Visuals.BackendContext extends Arcadia.Engine.Back
       variable blendEnabled : Arcadia.Boolean,
       variable blendSourceFunction : Arcadia.Engine.Visuals.BlendFunction,
       variable blendDestinationFunction : Arcadia.Engine.Visuals.BlendFunction,
+      variable depthTestEnabled : Arcadia.Boolean,
+      variable depthWriteEnabled : Arcadia.Boolean,
+      variable depthCompareFunction : Arcadia.Engine.Visuals.DepthCompareFunction,
       variable ambientColorSource : Arcadia.Engine.Visuals.ColorSource,
       variable ambientTexture : Arcadia.Engine.Visuals.TextureResource,
       variable program : Arcadia.Engine.Visuals.ProgramResource

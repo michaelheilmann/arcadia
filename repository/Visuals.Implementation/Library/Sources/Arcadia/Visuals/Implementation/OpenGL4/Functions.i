@@ -48,6 +48,8 @@ Define(PFNGLCLEARPROC, glClear)
 Define(PFNGLENABLEPROC, glEnable)
 Define(PFNGLDISABLEPROC, glDisable)
 Define(PFNGLBLENDFUNCPROC, glBlendFunc)
+Define(PFNGLDEPTHMASKPROC, glDepthMask)
+Define(PFNGLDEPTHFUNCPROC, glDepthFunc)
 
 Define(PFNGLVIEWPORTPROC, glViewport)
 Define(PFNGLSCISSORPROC, glScissor)

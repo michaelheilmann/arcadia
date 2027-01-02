@@ -86,6 +86,9 @@ static const char* SCHEMA =
   "          enum : [\"Zero\", \"One\", \"SourceColor\", \"OneMinusSourceColor\", \"DestinationColor\", \"OneMinusDestinationColor\", \"SourceAlpha\", \"OneMinusSourceAlpha\", \"DestinationAlpha\", \"OneMinusDestinationAlpha\"],\n"
   "        },\n"
   "      },\n"
+  "      { kind : \"MapEntry\", name : \"depthTestEnabled\", type : { kind : \"Boolean\" }, optional : true },\n"
+  "      { kind : \"MapEntry\", name : \"depthWriteEnabled\", type : { kind : \"Boolean\" }, optional : true },\n"
+  "      { kind : \"MapEntry\", name : \"depthCompareFunction\", type : { kind : \"String\", enum : [\"Always\", \"Never\", \"Equal\", \"NotEqual\", \"LessThan\", \"LessThanOrEqualTo\", \"GreaterThan\", \"GreaterThanOrEqualTo\"] }, optional : true },\n"
   "    ],\n"
   "  },\n"
   "}\n"
@@ -180,6 +183,68 @@ Arcadia_ADL_MaterialReader_getTypeName
   )
 { return self->TYPENAME; }
 
+static Arcadia_BooleanValue
+getDepthBooleanValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_DDL_MapNode* mapNode,
+    Arcadia_String* key
+  )
+{
+  Arcadia_Value t = Arcadia_Value_makeObjectReferenceValue(key);
+  for (Arcadia_SizeValue i = 0, n = Arcadia_Collection_getSize(thread, (Arcadia_Collection*)mapNode->entries); i < n; ++i) {
+    Arcadia_DDL_MapEntryNode* entry = (Arcadia_DDL_MapEntryNode*)Arcadia_List_getObjectReferenceValueCheckedAt(thread, (Arcadia_List*)mapNode->entries, i, _Arcadia_DDL_MapEntryNode_getType(thread));
+    if (Arcadia_Object_isEqualTo(thread, (Arcadia_Object*)entry->key->value, &t)) {
+      if (!Arcadia_Object_isInstanceOf(thread, (Arcadia_Object*)entry->value, _Arcadia_DDL_BooleanNode_getType(thread))) {
+        Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+        Arcadia_Thread_jump(thread);
+      }
+      return Arcadia_String_toBoolean(thread, ((Arcadia_DDL_BooleanNode*)entry->value)->value);
+    }
+  }
+  return Arcadia_BooleanValue_True;
+}
+
+static Arcadia_ADL_DepthCompareFunction
+getDepthCompareFunctionValue
+  (
+    Arcadia_Thread* thread,
+    Arcadia_DDL_MapNode* mapNode,
+    Arcadia_String* key
+  )
+{
+  Arcadia_String* string = Arcadia_ADL_Reader_getStringValueOptional(thread, mapNode, key);
+  if (!string) {
+    return Arcadia_ADL_DepthCompareFunction_LessThan;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"Always", sizeof(u8"Always") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_Always;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"Never", sizeof(u8"Never") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_Never;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"Equal", sizeof(u8"Equal") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_Equal;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"NotEqual", sizeof(u8"NotEqual") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_NotEqual;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"LessThan", sizeof(u8"LessThan") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_LessThan;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"LessThanOrEqualTo", sizeof(u8"LessThanOrEqualTo") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_LessThanOrEqualTo;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"GreaterThan", sizeof(u8"GreaterThan") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_GreaterThan;
+  }
+  if (Arcadia_String_isEqualTo_pn(thread, string, u8"GreaterThanOrEqualTo", sizeof(u8"GreaterThanOrEqualTo") - 1)) {
+    return Arcadia_ADL_DepthCompareFunction_GreaterThanOrEqualTo;
+  }
+  Arcadia_Thread_setStatus(thread, Arcadia_Status_SemanticalError);
+  Arcadia_Thread_jump(thread);
+}
+
 static Arcadia_ADL_MaterialDefinition*
 Arcadia_ADL_MaterialReader_read
   (
@@ -208,7 +273,13 @@ Arcadia_ADL_MaterialReader_read
     Arcadia_Thread_jump(thread);
   }
 
+  Arcadia_BooleanValue depthTestEnabled = getDepthBooleanValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"depthTestEnabled"));
+  Arcadia_BooleanValue depthWriteEnabled = getDepthBooleanValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"depthWriteEnabled"));
+  Arcadia_ADL_DepthCompareFunction depthCompareFunction = getDepthCompareFunctionValue(thread, (Arcadia_DDL_MapNode*)input, Arcadia_String_createFromCxxString(thread, u8"depthCompareFunction"));
   Arcadia_ADL_MaterialDefinition* definition = Arcadia_ADL_MaterialDefinition_create(thread, definitions, name, materialType, ambientColorSource, ambientColorTextureName, blendSourceFunction, blendDestinationFunction);
+  definition->depthTestEnabled = depthTestEnabled;
+  definition->depthWriteEnabled = depthWriteEnabled;
+  definition->depthCompareFunction = depthCompareFunction;
   return definition;
 }
 

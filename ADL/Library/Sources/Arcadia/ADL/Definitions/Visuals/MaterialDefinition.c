@@ -148,6 +148,9 @@ Arcadia_ADL_MaterialDefinition_constructImpl
                                                            Arcadia_ValueStack_getObjectReferenceValueChecked(thread, 3, _Arcadia_String_getType(thread)));
   self->blendSourceFunction = (Arcadia_ADL_BlendFunction)blendSourceFunction.value;
   self->blendDestinationFunction = (Arcadia_ADL_BlendFunction)blendDestinationFunction.value;
+  self->depthTestEnabled = Arcadia_BooleanValue_True;
+  self->depthWriteEnabled = Arcadia_BooleanValue_True;
+  self->depthCompareFunction = Arcadia_ADL_DepthCompareFunction_LessThan;
   Arcadia_LeaveConstructor(Arcadia_ADL_MaterialDefinition);
 }
 

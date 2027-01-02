@@ -258,7 +258,21 @@ Arcadia_Engine_Visuals_MaterialNode_renderImpl
         };
       }
 
-      self->materialResource = Arcadia_Engine_Visuals_BackendContext_createMaterialResource(thread, (Arcadia_Engine_Visuals_BackendContext*)backendContext, blendEnabled, blendSourceFunction, blendDestinationFunction, ambientColorSource, textureResource, programResource);
+      Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction;
+      switch (self->source->depthCompareFunction) {
+        case Arcadia_ADL_DepthCompareFunction_Always: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_Always; break;
+        case Arcadia_ADL_DepthCompareFunction_Never: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_Never; break;
+        case Arcadia_ADL_DepthCompareFunction_Equal: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_Equal; break;
+        case Arcadia_ADL_DepthCompareFunction_NotEqual: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_NotEqual; break;
+        case Arcadia_ADL_DepthCompareFunction_LessThan: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_LessThan; break;
+        case Arcadia_ADL_DepthCompareFunction_LessThanOrEqualTo: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_LessThanOrEqualTo; break;
+        case Arcadia_ADL_DepthCompareFunction_GreaterThan: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_GreaterThan; break;
+        case Arcadia_ADL_DepthCompareFunction_GreaterThanOrEqualTo: depthCompareFunction = Arcadia_Engine_Visuals_DepthCompareFunction_GreaterThanOrEqualTo; break;
+        default:
+          Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+          Arcadia_Thread_jump(thread);
+      }
+      self->materialResource = Arcadia_Engine_Visuals_BackendContext_createMaterialResource(thread, (Arcadia_Engine_Visuals_BackendContext*)backendContext, blendEnabled, blendSourceFunction, blendDestinationFunction, self->source->depthTestEnabled, self->source->depthWriteEnabled, depthCompareFunction, ambientColorSource, textureResource, programResource);
       Arcadia_Engine_Visuals_Resource_ref(thread, (Arcadia_Engine_Visuals_Resource*)self->materialResource);
     }
   }

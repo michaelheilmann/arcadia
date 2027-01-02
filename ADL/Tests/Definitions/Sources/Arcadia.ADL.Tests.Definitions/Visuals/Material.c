@@ -45,6 +45,7 @@ _Static_assert(Arcadia_ADL_BlendFunction_OneMinusDestinationAlpha == 9, "OneMinu
 CHECK_ENUM_ABI(Arcadia_ADL_MaterialType)
 CHECK_ENUM_ABI(Arcadia_ADL_AmbientColorSource)
 CHECK_ENUM_ABI(Arcadia_ADL_BlendFunction)
+CHECK_ENUM_ABI(Arcadia_ADL_DepthCompareFunction)
 #undef CHECK_ENUM_ABI
 
 _Static_assert(_Generic(&Arcadia_ADL_MaterialDefinition_create,
@@ -136,6 +137,7 @@ checkMaterialFields
   Arcadia_Tests_assertTrue(thread, material->ambientColorSource == ambientValues[ambient]);
   Arcadia_Tests_assertTrue(thread, material->blendSourceFunction == blendValues[source]);
   Arcadia_Tests_assertTrue(thread, material->blendDestinationFunction == blendValues[destination]);
+  Arcadia_Tests_assertTrue(thread, material->depthTestEnabled && material->depthWriteEnabled && material->depthCompareFunction == Arcadia_ADL_DepthCompareFunction_LessThan);
 }
 
 static void
@@ -171,6 +173,57 @@ testMaterialEnumConsumers
   Arcadia_ADL_Definitions* definitions = Arcadia_ADL_Definitions_create(thread);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)definitions);
   checkMaterialFields(thread, readMaterialEnums(thread, context, definitions, "Blinn-Phong", "Mesh", NULL, NULL), 0, 0, 0);
+  // Exercise every comparison and both independently configurable Boolean flags.
+  static const char* const comparisonNames[] = { "Always", "Never", "Equal", "NotEqual", "LessThan", "LessThanOrEqualTo", "GreaterThan", "GreaterThanOrEqualTo" };
+  static const Arcadia_ADL_DepthCompareFunction comparisonValues[] = {
+    Arcadia_ADL_DepthCompareFunction_Always,
+    Arcadia_ADL_DepthCompareFunction_Never,
+    Arcadia_ADL_DepthCompareFunction_Equal,
+    Arcadia_ADL_DepthCompareFunction_NotEqual,
+    Arcadia_ADL_DepthCompareFunction_LessThan,
+    Arcadia_ADL_DepthCompareFunction_LessThanOrEqualTo,
+    Arcadia_ADL_DepthCompareFunction_GreaterThan,
+    Arcadia_ADL_DepthCompareFunction_GreaterThanOrEqualTo,
+  };
+  for (Arcadia_SizeValue c = 0; c < sizeof(comparisonValues) / sizeof(comparisonValues[0]); ++c) {
+    for (unsigned flags = 0; flags < 4; ++flags) {
+      Arcadia_ADL_Definitions* configured = Arcadia_ADL_Definitions_create(thread);
+      Arcadia_ValueStack_pushObjectReferenceValue(thread, (Arcadia_Object*)configured);
+      char input[512];
+      int length = snprintf(input, sizeof(input), "{type: \"Material\", name: \"Test.Depth\", materialType: \"Blinn-Phong\", ambientColorSource: \"Mesh\", ambientColorTexture: \"Unresolved.Texture\", depthTestEnabled: %s, depthWriteEnabled: %s, depthCompareFunction: \"%s\"}", (flags & 1u) ? "true" : "false", (flags & 2u) ? "true" : "false", comparisonNames[c]);
+      Arcadia_Tests_assertTrue(thread, length > 0 && (size_t)length < sizeof(input));
+      Arcadia_ADL_Context_readFromString(thread, context, configured, Arcadia_String_createFromCxxString(thread, input), Arcadia_BooleanValue_False);
+      Arcadia_ADL_MaterialDefinition* material = (Arcadia_ADL_MaterialDefinition*)Arcadia_ADL_Definitions_getDefinitionOrNull(thread, configured, Arcadia_String_createFromCxxString(thread, "Test.Depth"));
+      Arcadia_Tests_assertTrue(thread, material && material->depthTestEnabled == ((flags & 1u) != 0) && material->depthWriteEnabled == ((flags & 2u) != 0) && material->depthCompareFunction == comparisonValues[c]);
+      Arcadia_ValueStack_popValues(thread, 1);
+    }
+  }
+  static const char* const invalidDepth[] = {
+    "depthTestEnabled: \"true\"",
+    "depthWriteEnabled: 1",
+    "depthCompareFunction: \"Invalid\"",
+    "depthCompareFunction: false",
+  };
+  for (Arcadia_SizeValue i = 0; i < sizeof(invalidDepth) / sizeof(invalidDepth[0]); ++i) {
+    Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
+    Arcadia_JumpTarget jump;
+    Arcadia_Thread_pushJumpTarget(thread, &jump);
+    if (Arcadia_JumpTarget_save(&jump)) {
+      char input[512];
+      int length = snprintf(input, sizeof(input), "{type: \"Material\", name: \"Test.InvalidDepth\", materialType: \"Blinn-Phong\", ambientColorSource: \"Mesh\", ambientColorTexture: \"Unresolved.Texture\", %s}", invalidDepth[i]);
+      Arcadia_Tests_assertTrue(thread, length > 0 && (size_t)length < sizeof(input));
+      Arcadia_ADL_Context_readFromString(thread, context, definitions, Arcadia_String_createFromCxxString(thread, input), Arcadia_BooleanValue_False);
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Tests_assertTrue(thread, false);
+    } else {
+      Arcadia_Thread_popJumpTarget(thread);
+      Arcadia_Status status = Arcadia_Thread_getStatus(thread);
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_Success);
+      Arcadia_Tests_assertTrue(thread, status == Arcadia_Status_SemanticalError);
+    }
+    Arcadia_Tests_assertTrue(thread, Arcadia_ValueStack_getSize(thread) >= depth);
+    Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - depth);
+  }
   const Arcadia_SizeValue invalidCounts[] = { 0, 1, 6, 8, 255 };
   for (Arcadia_SizeValue i = 0; i < sizeof(invalidCounts) / sizeof(invalidCounts[0]); ++i) {
     Arcadia_SizeValue depth = Arcadia_ValueStack_getSize(thread);
@@ -470,6 +523,9 @@ Arcadia_ADL_Tests_Visuals_MaterialDefinitionTest4
       "  ambientColorTexture : \"MyGame.Textures.MyTexture\",\n"
       "  blendSourceFunction : \"SourceAlpha\",\n"
       "  blendDestinationFunction : \"OneMinusSourceAlpha\",\n"
+      "  depthTestEnabled : false,\n"
+      "  depthWriteEnabled : true,\n"
+      "  depthCompareFunction : \"GreaterThanOrEqualTo\",\n"
       "}\n"
       ;
     Arcadia_ADL_Context_readFromString(thread, context, definitions, Arcadia_String_createFromCxxString(thread, DDL), Arcadia_BooleanValue_False);
@@ -481,6 +537,7 @@ Arcadia_ADL_Tests_Visuals_MaterialDefinitionTest4
     Arcadia_Thread_jump(thread);
   }
   Arcadia_ADL_MaterialDefinition* materialDefinition = (Arcadia_ADL_MaterialDefinition*)definition;
+  Arcadia_Tests_assertTrue(thread, !materialDefinition->depthTestEnabled && materialDefinition->depthWriteEnabled && materialDefinition->depthCompareFunction == Arcadia_ADL_DepthCompareFunction_GreaterThanOrEqualTo);
   if (Arcadia_ADL_BlendFunction_SourceAlpha != materialDefinition->blendSourceFunction) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_TestFailed);
     Arcadia_Thread_jump(thread);

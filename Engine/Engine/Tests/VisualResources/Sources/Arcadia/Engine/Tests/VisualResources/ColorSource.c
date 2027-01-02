@@ -33,6 +33,9 @@ CreateMaterialFunction
     Arcadia_BooleanValue blendEnabled,
     Arcadia_Engine_Visuals_BlendFunction source,
     Arcadia_Engine_Visuals_BlendFunction destination,
+    Arcadia_BooleanValue depthTestEnabled,
+    Arcadia_BooleanValue depthWriteEnabled,
+    Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction,
     Arcadia_Engine_Visuals_ColorSource colorSource,
     Arcadia_Engine_Visuals_TextureResource* texture,
     Arcadia_Engine_Visuals_ProgramResource* program

@@ -15,6 +15,21 @@ asset, is <code>"Material"</code>. The material holds a reference to the texture
 its ambient-color source, resolved when the definition is linked; the referenced
 definition must be a <code>Texture</code> definition.
 </p>
+<p>The following optional material entries control depth operations:</p>
+<ul>
+<li><code>depthTestEnabled</code>: Boolean, defaults to <code>true</code>.</li>
+<li><code>depthWriteEnabled</code>: Boolean, defaults to <code>true</code>.</li>
+<li><code>depthCompareFunction</code>: string, defaults to <code>"LessThan"</code>.
+Allowed values are Always, Never, Equal, NotEqual, LessThan, LessThanOrEqualTo,
+GreaterThan, and GreaterThanOrEqualTo.</li>
+</ul>
+<p>If the render pass disables depth testing, both material depth operations are
+disabled. Otherwise the material independently controls testing and writing:
+disabling testing while enabling writing writes depth unconditionally.
+Depth-buffer clearing is independent of the material's write mask.</p>
+<p>The native material factory initializes the same defaults. Native callers
+may configure the three corresponding fields before creating the rendering
+resource.</p>
 </my-remarks>
 
 <section class="cxx methods">

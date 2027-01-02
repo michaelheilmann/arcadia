@@ -24,6 +24,7 @@
 #include "Arcadia/Ring1/Include.h"
 #include "Arcadia/Engine/Visuals/BlendFunction.h"
 #include "Arcadia/Engine/Visuals/ColorSource.h"
+#include "Arcadia/Engine/Visuals/DepthCompareFunction.h"
 #include "Arcadia/Engine/Visuals/Resource.h"
 
 typedef struct Arcadia_Engine_Visuals_MaterialResource Arcadia_Engine_Visuals_MaterialResource;
@@ -40,6 +41,9 @@ struct Arcadia_Engine_Visuals_MaterialResource {
   Arcadia_BooleanValue blendEnabled;
   Arcadia_Engine_Visuals_BlendFunction blendSourceFunction;
   Arcadia_Engine_Visuals_BlendFunction blendDestinationFunction;
+  Arcadia_BooleanValue depthTestEnabled;
+  Arcadia_BooleanValue depthWriteEnabled;
+  Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction;
   Arcadia_Engine_Visuals_ColorSource ambientColorSource;
 };
 

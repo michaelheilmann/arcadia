@@ -48,6 +48,9 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource_create
     Arcadia_BooleanValue blendEnabled,
     Arcadia_Engine_Visuals_BlendFunction blendSourceFunction,
     Arcadia_Engine_Visuals_BlendFunction blendDestinationFunction,
+    Arcadia_BooleanValue depthTestEnabled,
+    Arcadia_BooleanValue depthWriteEnabled,
+    Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction,
     Arcadia_Engine_Visuals_ColorSource ambientColorSource,
     Arcadia_Engine_Visuals_Implementation_OpenGL4_TextureResource* ambientColorTexture,
     Arcadia_Engine_Visuals_Implementation_OpenGL4_ProgramResource* program
