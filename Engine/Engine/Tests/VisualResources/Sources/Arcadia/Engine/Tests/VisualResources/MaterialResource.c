@@ -42,14 +42,14 @@ constructImpl
   )
 {
   Arcadia_EnterConstructor(ScalarMaterialProbe);
-  if (_numberOfArguments != 8) {
+  if (_numberOfArguments != 10) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
-  Arcadia_Value arguments[8];
-  for (Arcadia_SizeValue i = 0; i < 8; ++i) arguments[i] = Arcadia_ValueStack_getValue(thread, 8 - i);
-  for (Arcadia_SizeValue i = 0; i < 8; ++i) Arcadia_ValueStack_pushValue(thread, &arguments[i]);
-  Arcadia_ValueStack_pushNatural8Value(thread, 8);
+  Arcadia_Value arguments[10];
+  for (Arcadia_SizeValue i = 0; i < 10; ++i) arguments[i] = Arcadia_ValueStack_getValue(thread, 10 - i);
+  for (Arcadia_SizeValue i = 0; i < 10; ++i) Arcadia_ValueStack_pushValue(thread, &arguments[i]);
+  Arcadia_ValueStack_pushNatural8Value(thread, 10);
   Arcadia_superTypeConstructor(thread, _type, self);
   for (Arcadia_SizeValue i = 0; i < 4; ++i) self->calls[i] = 0;
   self->label = Arcadia_String_createFromCxxString(thread, "scalar material payload");
@@ -223,12 +223,16 @@ test
   Arcadia_TypeDescriptorValue blendType = _Arcadia_Engine_Visuals_BlendFunction_getType(thread);
   Arcadia_TypeDescriptorValue colorType = _Arcadia_Engine_Visuals_ColorSource_getType(thread);
   Arcadia_TypeDescriptorValue depthType = _Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread);
+  Arcadia_TypeDescriptorValue cullType = _Arcadia_Engine_Visuals_CullMode_getType(thread);
+  Arcadia_TypeDescriptorValue windingType = _Arcadia_Engine_Visuals_WindingMode_getType(thread);
   Arcadia_Value arguments[] = {
     Arcadia_Value_makeObjectReferenceValue(context), Arcadia_Value_makeBooleanValue(false),
     Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(blendType, Arcadia_Engine_Visuals_BlendFunction_SourceAlpha)),
     Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(blendType, Arcadia_Engine_Visuals_BlendFunction_OneMinusSourceAlpha)),
     Arcadia_Value_makeBooleanValue(true), Arcadia_Value_makeBooleanValue(false),
     Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(depthType, Arcadia_Engine_Visuals_DepthCompareFunction_LessThan)),
+    Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(cullType, Arcadia_Engine_Visuals_CullMode_None)),
+    Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(windingType, Arcadia_Engine_Visuals_WindingMode_CounterClockwise)),
     Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(colorType, Arcadia_Engine_Visuals_ColorSource_Mesh)),
     Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void)
   };
@@ -236,8 +240,8 @@ test
   for (unsigned blend = 0; blend < 2; ++blend) {
     arguments[1] = Arcadia_Value_makeBooleanValue(blend);
     for (Arcadia_SizeValue i = 0; i < sizeof(sources) / sizeof(sources[0]); ++i) {
-      arguments[7] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(colorType, sources[i]));
-      Arcadia_Engine_Visuals_MaterialResource* self = (void*)create(thread, materialType, arguments, 8);
+      arguments[9] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(colorType, sources[i]));
+      Arcadia_Engine_Visuals_MaterialResource* self = (void*)create(thread, materialType, arguments, 10);
       Arcadia_ValueStack_pushObjectReferenceValue(thread, self);
       Arcadia_Tests_assertTrue(thread, !Arcadia_Process_runARMS(Arcadia_Thread_getProcess(thread), false));
       Arcadia_Tests_assertTrue(thread, ((Arcadia_Engine_Visuals_Resource*)self)->context == context && ((Arcadia_Engine_Visuals_Resource*)self)->referenceCount == 0 && self->blendEnabled == blend);
@@ -251,41 +255,50 @@ test
       arguments[4] = Arcadia_Value_makeBooleanValue((flags & 1u) != 0);
       arguments[5] = Arcadia_Value_makeBooleanValue((flags & 2u) != 0);
       arguments[6] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(depthType, comparison));
-      Arcadia_Engine_Visuals_MaterialResource* self = (void*)create(thread, materialType, arguments, 8);
+      Arcadia_Engine_Visuals_MaterialResource* self = (void*)create(thread, materialType, arguments, 10);
       Arcadia_Tests_assertTrue(thread, self->depthTestEnabled == ((flags & 1u) != 0) && self->depthWriteEnabled == ((flags & 2u) != 0) && self->depthCompareFunction == comparison);
     }
   }
   // All combinations of exact enum values and legacy Integer32 callback input.
+  for (unsigned cull = 0; cull < 4; ++cull) {
+    for (unsigned winding = 0; winding < 2; ++winding) {
+      arguments[7] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(cullType, cull));
+      arguments[8] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(windingType, winding));
+      Arcadia_Engine_Visuals_MaterialResource* self = (void*)create(thread, materialType, arguments, 10);
+      Arcadia_Tests_assertTrue(thread, self->cullMode == cull && self->windingMode == winding);
+    }
+  }
+
   for (unsigned mask = 0; mask < 8; ++mask) {
     const Arcadia_Integer32Value values[] = { Arcadia_Engine_Visuals_BlendFunction_SourceAlpha, Arcadia_Engine_Visuals_BlendFunction_OneMinusSourceAlpha, Arcadia_Engine_Visuals_ColorSource_Texture };
-    for (unsigned i = 0; i < 3; ++i) arguments[i < 2 ? i + 2 : 7] = mask & (1u << i) ? Arcadia_Value_makeInteger32Value(values[i]) : Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(i < 2 ? blendType : colorType, values[i]));
-    Arcadia_Engine_Visuals_MaterialResource* self = (void*)create(thread, materialType, arguments, 8);
+    for (unsigned i = 0; i < 3; ++i) arguments[i < 2 ? i + 2 : 9] = mask & (1u << i) ? Arcadia_Value_makeInteger32Value(values[i]) : Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(i < 2 ? blendType : colorType, values[i]));
+    Arcadia_Engine_Visuals_MaterialResource* self = (void*)create(thread, materialType, arguments, 10);
     Arcadia_ValueStack_pushObjectReferenceValue(thread, self);
     Arcadia_Tests_assertTrue(thread, self->blendSourceFunction == values[0] && self->blendDestinationFunction == values[1] && self->ambientColorSource == values[2]);
     Arcadia_ValueStack_popValues(thread, 1);
   }
   arguments[2] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(blendType, Arcadia_Engine_Visuals_BlendFunction_SourceAlpha));
   arguments[3] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(blendType, Arcadia_Engine_Visuals_BlendFunction_OneMinusSourceAlpha));
-  arguments[7] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(colorType, Arcadia_Engine_Visuals_ColorSource_Texture));
+  arguments[9] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(colorType, Arcadia_Engine_Visuals_ColorSource_Texture));
   expectFailure(thread, arguments, 0, Arcadia_Status_NumberOfArgumentsInvalid);
-  expectFailure(thread, arguments, 7, Arcadia_Status_NumberOfArgumentsInvalid);
   expectFailure(thread, arguments, 9, Arcadia_Status_NumberOfArgumentsInvalid);
-  for (unsigned i = 0; i < 8; ++i) {
+  expectFailure(thread, arguments, 11, Arcadia_Status_NumberOfArgumentsInvalid);
+  for (unsigned i = 0; i < 10; ++i) {
     Arcadia_Value saved = arguments[i];
     arguments[i] = Arcadia_Value_makeVoidValue(Arcadia_VoidValue_Void);
-    expectFailure(thread, arguments, 8, Arcadia_Status_ArgumentTypeInvalid);
+    expectFailure(thread, arguments, 10, Arcadia_Status_ArgumentTypeInvalid);
     arguments[i] = Arcadia_Value_makeNatural32Value(1);
-    expectFailure(thread, arguments, 8, Arcadia_Status_ArgumentTypeInvalid);
+    expectFailure(thread, arguments, 10, Arcadia_Status_ArgumentTypeInvalid);
     arguments[i] = saved;
   }
-  for (unsigned j = 0; j < 4; ++j) {
-    unsigned i = (unsigned[]){2, 3, 6, 7}[j];
+  for (unsigned j = 0; j < 6; ++j) {
+    unsigned i = (unsigned[]){2, 3, 6, 7, 8, 9}[j];
     Arcadia_Value saved = arguments[i];
     arguments[i] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(i < 4 ? colorType : blendType, 1));
-    expectFailure(thread, arguments, 8, Arcadia_Status_ArgumentTypeInvalid);
+    expectFailure(thread, arguments, 10, Arcadia_Status_ArgumentTypeInvalid);
     arguments[i] = saved;
   }
-  ScalarMaterialProbe* probe = (void*)create(thread, _ScalarMaterialProbe_getType(thread), arguments, 8);
+  ScalarMaterialProbe* probe = (void*)create(thread, _ScalarMaterialProbe_getType(thread), arguments, 10);
   Arcadia_ValueStack_pushObjectReferenceValue(thread, probe);
   for (unsigned operation = 0; operation < 4; ++operation) {
     call(thread, probe, operation);

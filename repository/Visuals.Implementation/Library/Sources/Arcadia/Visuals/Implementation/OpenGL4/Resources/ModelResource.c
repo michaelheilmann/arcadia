@@ -271,6 +271,32 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_ModelResource_renderImpl
   // A disabled pass suppresses both depth operations. A disabled material
   // test with writes enabled requires GL_ALWAYS rather than GL_DEPTH_TEST off.
   Arcadia_Engine_Visuals_MaterialResource* state = (Arcadia_Engine_Visuals_MaterialResource*)material;
+  // Winding is defined in window coordinates, including mirrored transforms.
+  GLenum winding;
+  switch (state->windingMode) {
+    case Arcadia_Engine_Visuals_WindingMode_Clockwise: winding = GL_CW; break;
+    case Arcadia_Engine_Visuals_WindingMode_CounterClockwise: winding = GL_CCW; break;
+    default:
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+      Arcadia_Thread_jump(thread);
+  }
+  GLenum cull;
+  switch (state->cullMode) {
+    case Arcadia_Engine_Visuals_CullMode_None: cull = GL_BACK; break;
+    case Arcadia_Engine_Visuals_CullMode_Front: cull = GL_FRONT; break;
+    case Arcadia_Engine_Visuals_CullMode_Back: cull = GL_BACK; break;
+    case Arcadia_Engine_Visuals_CullMode_FrontAndBack: cull = GL_FRONT_AND_BACK; break;
+    default:
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+      Arcadia_Thread_jump(thread);
+  }
+  gl->glFrontFace(winding);
+  gl->glCullFace(cull);
+  if (state->cullMode == Arcadia_Engine_Visuals_CullMode_None) {
+    gl->glDisable(GL_CULL_FACE);
+  } else {
+    gl->glEnable(GL_CULL_FACE);
+  }
   Arcadia_BooleanValue test = enterPassResource->depthTestEnabled && state->depthTestEnabled;
   Arcadia_BooleanValue write = enterPassResource->depthTestEnabled && state->depthWriteEnabled;
   GLenum comparison = toGLDepthCompareFunction(thread, state->depthCompareFunction);

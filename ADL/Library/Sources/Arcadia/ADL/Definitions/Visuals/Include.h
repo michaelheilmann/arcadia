@@ -25,6 +25,8 @@
 #include "Arcadia/ADL/Definitions/Visuals/CheckerboardFillOperationDefinition.h"
 #include "Arcadia/ADL/Definitions/Visuals/BlendFunction.h"
 #include "Arcadia/ADL/Definitions/Visuals/DepthCompareFunction.h"
+#include "Arcadia/ADL/Definitions/Visuals/CullMode.h"
+#include "Arcadia/ADL/Definitions/Visuals/WindingMode.h"
 #include "Arcadia/ADL/Definitions/Visuals/BoxMeshGenerator.h"
 #include "Arcadia/ADL/Definitions/Visuals/ColorDefinition.h"
 #include "Arcadia/ADL/Definitions/Visuals/TextureAddressMode.h"
