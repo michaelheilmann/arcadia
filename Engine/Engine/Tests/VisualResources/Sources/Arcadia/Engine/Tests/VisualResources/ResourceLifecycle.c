@@ -305,8 +305,10 @@ createFixture
     Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), Arcadia_Engine_Visuals_BlendFunction_Zero)),
     Arcadia_Value_makeBooleanValue(true), Arcadia_Value_makeBooleanValue(true),
     Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread), Arcadia_Engine_Visuals_DepthCompareFunction_LessThan)),
+    Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_CullMode_getType(thread), Arcadia_Engine_Visuals_CullMode_None)),
+    Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_WindingMode_getType(thread), Arcadia_Engine_Visuals_WindingMode_CounterClockwise)),
     Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), Arcadia_Engine_Visuals_ColorSource_Mesh)) };
-  context->resources[3] = (void*)create(thread, _Arcadia_Engine_Visuals_MaterialResource_getType(thread), materialArguments, 8);
+  context->resources[3] = (void*)create(thread, _Arcadia_Engine_Visuals_MaterialResource_getType(thread), materialArguments, 10);
   return context;
 }
 
