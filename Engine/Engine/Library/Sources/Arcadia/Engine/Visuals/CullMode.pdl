@@ -25,6 +25,6 @@ enumeration Arcadia.Engine.Visuals.CullMode {
 
   FrontAndBack = 3
 
-  BackAndFront = 4
+  BackAndFront = 3
 
 }
