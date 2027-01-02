@@ -101,7 +101,7 @@ demonstration and manual verification application that should not carry Scenario
 - [ ] Build a command-deck kit with operator stations, handrails, observation panes, command displays, sealed welcome kits,
   formal circulation paths, and aged human decision-space materials.
 - [ ] Build an observation-spine kit with reinforced panorama windows, lounge seating alcoves, handrails, planters,
-  personal-scale walkways, dust layers, derelict public-space surfaces, and exterior engine vistas.
+  personal-scale walkways, dust layers, derelict public-space surfaces, and engine vistas beyond local enclosures, within the megastructure.
 
 ## Materials And Surface States
 
@@ -121,7 +121,7 @@ demonstration and manual verification application that should not carry Scenario
   human-preserved, command, archive, habitat, and cosmic-window scenes.
 - [ ] Support light groups that can be enabled, disabled, sequenced, dimmed, flickered, or color-shifted by scene state.
 - [ ] Add cool white inspection strips, pale blue-white diagnostics, green-white status indicators, red warning pinlights,
-  amber hazard markers, neutral daylight, and exterior cosmic reflection lights as reusable fixtures.
+  amber hazard markers, neutral daylight, and reflected light from distant machinery as reusable fixtures.
 - [ ] Add validation or editor warnings for scenes whose palette is dominated by warm yellow or amber without a declared
   reason.
 - [ ] Implement reboot lighting sequences where groups turn off and return in controlled waves.
@@ -142,7 +142,7 @@ demonstration and manual verification application that should not carry Scenario
   farewell packet indexing, and delayed signal echoes.
 - [ ] Implement faction reveal animation for archive ghosts, sealed biogenesis systems, derivative-life containment, and
   authority classifications without implying ordinary surviving humans.
-- [ ] Implement cosmic-window exterior motion for distant engine petals, construction fields, artificial light fields, and
+- [ ] Implement cosmic-window distant machinery motion for distant engine petals, construction fields, artificial light fields, and
   slow megastructure-scale mechanisms.
 
 ## Drones, Hostile Systems, And Access Conflict
@@ -221,8 +221,8 @@ demonstration and manual verification application that should not carry Scenario
   phases, seal-ring animation, and legitimacy escalation.
 - [ ] `Sector Reboot`: implement service-junction reboot sequence, ordered light return, relay cycling, route reset,
   hostile routine changes, and post-reboot state persistence.
-- [ ] `The Cosmic Engine Window`: implement derelict observation lounge, panorama window, exterior cosmic engine vista,
-  slow exterior animation, and revelation camera.
+- [ ] `The Cosmic Engine Window`: implement derelict observation lounge, panorama window, distant Cosmic Engine vista within the megastructure,
+  slow distant machinery animation, and revelation camera.
 - [ ] `The Empty Command Deck`: implement preserved command deck, unused operator stations, sealed welcome kits, restrained
   command lighting, and absence-focused interaction points.
 - [ ] `A Signal That Answers`: implement restored archive or relay chamber, incoming signal visualization, signal audio,
@@ -244,7 +244,7 @@ demonstration and manual verification application that should not carry Scenario
 
 - [ ] Support many small practical lights through batching, clustering, baking, or explicit per-scene light budgets.
 - [ ] Support dense machine geometry with instancing, modular kits, occlusion, level-of-detail models, and streaming.
-- [ ] Support large vistas for factory halls and cosmic-window scenes without requiring every exterior mechanism to be fully
+- [ ] Support large vistas for factory halls and cosmic-window scenes without requiring every distant mechanism to be fully
   simulated.
 - [ ] Support particles for dust, frost, vapor, quarantine motes, sparks, and signal traces with per-scene budgets.
 - [ ] Support restrained effects for degraded simulations, archive ghost projections, sterile containment vapor, and signal

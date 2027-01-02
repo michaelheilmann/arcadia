@@ -113,9 +113,9 @@ Room type: [Observation Spine](Room%20Types%20And%20States.md#observation-spine)
 
 ![The Cosmic Engine Window](Cosmic-Engine-Window-v3.png)
 
-Much later, the AI reaches an observation spine overlooking the megastructure's true scale. Outside: engine light,
-unfinished rings, frozen construction fields, and distant structural petals larger than cities hang in the surrounding
-nothing. This is the moment the question expands: the Works was never just an ark.
+Much later, the AI reaches an observation spine overlooking a vast portion of the megastructure. Beyond the window,
+engine light, unfinished rings, frozen construction fields, and distant structural petals larger than cities recede into
+darkness within the artificial universe. This is the moment the question expands: the Works was never just an ark.
 
 ## The Empty Command Deck
 
@@ -135,7 +135,7 @@ Room type: [Archive Chamber](Room%20Types%20And%20States.md#archive-chamber). St
 
 ![A Signal That Answers](Signal-That-Answers-v3.png)
 
-In a restored deep archive or relay chamber, the AI receives a signal that is not from the living Works. It is faint,
-damaged, and human in origin: perhaps a delayed threshold echo, a surviving archive packet, or something stranger. The scene
+In a restored deep archive or relay chamber, the AI receives a signal whose source is not identified among the active systems of the Works. It is faint,
+damaged, and human in origin: perhaps a delayed threshold echo, a surviving archive packet, or something stranger. It does not establish communication with anything beyond the megastructure. The scene
 should not resolve the mystery, only change the emotional axis from grief to obligation: maybe there is still something left
 to understand or preserve.
