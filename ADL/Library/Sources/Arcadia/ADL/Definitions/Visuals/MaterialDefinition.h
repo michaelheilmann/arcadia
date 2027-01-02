@@ -23,6 +23,7 @@
 #include "Arcadia/ADL/Definition.h"
 #include "Arcadia/ADL/Definitions/Visuals/AmbientColorSource.h"
 #include "Arcadia/ADL/Definitions/Visuals/BlendFunction.h"
+#include "Arcadia/ADL/Definitions/Visuals/DepthCompareFunction.h"
 #include "Arcadia/ADL/Definitions/Visuals/MaterialType.h"
 #include "Arcadia/ADL/Reference.h"
 
@@ -88,6 +89,9 @@ struct Arcadia_ADL_MaterialDefinition {
   Arcadia_ADL_Reference* ambientColorTexture;
   Arcadia_ADL_BlendFunction blendSourceFunction;
   Arcadia_ADL_BlendFunction blendDestinationFunction;
+  Arcadia_BooleanValue depthTestEnabled;
+  Arcadia_BooleanValue depthWriteEnabled;
+  Arcadia_ADL_DepthCompareFunction depthCompareFunction;
 };
 
 Arcadia_ADL_MaterialDefinition*

@@ -241,6 +241,7 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_EnterPassResource_renderImpl
   }
 
   if (((Arcadia_Engine_Visuals_EnterPassResource*)self)->clearDepthBuffer) {
+    gl->glDepthMask(GL_TRUE);
     gl->glClearDepth(((Arcadia_Engine_Visuals_EnterPassResource*)self)->clearDepth);
     gl->glClear(GL_DEPTH_BUFFER_BIT);
   }

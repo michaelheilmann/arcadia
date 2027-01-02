@@ -107,15 +107,15 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource_constructImpl
   )
 {
   Arcadia_EnterConstructor(Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource);
-  if (7 != _numberOfArguments) {
+  if (10 != _numberOfArguments) {
     Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid);
     Arcadia_Thread_jump(thread);
   }
   {
-    Arcadia_Value arguments[5];
-    for (Arcadia_SizeValue i = 0; i < 5; ++i) arguments[i] = Arcadia_ValueStack_getValue(thread, 7 - i);
-    for (Arcadia_SizeValue i = 0; i < 5; ++i) Arcadia_ValueStack_pushValue(thread, &arguments[i]);
-    Arcadia_ValueStack_pushNatural8Value(thread, 5);
+    Arcadia_Value arguments[8];
+    for (Arcadia_SizeValue i = 0; i < 8; ++i) arguments[i] = Arcadia_ValueStack_getValue(thread, 10 - i);
+    for (Arcadia_SizeValue i = 0; i < 8; ++i) Arcadia_ValueStack_pushValue(thread, &arguments[i]);
+    Arcadia_ValueStack_pushNatural8Value(thread, 8);
     Arcadia_superTypeConstructor(thread, _type, self);
   }
 
@@ -240,6 +240,9 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource_create
     Arcadia_BooleanValue blendEnabled,
     Arcadia_Engine_Visuals_BlendFunction blendSourceFunction,
     Arcadia_Engine_Visuals_BlendFunction blendDestinationFunction,
+    Arcadia_BooleanValue depthTestEnabled,
+    Arcadia_BooleanValue depthWriteEnabled,
+    Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction,
     Arcadia_Engine_Visuals_ColorSource ambientColorSource,
     Arcadia_Engine_Visuals_Implementation_OpenGL4_TextureResource* ambientColorTexture,
     Arcadia_Engine_Visuals_Implementation_OpenGL4_ProgramResource* program
@@ -250,9 +253,12 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource_create
   Arcadia_ValueStack_pushBooleanValue(thread, blendEnabled);
   Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), blendSourceFunction));
   Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), blendDestinationFunction));
+  Arcadia_ValueStack_pushBooleanValue(thread, depthTestEnabled);
+  Arcadia_ValueStack_pushBooleanValue(thread, depthWriteEnabled);
+  Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread), depthCompareFunction));
   Arcadia_ValueStack_pushInteger32Value(thread, ambientColorSource);
   if (ambientColorTexture) Arcadia_ValueStack_pushObjectReferenceValue(thread, ambientColorTexture); else Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
   if (program) Arcadia_ValueStack_pushObjectReferenceValue(thread, program); else Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
-  Arcadia_ValueStack_pushNatural8Value(thread, 7);
+  Arcadia_ValueStack_pushNatural8Value(thread, 10);
   _Arcadia_EndCreate(Arcadia_Engine_Visuals_Implementation_OpenGL4_MaterialResource);
 }

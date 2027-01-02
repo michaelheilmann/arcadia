@@ -178,6 +178,28 @@ toGLBlendFactor
   }
 }
 
+static GLenum
+toGLDepthCompareFunction
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Engine_Visuals_DepthCompareFunction function
+  )
+{
+  switch (function) {
+    case Arcadia_Engine_Visuals_DepthCompareFunction_Always: return GL_ALWAYS;
+    case Arcadia_Engine_Visuals_DepthCompareFunction_Never: return GL_NEVER;
+    case Arcadia_Engine_Visuals_DepthCompareFunction_Equal: return GL_EQUAL;
+    case Arcadia_Engine_Visuals_DepthCompareFunction_NotEqual: return GL_NOTEQUAL;
+    case Arcadia_Engine_Visuals_DepthCompareFunction_LessThan: return GL_LESS;
+    case Arcadia_Engine_Visuals_DepthCompareFunction_LessThanOrEqualTo: return GL_LEQUAL;
+    case Arcadia_Engine_Visuals_DepthCompareFunction_GreaterThan: return GL_GREATER;
+    case Arcadia_Engine_Visuals_DepthCompareFunction_GreaterThanOrEqualTo: return GL_GEQUAL;
+    default:
+      Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentValueInvalid);
+      Arcadia_Thread_jump(thread);
+  }
+}
+
 static void
 Arcadia_Engine_Visuals_Implementation_OpenGL4_ModelResource_renderImpl
   (
@@ -246,7 +268,19 @@ Arcadia_Engine_Visuals_Implementation_OpenGL4_ModelResource_renderImpl
   if (gl->glGetError()) {
     return;
   }
-  //
+  // A disabled pass suppresses both depth operations. A disabled material
+  // test with writes enabled requires GL_ALWAYS rather than GL_DEPTH_TEST off.
+  Arcadia_Engine_Visuals_MaterialResource* state = (Arcadia_Engine_Visuals_MaterialResource*)material;
+  Arcadia_BooleanValue test = enterPassResource->depthTestEnabled && state->depthTestEnabled;
+  Arcadia_BooleanValue write = enterPassResource->depthTestEnabled && state->depthWriteEnabled;
+  GLenum comparison = toGLDepthCompareFunction(thread, state->depthCompareFunction);
+  gl->glDepthMask(write ? GL_TRUE : GL_FALSE);
+  gl->glDepthFunc(test ? comparison : GL_ALWAYS);
+  if (test || write) {
+    gl->glEnable(GL_DEPTH_TEST);
+  } else {
+    gl->glDisable(GL_DEPTH_TEST);
+  }
   if (Arcadia_BooleanValue_True == ((Arcadia_Engine_Visuals_MaterialResource*)material)->blendEnabled) {
     gl->glEnable(GL_BLEND);
     gl->glBlendFunc(toGLBlendFactor(((Arcadia_Engine_Visuals_MaterialResource*)material)->blendSourceFunction), toGLBlendFactor(((Arcadia_Engine_Visuals_MaterialResource*)material)->blendDestinationFunction));

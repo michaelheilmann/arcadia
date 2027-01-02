@@ -27,6 +27,8 @@ struct VisualsContextProbe {
   Arcadia_SizeValue calls[12];
   Arcadia_BooleanValue fail;
   Arcadia_BooleanValue blend;
+  Arcadia_BooleanValue depthTest, depthWrite;
+  Arcadia_Engine_Visuals_DepthCompareFunction depthCompare;
   Arcadia_Engine_Visuals_BlendFunction source, destination;
   Arcadia_Engine_Visuals_ColorSource ambient;
   // Borrowed captures: these deliberately do not root incoming arguments.
@@ -211,6 +213,9 @@ createMaterial
     Arcadia_BooleanValue blend,
     Arcadia_Engine_Visuals_BlendFunction source,
     Arcadia_Engine_Visuals_BlendFunction destination,
+    Arcadia_BooleanValue depthTestEnabled,
+    Arcadia_BooleanValue depthWriteEnabled,
+    Arcadia_Engine_Visuals_DepthCompareFunction depthCompareFunction,
     Arcadia_Engine_Visuals_ColorSource ambient,
     Arcadia_Engine_Visuals_TextureResource* texture,
     Arcadia_Engine_Visuals_ProgramResource* program
@@ -221,6 +226,7 @@ createMaterial
   if (texture) Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, (void*)texture, _Arcadia_Engine_Visuals_TextureResource_getType(thread)));
   if (program) Arcadia_Tests_assertTrue(thread, Arcadia_Object_isInstanceOf(thread, (void*)program, _Arcadia_Engine_Visuals_ProgramResource_getType(thread)));
   self->blend = blend; self->source = source; self->destination = destination; self->ambient = ambient;
+  self->depthTest = depthTestEnabled; self->depthWrite = depthWriteEnabled; self->depthCompare = depthCompareFunction;
   self->texture = texture; self->program = program;
   return (void*)value;
 }
@@ -430,7 +436,7 @@ call
     case 3: return (void*)Arcadia_Engine_Visuals_BackendContext_createConstantBufferResource(thread, self);
     case 4: return (void*)Arcadia_Engine_Visuals_BackendContext_createFrameBufferResource(thread, self);
     case 5: return (void*)Arcadia_Engine_Visuals_BackendContext_createEnterPassResource(thread, self);
-    case 6: return (void*)Arcadia_Engine_Visuals_BackendContext_createMaterialResource(thread, self, false, 2, 3, Arcadia_Engine_Visuals_ColorSource_Vertex, NULL, NULL);
+    case 6: return (void*)Arcadia_Engine_Visuals_BackendContext_createMaterialResource(thread, self, false, 2, 3, true, false, Arcadia_Engine_Visuals_DepthCompareFunction_LessThan, Arcadia_Engine_Visuals_ColorSource_Vertex, NULL, NULL);
     case 7: return (void*)Arcadia_Engine_Visuals_BackendContext_createModelResource(thread, self, NULL, NULL, NULL);
     case 8: return (void*)Arcadia_Engine_Visuals_BackendContext_createProgramResource(thread, self, NULL);
     case 9: return (void*)Arcadia_Engine_Visuals_BackendContext_createTextureResource(thread, self);
@@ -503,8 +509,11 @@ test
       Arcadia_ValueStack_pushBooleanValue(thread, false);
       Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), Arcadia_Engine_Visuals_BlendFunction_One));
       Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), Arcadia_Engine_Visuals_BlendFunction_Zero));
+      Arcadia_ValueStack_pushBooleanValue(thread, true);
+      Arcadia_ValueStack_pushBooleanValue(thread, true);
+      Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread), Arcadia_Engine_Visuals_DepthCompareFunction_LessThan));
       Arcadia_ValueStack_pushEnumerationValue(thread, Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), Arcadia_Engine_Visuals_ColorSource_Mesh));
-      Arcadia_ValueStack_pushNatural8Value(thread, 5);
+      Arcadia_ValueStack_pushNatural8Value(thread, 8);
       self->results[slots[i]] = _Arcadia_EndCreate0(thread, resources[i], entry);
     } else {
       self->results[slots[i]] = create(thread, resources[i], (void*)self);
@@ -527,8 +536,8 @@ test
   };
   for (Arcadia_SizeValue i = 0; i < sizeof(colorSources) / sizeof(colorSources[0]); ++i) {
     for (unsigned blend = 0; blend < 2; ++blend) {
-      Arcadia_Engine_Visuals_BackendContext_createMaterialResource(thread, (void*)self, blend, 2, 3, colorSources[i], (void*)self->results[9], (void*)self->results[8]);
-      Arcadia_Tests_assertTrue(thread, self->blend == blend && self->source == 2 && self->destination == 3 && self->ambient == colorSources[i] && (void*)self->texture == self->results[9] && (void*)self->program == self->results[8]);
+      Arcadia_Engine_Visuals_BackendContext_createMaterialResource(thread, (void*)self, blend, 2, 3, !blend, blend, Arcadia_Engine_Visuals_DepthCompareFunction_GreaterThan, colorSources[i], (void*)self->results[9], (void*)self->results[8]);
+      Arcadia_Tests_assertTrue(thread, self->blend == blend && self->source == 2 && self->destination == 3 && self->depthTest == !blend && self->depthWrite == blend && self->depthCompare == Arcadia_Engine_Visuals_DepthCompareFunction_GreaterThan && self->ambient == colorSources[i] && (void*)self->texture == self->results[9] && (void*)self->program == self->results[8]);
     }
   }
   Arcadia_Engine_Visuals_BackendContext_createModelResource(thread, (void*)self, (void*)self->results[3], (void*)self->results[10], (void*)self->results[6]);

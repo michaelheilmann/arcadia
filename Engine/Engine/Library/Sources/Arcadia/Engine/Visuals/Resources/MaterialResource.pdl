@@ -21,6 +21,9 @@ abstract class "Arcadia/Engine/Visuals/Resources/MaterialResource.h" Arcadia.Eng
   variable blendEnabled : Arcadia.Boolean
   variable blendSourceFunction : Arcadia.Engine.Visuals.BlendFunction
   variable blendDestinationFunction : Arcadia.Engine.Visuals.BlendFunction
+  variable depthTestEnabled : Arcadia.Boolean
+  variable depthWriteEnabled : Arcadia.Boolean
+  variable depthCompareFunction : Arcadia.Engine.Visuals.DepthCompareFunction
   variable ambientColorSource : Arcadia.Engine.Visuals.ColorSource
 
   constructor(
@@ -28,12 +31,18 @@ abstract class "Arcadia/Engine/Visuals/Resources/MaterialResource.h" Arcadia.Eng
     variable blendEnabled : Arcadia.Boolean,
     variable blendSourceFunction : Arcadia.Engine.Visuals.BlendFunction,
     variable blendDestinationFunction : Arcadia.Engine.Visuals.BlendFunction,
+    variable depthTestEnabled : Arcadia.Boolean,
+    variable depthWriteEnabled : Arcadia.Boolean,
+    variable depthCompareFunction : Arcadia.Engine.Visuals.DepthCompareFunction,
     variable ambientColorSource : Arcadia.Engine.Visuals.ColorSource
   ) {
     construct $0 Arcadia.Engine.Visuals.Resource self context
     storeField self blendEnabled blendEnabled
     storeField self blendSourceFunction blendSourceFunction
     storeField self blendDestinationFunction blendDestinationFunction
+    storeField self depthTestEnabled depthTestEnabled
+    storeField self depthWriteEnabled depthWriteEnabled
+    storeField self depthCompareFunction depthCompareFunction
     storeField self ambientColorSource ambientColorSource
   }
 }

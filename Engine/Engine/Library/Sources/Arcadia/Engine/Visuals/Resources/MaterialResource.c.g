@@ -21,6 +21,7 @@
 #include "Arcadia/Engine/Visuals/BackendContext.h"
 #include "Arcadia/Engine/Visuals/BlendFunction.h"
 #include "Arcadia/Engine/Visuals/ColorSource.h"
+#include "Arcadia/Engine/Visuals/DepthCompareFunction.h"
 #include "Arcadia/Engine/Visuals/Resource.h"
 
 static Arcadia_Value
@@ -110,7 +111,10 @@ Arcadia_Engine_Visuals_MaterialResource_construct
     Arcadia_BooleanValue p1,
     Arcadia_Engine_Visuals_BlendFunction p2,
     Arcadia_Engine_Visuals_BlendFunction p3,
-    Arcadia_Engine_Visuals_ColorSource p4
+    Arcadia_BooleanValue p4,
+    Arcadia_BooleanValue p5,
+    Arcadia_Engine_Visuals_DepthCompareFunction p6,
+    Arcadia_Engine_Visuals_ColorSource p7
   )
 {
   Arcadia_SizeValue base = Arcadia_ValueStack_getSize(thread);
@@ -121,19 +125,25 @@ Arcadia_Engine_Visuals_MaterialResource_construct
     Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread)-base);
     Arcadia_Thread_jump(thread);
   }
-  for (Arcadia_SizeValue i = 0; i < 11; ++i) Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
-  pdlPut(thread, base, 9, pdlBoxObjectReference(self));
+  for (Arcadia_SizeValue i = 0; i < 14; ++i) Arcadia_ValueStack_pushVoidValue(thread, Arcadia_VoidValue_Void);
+  pdlPut(thread, base, 12, pdlBoxObjectReference(self));
   pdlPut(thread, base, 4, pdlBoxObjectReference(p0));
   pdlPut(thread, base, 5, Arcadia_Value_makeBooleanValue(p1));
   pdlPut(thread, base, 6, Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), p2)));
   pdlPut(thread, base, 7, Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), p3)));
-  pdlPut(thread, base, 8, Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), p4)));
+  pdlPut(thread, base, 8, Arcadia_Value_makeBooleanValue(p4));
+  pdlPut(thread, base, 9, Arcadia_Value_makeBooleanValue(p5));
+  pdlPut(thread, base, 10, Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread), p6)));
+  pdlPut(thread, base, 11, Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), p7)));
   (void)((Arcadia_Engine_Visuals_BackendContext*)pdlAsObjectReference(thread, pdlGet(thread, base, 4), _Arcadia_Engine_Visuals_BackendContext_getType(thread)));
   (void)((Arcadia_BooleanValue)pdlAsBoolean(thread, pdlGet(thread, base, 5)));
   (void)((Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, pdlGet(thread, base, 6), _Arcadia_Engine_Visuals_BlendFunction_getType(thread)));
   (void)((Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, pdlGet(thread, base, 7), _Arcadia_Engine_Visuals_BlendFunction_getType(thread)));
-  (void)((Arcadia_Engine_Visuals_ColorSource)pdlAsEnumeration(thread, pdlGet(thread, base, 8), _Arcadia_Engine_Visuals_ColorSource_getType(thread)));
-  pdlPut(thread, base, 1, pdlGet(thread, base, 9));
+  (void)((Arcadia_BooleanValue)pdlAsBoolean(thread, pdlGet(thread, base, 8)));
+  (void)((Arcadia_BooleanValue)pdlAsBoolean(thread, pdlGet(thread, base, 9)));
+  (void)((Arcadia_Engine_Visuals_DepthCompareFunction)pdlAsEnumeration(thread, pdlGet(thread, base, 10), _Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread)));
+  (void)((Arcadia_Engine_Visuals_ColorSource)pdlAsEnumeration(thread, pdlGet(thread, base, 11), _Arcadia_Engine_Visuals_ColorSource_getType(thread)));
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
   {
     Arcadia_SizeValue argumentsBase = Arcadia_ValueStack_getSize(thread);
     { Arcadia_Value v = pdlGet(thread, base, 4); Arcadia_ValueStack_pushValue(thread, &v); }
@@ -148,8 +158,8 @@ Arcadia_Engine_Visuals_MaterialResource_construct
   pdlPut(thread, base, 0, receiver);
     Arcadia_ValueStack_popValues(thread, Arcadia_ValueStack_getSize(thread) - argumentsBase);
   }
-  pdlPut(thread, base, 10, pdlGet(thread, base, 0));
-  pdlPut(thread, base, 1, pdlGet(thread, base, 9));
+  pdlPut(thread, base, 13, pdlGet(thread, base, 0));
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
   pdlPut(thread, base, 2, pdlGet(thread, base, 5));
   { Arcadia_Value receiver = pdlGet(thread, base, 1);
     if (Arcadia_Value_isInstanceOf(thread, &receiver, _Arcadia_Engine_Visuals_MaterialResource_getType(thread))) {
@@ -157,7 +167,7 @@ Arcadia_Engine_Visuals_MaterialResource_construct
     }
     else { Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid); Arcadia_Thread_jump(thread); }
   }
-  pdlPut(thread, base, 1, pdlGet(thread, base, 9));
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
   pdlPut(thread, base, 2, pdlGet(thread, base, 6));
   { Arcadia_Value receiver = pdlGet(thread, base, 1);
     if (Arcadia_Value_isInstanceOf(thread, &receiver, _Arcadia_Engine_Visuals_MaterialResource_getType(thread))) {
@@ -165,7 +175,7 @@ Arcadia_Engine_Visuals_MaterialResource_construct
     }
     else { Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid); Arcadia_Thread_jump(thread); }
   }
-  pdlPut(thread, base, 1, pdlGet(thread, base, 9));
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
   pdlPut(thread, base, 2, pdlGet(thread, base, 7));
   { Arcadia_Value receiver = pdlGet(thread, base, 1);
     if (Arcadia_Value_isInstanceOf(thread, &receiver, _Arcadia_Engine_Visuals_MaterialResource_getType(thread))) {
@@ -173,8 +183,32 @@ Arcadia_Engine_Visuals_MaterialResource_construct
     }
     else { Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid); Arcadia_Thread_jump(thread); }
   }
-  pdlPut(thread, base, 1, pdlGet(thread, base, 9));
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
   pdlPut(thread, base, 2, pdlGet(thread, base, 8));
+  { Arcadia_Value receiver = pdlGet(thread, base, 1);
+    if (Arcadia_Value_isInstanceOf(thread, &receiver, _Arcadia_Engine_Visuals_MaterialResource_getType(thread))) {
+      ((Arcadia_Engine_Visuals_MaterialResource*)Arcadia_Value_getObjectReferenceValue(&receiver))->depthTestEnabled = (Arcadia_BooleanValue)pdlAsBoolean(thread, pdlGet(thread, base, 2));
+    }
+    else { Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid); Arcadia_Thread_jump(thread); }
+  }
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
+  pdlPut(thread, base, 2, pdlGet(thread, base, 9));
+  { Arcadia_Value receiver = pdlGet(thread, base, 1);
+    if (Arcadia_Value_isInstanceOf(thread, &receiver, _Arcadia_Engine_Visuals_MaterialResource_getType(thread))) {
+      ((Arcadia_Engine_Visuals_MaterialResource*)Arcadia_Value_getObjectReferenceValue(&receiver))->depthWriteEnabled = (Arcadia_BooleanValue)pdlAsBoolean(thread, pdlGet(thread, base, 2));
+    }
+    else { Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid); Arcadia_Thread_jump(thread); }
+  }
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
+  pdlPut(thread, base, 2, pdlGet(thread, base, 10));
+  { Arcadia_Value receiver = pdlGet(thread, base, 1);
+    if (Arcadia_Value_isInstanceOf(thread, &receiver, _Arcadia_Engine_Visuals_MaterialResource_getType(thread))) {
+      ((Arcadia_Engine_Visuals_MaterialResource*)Arcadia_Value_getObjectReferenceValue(&receiver))->depthCompareFunction = (Arcadia_Engine_Visuals_DepthCompareFunction)pdlAsEnumeration(thread, pdlGet(thread, base, 2), _Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread));
+    }
+    else { Arcadia_Thread_setStatus(thread, Arcadia_Status_ArgumentTypeInvalid); Arcadia_Thread_jump(thread); }
+  }
+  pdlPut(thread, base, 1, pdlGet(thread, base, 12));
+  pdlPut(thread, base, 2, pdlGet(thread, base, 11));
   { Arcadia_Value receiver = pdlGet(thread, base, 1);
     if (Arcadia_Value_isInstanceOf(thread, &receiver, _Arcadia_Engine_Visuals_MaterialResource_getType(thread))) {
       ((Arcadia_Engine_Visuals_MaterialResource*)Arcadia_Value_getObjectReferenceValue(&receiver))->ambientColorSource = (Arcadia_Engine_Visuals_ColorSource)pdlAsEnumeration(thread, pdlGet(thread, base, 2), _Arcadia_Engine_Visuals_ColorSource_getType(thread));
@@ -197,21 +231,28 @@ constructImpl
   )
 {
   Arcadia_EnterConstructor(Arcadia_Engine_Visuals_MaterialResource);
-  if (_numberOfArguments != 5) { Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid); Arcadia_Thread_jump(thread); }
+  if (_numberOfArguments != 8) { Arcadia_Thread_setStatus(thread, Arcadia_Status_NumberOfArgumentsInvalid); Arcadia_Thread_jump(thread); }
   self->blendEnabled = (Arcadia_BooleanValue){0};
   self->blendSourceFunction = (Arcadia_Engine_Visuals_BlendFunction){0};
   self->blendDestinationFunction = (Arcadia_Engine_Visuals_BlendFunction){0};
+  self->depthTestEnabled = (Arcadia_BooleanValue){0};
+  self->depthWriteEnabled = (Arcadia_BooleanValue){0};
+  self->depthCompareFunction = (Arcadia_Engine_Visuals_DepthCompareFunction){0};
   self->ambientColorSource = (Arcadia_Engine_Visuals_ColorSource){0};
-  { Arcadia_Value args[6];
-    args[0] = Arcadia_ValueStack_getValue(thread, 5);
-    args[1] = Arcadia_ValueStack_getValue(thread, 4);
-    args[2] = Arcadia_ValueStack_getValue(thread, 3);
+  { Arcadia_Value args[9];
+    args[0] = Arcadia_ValueStack_getValue(thread, 8);
+    args[1] = Arcadia_ValueStack_getValue(thread, 7);
+    args[2] = Arcadia_ValueStack_getValue(thread, 6);
     if (Arcadia_Value_isInteger32Value(&args[2])) args[2] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), Arcadia_Value_getInteger32Value(&args[2])));
-    args[3] = Arcadia_ValueStack_getValue(thread, 2);
+    args[3] = Arcadia_ValueStack_getValue(thread, 5);
     if (Arcadia_Value_isInteger32Value(&args[3])) args[3] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_BlendFunction_getType(thread), Arcadia_Value_getInteger32Value(&args[3])));
-    args[4] = Arcadia_ValueStack_getValue(thread, 1);
-    if (Arcadia_Value_isInteger32Value(&args[4])) args[4] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), Arcadia_Value_getInteger32Value(&args[4])));
-    Arcadia_Engine_Visuals_MaterialResource_construct(thread, self, (Arcadia_Engine_Visuals_BackendContext*)pdlAsObjectReference(thread, args[0], _Arcadia_Engine_Visuals_BackendContext_getType(thread)), (Arcadia_BooleanValue)pdlAsBoolean(thread, args[1]), (Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, args[2], _Arcadia_Engine_Visuals_BlendFunction_getType(thread)), (Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, args[3], _Arcadia_Engine_Visuals_BlendFunction_getType(thread)), (Arcadia_Engine_Visuals_ColorSource)pdlAsEnumeration(thread, args[4], _Arcadia_Engine_Visuals_ColorSource_getType(thread)));
+    args[4] = Arcadia_ValueStack_getValue(thread, 4);
+    args[5] = Arcadia_ValueStack_getValue(thread, 3);
+    args[6] = Arcadia_ValueStack_getValue(thread, 2);
+    if (Arcadia_Value_isInteger32Value(&args[6])) args[6] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread), Arcadia_Value_getInteger32Value(&args[6])));
+    args[7] = Arcadia_ValueStack_getValue(thread, 1);
+    if (Arcadia_Value_isInteger32Value(&args[7])) args[7] = Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), Arcadia_Value_getInteger32Value(&args[7])));
+    Arcadia_Engine_Visuals_MaterialResource_construct(thread, self, (Arcadia_Engine_Visuals_BackendContext*)pdlAsObjectReference(thread, args[0], _Arcadia_Engine_Visuals_BackendContext_getType(thread)), (Arcadia_BooleanValue)pdlAsBoolean(thread, args[1]), (Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, args[2], _Arcadia_Engine_Visuals_BlendFunction_getType(thread)), (Arcadia_Engine_Visuals_BlendFunction)pdlAsEnumeration(thread, args[3], _Arcadia_Engine_Visuals_BlendFunction_getType(thread)), (Arcadia_BooleanValue)pdlAsBoolean(thread, args[4]), (Arcadia_BooleanValue)pdlAsBoolean(thread, args[5]), (Arcadia_Engine_Visuals_DepthCompareFunction)pdlAsEnumeration(thread, args[6], _Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread)), (Arcadia_Engine_Visuals_ColorSource)pdlAsEnumeration(thread, args[7], _Arcadia_Engine_Visuals_ColorSource_getType(thread)));
   }
   Arcadia_LeaveConstructor(Arcadia_Engine_Visuals_MaterialResource);
 }
@@ -318,11 +359,80 @@ fieldGet_3
   )
 {
   (void)thread;
-  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), ((Arcadia_Engine_Visuals_MaterialResource*)object)->ambientColorSource));
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Visuals_MaterialResource*)object)->depthTestEnabled);
 }
 
 static void
 fieldSet_3
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_MaterialResource*)object)->depthTestEnabled = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeBooleanValue(((Arcadia_Engine_Visuals_MaterialResource*)object)->depthWriteEnabled);
+}
+
+static void
+fieldSet_4
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_MaterialResource*)object)->depthWriteEnabled = (Arcadia_BooleanValue)pdlAsBoolean(thread, value);
+}
+
+static Arcadia_Value
+fieldGet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread), ((Arcadia_Engine_Visuals_MaterialResource*)object)->depthCompareFunction));
+}
+
+static void
+fieldSet_5
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object,
+    Arcadia_Value value
+  )
+{
+  (void)thread;
+  ((Arcadia_Engine_Visuals_MaterialResource*)object)->depthCompareFunction = (Arcadia_Engine_Visuals_DepthCompareFunction)pdlAsEnumeration(thread, value, _Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread));
+}
+
+static Arcadia_Value
+fieldGet_6
+  (
+    Arcadia_Thread* thread,
+    Arcadia_Object* object
+  )
+{
+  (void)thread;
+  return Arcadia_Value_makeEnumerationValue(Arcadia_EnumerationValue_make(_Arcadia_Engine_Visuals_ColorSource_getType(thread), ((Arcadia_Engine_Visuals_MaterialResource*)object)->ambientColorSource));
+}
+
+static void
+fieldSet_6
   (
     Arcadia_Thread* thread,
     Arcadia_Object* object,
@@ -340,14 +450,14 @@ publishMembersImpl
     Arcadia_TypeDescriptorValue owner
   )
 {
-  Arcadia_Name* volatile lockedNames[4] = { 0 };
+  Arcadia_Name* volatile lockedNames[7] = { 0 };
   volatile Arcadia_SizeValue lockedCount = 0;
   Arcadia_Process* process = Arcadia_Thread_getProcess(thread);
   Arcadia_JumpTarget jumpTarget;
   Arcadia_Thread_pushJumpTarget(thread, &jumpTarget);
   if (Arcadia_JumpTarget_save(&jumpTarget)) {
     Arcadia_Status lockStatus;
-    Arcadia_FieldSpecification fields[4] = { 0 };
+    Arcadia_FieldSpecification fields[7] = { 0 };
     fields[0].name = Arcadia_Names_getOrCreateName(thread, u8"blendEnabled", sizeof(u8"blendEnabled") - 1);
     lockStatus = Arcadia_Process_lockObject(process, fields[0].name);
     if (lockStatus) {
@@ -384,19 +494,55 @@ publishMembersImpl
     fields[2].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->blendDestinationFunction);
     fields[2].get = &fieldGet_2;
     fields[2].set = &fieldSet_2;
-    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"ambientColorSource", sizeof(u8"ambientColorSource") - 1);
+    fields[3].name = Arcadia_Names_getOrCreateName(thread, u8"depthTestEnabled", sizeof(u8"depthTestEnabled") - 1);
     lockStatus = Arcadia_Process_lockObject(process, fields[3].name);
     if (lockStatus) {
       Arcadia_Thread_setStatus(thread, lockStatus);
       Arcadia_Thread_jump(thread);
     }
     lockedNames[lockedCount++] = fields[3].name;
-    fields[3].valueType = _Arcadia_Engine_Visuals_ColorSource_getType(thread);
-    fields[3].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, ambientColorSource);
-    fields[3].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->ambientColorSource);
+    fields[3].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[3].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, depthTestEnabled);
+    fields[3].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->depthTestEnabled);
     fields[3].get = &fieldGet_3;
     fields[3].set = &fieldSet_3;
-    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 4, NULL, 0);
+    fields[4].name = Arcadia_Names_getOrCreateName(thread, u8"depthWriteEnabled", sizeof(u8"depthWriteEnabled") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[4].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[4].name;
+    fields[4].valueType = _Arcadia_BooleanValue_getType(thread);
+    fields[4].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, depthWriteEnabled);
+    fields[4].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->depthWriteEnabled);
+    fields[4].get = &fieldGet_4;
+    fields[4].set = &fieldSet_4;
+    fields[5].name = Arcadia_Names_getOrCreateName(thread, u8"depthCompareFunction", sizeof(u8"depthCompareFunction") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[5].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[5].name;
+    fields[5].valueType = _Arcadia_Engine_Visuals_DepthCompareFunction_getType(thread);
+    fields[5].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, depthCompareFunction);
+    fields[5].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->depthCompareFunction);
+    fields[5].get = &fieldGet_5;
+    fields[5].set = &fieldSet_5;
+    fields[6].name = Arcadia_Names_getOrCreateName(thread, u8"ambientColorSource", sizeof(u8"ambientColorSource") - 1);
+    lockStatus = Arcadia_Process_lockObject(process, fields[6].name);
+    if (lockStatus) {
+      Arcadia_Thread_setStatus(thread, lockStatus);
+      Arcadia_Thread_jump(thread);
+    }
+    lockedNames[lockedCount++] = fields[6].name;
+    fields[6].valueType = _Arcadia_Engine_Visuals_ColorSource_getType(thread);
+    fields[6].offset = offsetof(Arcadia_Engine_Visuals_MaterialResource, ambientColorSource);
+    fields[6].storageSize = sizeof(((Arcadia_Engine_Visuals_MaterialResource*)0)->ambientColorSource);
+    fields[6].get = &fieldGet_6;
+    fields[6].set = &fieldSet_6;
+    Arcadia_TypeDescriptor_publishMembers(thread, owner, fields, 7, NULL, 0);
     Arcadia_Thread_popJumpTarget(thread);
     while (lockedCount) {
       Arcadia_Process_unlockObject(process, (void*)lockedNames[--lockedCount]);
