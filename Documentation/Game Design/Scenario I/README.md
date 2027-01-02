@@ -6,7 +6,7 @@ presentation.
 
 ## The Sleeping Works
 
-A vast megastructure waits in the surrounding nothing. It was built by humanity for a purpose too large to understand from
+A vast megastructure constitutes an artificial universe that cannot be exited. It was built by humanity for a purpose too large to understand from
 a single corridor: part ark, part city, part archive, part factory, and part shell around a cosmic engine.
 
 A small maintenance AI was left behind to keep one forgotten service sector ready until humanity arrived. It never did. The

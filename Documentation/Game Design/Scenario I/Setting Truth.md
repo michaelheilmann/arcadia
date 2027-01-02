@@ -7,15 +7,27 @@ the fiction, room logic, key scenes, and later titles should remain compatible w
 
 The megastructure is not inside a universe. The megastructure is the universe humanity attempted to create.
 
-There are no natural stars, planets, galaxies, or external space beyond it. There is the megastructure, the Cosmic Engine,
-and the surrounding nothing.
+There are no natural stars, planets, or galaxies in the known artificial universe. What, if anything, exists beyond the
+megastructure is unknown. The megastructure cannot be exited.
 
-The megastructure is still expanding outward into that nothing. Its growth is not travel through space; it is the continued
+The megastructure is still expanding. Its growth is not travel through external space; it is the continued
 construction of the artificial universe's own extent.
 
 Humanity built this artificial universe as an escape from the eventual death of its original universe. The structure was
 not a vessel meant to cross space. It was a replacement reality: a manufactured domain of matter, law, habitat, archive,
 factory, governance, and memory.
+
+## Observation And The Unknown Exterior
+
+An observer within the megastructure can observe its parts, but cannot take up a viewpoint outside it. A view beyond a room,
+facility, or structural enclosure remains a view within the artificial universe. Darkness in such a view does not establish
+that nothing exists beyond the megastructure.
+
+Whether anything exists beyond the artificial universe, whether a nonexistent exterior could meaningfully be observed,
+and whether an observer belonging to a universe can know that universe as a whole are open philosophical questions. Internal
+measurements and models need not settle them. Surviving human scientific and philosophical records may raise these questions
+without resolving them or implying that an external observation or passage is possible. They are optional sources of lore,
+not obligations to establish a further cosmology.
 
 ## The Cosmic Engine
 
@@ -39,9 +51,30 @@ universe could receive information before it could receive bodies.
 The Cosmic Engine was meant to produce an artificial Big Bang. Humanity encoded the new universe's "DNA" into it: physical
 law, matter-generation rules, structural templates, archives, habitats, and recovery instructions for human continuity.
 
+## Affective Naming
+
+The Human Continuity Initiative recognized that humanity's final opportunity for continued existence depended on protecting
+and honoring its creations. Technical safeguards and institutional authority alone could not guarantee a lasting collective
+commitment across political, linguistic, cultural, and religious divisions.
+
+The initiative pursued affective naming: research into phonetic sequences intended to evoke implicit associations with
+attachment, belonging, care, protection, awe, and reverence. It drew on psycholinguistics, developmental psychology,
+anthropology, and cognitive science. The aim was not literal translation or a guaranteed universal emotional response, but
+an emotional relationship with the creations upon which humanity's future depended. Education, public communication, art,
+architecture, and institutional culture reinforced these associations.
+
+Humanity intended to protect that which would protect its future. Surviving institutional values may inform the machines'
+preservation priorities without making their behavior religious or replacing their existing authority and safety mandates.
+The megastructure and Cosmic Engine need not represent familial or mythological figures. Their actual
+names remain undecided in the design; affective naming is a provisional designation for the programme.
+
+The design does not frame the programme as inherently good or bad. Its detailed research history, political debates, and ethical reception
+are justified gaps: the relevant historical data has been lost over immense time. Neither the player nor the authors need
+to reconstruct those answers. The exact age of the megastructure at awakening remains unspecified.
+
 ## Potential And Mundane Resources
 
-The artificial universe does not mine matter or energy from an external cosmos. There is no external cosmos to mine. Humanity
+The artificial universe does not mine matter or energy from an external cosmos. No external cosmos is accessible. Humanity
 encoded into the Cosmic Engine laws by which the new universe could unfold usable reality from its own designed substrate.
 
 The archive term for that substrate is usually `Potential`, with more formal records calling it `Cosmic Potential`. Potential
@@ -155,8 +188,8 @@ transmissions became urgent, contradictory, personal, and archival. Different au
 preserve the destination for later human arrival, accept the transmitted archive as humanity's continuity, keep attempting
 biological passage, or seal dangerous controls until verified human command could appear.
 
-Only much later did the Cosmic Engine finally ignite. The artificial universe began expanding outward into the surrounding
-nothing, carrying the encoded design humanity had placed inside it. The new universe is therefore a success that arrived too
+Only much later did the Cosmic Engine finally ignite. The artificial universe began expanding,
+carrying the encoded design humanity had placed inside it. The new universe is therefore a success that arrived too
 late for its intended inhabitants to enter it.
 
 This is the bitter irony at the heart of the setting: humanity won against cosmic death, but not in time to benefit from the
@@ -248,8 +281,7 @@ mind to live in the universe humanity could not enter.
 ## Visual Consequence
 
 Exterior vistas should not show ordinary outer space. They should show the truth becoming visible: engine light, unfinished
-structural horizons, impossible curvature, machine layers receding into darkness, artificial dawn effects, and the absence
-of any natural cosmos beyond the Works.
+structural horizons, impossible curvature, machine layers receding into darkness, artificial dawn effects, and no view of an identifiable external cosmos.
 
 When a scene seems cosmic, it should feel cosmic because the megastructure itself is cosmological, not because it sits among
 stars.

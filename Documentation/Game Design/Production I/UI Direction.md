@@ -10,7 +10,7 @@ generic game overlay. Player-facing labels should remain clear, but secondary te
 ## Starting Screen
 
 The starting screen should be the dormant maintenance cradle before or around first conscious wake. It is not a heroic title
-screen, a starfield, or a planet vista. There are no stars, planets, galaxies, or external space. The view should be intimate:
+screen, a starfield, or a planet vista. The known artificial universe has no natural stars, planets, or galaxies; what lies beyond it is unknown and inaccessible. The view should be intimate:
 a dark service pocket, a single inactive shell in a cradle, weak emergency diodes, dead conduits, sealed relays, and protected
 bootstrap systems.
 
